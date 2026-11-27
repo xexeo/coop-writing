@@ -9,8 +9,8 @@
 %
 %
 %\iffalse
-%<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v2.0-dev.5}
+%<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+%<package>\def\cw@version{v2.0-dev.6}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1118,7 +1118,6 @@
 \RequirePackage{soul}
 \RequirePackage[normalem]{ulem}
 \RequirePackage{etoolbox} % \ifdef comes from here
-\RequirePackage{environ}
 \ifcw@loadcsquotes
   \RequirePackage{csquotes}
 \fi
@@ -1836,25 +1835,26 @@
 % \end{macro}
 % \subsection{Draft}
 % \begin{environment}{cwdraft}
-% This enviroment creates a boxed text, with title used as a first parameter
-% It uses package |mdframed| to create the frame.
-% If draft is turned off as an option, it supress everything inside the body.
+% This environment displays a framed draft with an optional title.
+% It uses |mdframed| for the frame and the LaTeX kernel to capture the body.
+% Version 2.0-dev.6 requires the LaTeX kernel dated 2020/10/01 or later.
+% The package no longer requires |environ| directly; other packages may still load it.
+% When drafts are disabled, the environment suppresses its entire body.
 % Due to problems with soul accepting |\cwdrafttitle| we use
 % |\colorbox| to support multiple languages if default title is
 % used
 %    \begin{macrocode}
 \if@showdraft%
-\NewEnviron{cwdraft}[1][]{%
+\NewDocumentEnvironment{cwdraft}{O{} +b}{%
 \ifstrempty{#1}%
 {\colorbox{\corleve{\cor@hldraft}}{\textbf{\cwdrafttitle}}}%
 {\cw@hll{\cor@hldraft}{\textbf{#1}}}%
 \newline%
-\BODY%
-}%
-{}%
+#2%
+}{}%
 \surroundwithmdframed{cwdraft}%
 \else%
-\NewEnviron{cwdraft}[1][]{}{}%
+\NewDocumentEnvironment{cwdraft}{O{} +b}{}{\ignorespacesafterend}%
 \fi%
 %    \end{macrocode}
 % \begin{macro}{\cwsetdraftcolor}

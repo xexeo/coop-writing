@@ -12,8 +12,8 @@
 %% 
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
-\NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v2.0-dev.5}
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\def\cw@version{v2.0-dev.6}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -114,7 +114,6 @@
 \RequirePackage{soul}
 \RequirePackage[normalem]{ulem}
 \RequirePackage{etoolbox} % \ifdef comes from here
-\RequirePackage{environ}
 \ifcw@loadcsquotes
   \RequirePackage{csquotes}
 \fi
@@ -496,17 +495,16 @@
 \newcommand{\pleasecite}[1][]{}%
 \fi%
 \if@showdraft%
-\NewEnviron{cwdraft}[1][]{%
+\NewDocumentEnvironment{cwdraft}{O{} +b}{%
 \ifstrempty{#1}%
 {\colorbox{\corleve{\cor@hldraft}}{\textbf{\cwdrafttitle}}}%
 {\cw@hll{\cor@hldraft}{\textbf{#1}}}%
 \newline%
-\BODY%
-}%
-{}%
+#2%
+}{}%
 \surroundwithmdframed{cwdraft}%
 \else%
-\NewEnviron{cwdraft}[1][]{}{}%
+\NewDocumentEnvironment{cwdraft}{O{} +b}{}{\ignorespacesafterend}%
 \fi%
 \newcommand{\cwsetdraftcolor}[1]{\def\cor@hldraft{#1}}
 %% nome do autor, cor, identificador

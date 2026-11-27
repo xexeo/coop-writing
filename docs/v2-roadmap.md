@@ -10,8 +10,12 @@ Baseline: f492a99dd7e8e0f651e45ec58cfabf444f1611b5 (v1.9.1).
 4. Add opt-in canonical structured editorial operations, IDs, status, decisions, metadata and reporting. Do not silently change legacy syntax or semantics.
 5. Run full matrix, investigate every baseline failure and candidate difference, validate CoppeTeX externally, regenerate STY and documentation, package and release only after review.
 
-Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. Maintain the DTX as authoritative. Version 2.0-dev.5 is an intermediate development snapshot; the full redesign is not implemented yet.
+Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. Maintain the DTX as authoritative. Version 2.0-dev.6 is an intermediate development snapshot; the full redesign is not implemented yet.
 
 ### Dependency policy (dev.5)
 
 `csquotes` is no longer a runtime dependency by default. Documents that use its commands should load it explicitly; `cwloadcsquotes` preserves the former indirect loading behavior. The manual driver still loads it. This is an intentional dependency-policy change, not a claim of full regression equivalence.
+
+### Development test policy
+
+Use targeted checks during refactoring, a short smoke sequence, and time-bounded intermediate regression. Reserve exhaustive enumeration and full interoperability gates for the release candidate. Unexecuted cases are not passes. Preserve versioned logs and distinguish isolated-component evidence from full-package validation.

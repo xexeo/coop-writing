@@ -29,3 +29,9 @@ Os comandos de inclusão condicional compartilham um despachante interno. A prec
 `csquotes` is no longer loaded by default. Existing documents should declare it explicitly or use the new compatibility option `cwloadcsquotes`. The new option is candidate-only and must not be passed to the 1.9.1 baseline. Test both loading orders explicitly and check that the option restores package availability.
 
 O pacote `csquotes` não é mais carregado por padrão. Declare-o explicitamente ou use a opção de compatibilidade `cwloadcsquotes`. A opção é exclusiva da versão candidata e não deve ser enviada à baseline 1.9.1.
+
+### Development 2.0-dev.6
+
+The draft environment uses the native LaTeX document-environment interface and requires a kernel dated 2020/10/01 or later. The hidden form preserves the legacy trailing-space suppression. A local isolated-component experiment on pdfLaTeX, LuaLaTeX and XeLaTeX compared visible and hidden drafts (six comparisons, twelve compilations); all matched extracted PDF text after restoring `\ignorespacesafterend`. Full-package regression remains pending. `mdframed` may still load `environ` transitively.
+
+O ambiente de rascunho usa a interface nativa do kernel LaTeX (2020/10/01 ou posterior). Os seis testes comparativos isolados foram equivalentes após a correção dos espaços. A regressão do pacote completo permanece pendente.
