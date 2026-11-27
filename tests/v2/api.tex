@@ -1,0 +1,62 @@
+\cwnamedef{tester}{red}{Tester}
+\cwblind{\identitytest}{REALIDENTITY}{BLINDIDENTITY}
+\cwdefanontext{BLINDTEXT}
+\cwdefanoncitetext{BLINDCITE}
+\cwdefanonciteptext{BLINDCITEP}
+\cwdefanoncitettext{BLINDCITET}
+\cwsetsubjectcolor{green}
+\cwsetmaincolor{yellow}
+\cwsetdraftcolor{yellow}
+\cwsetanoncolor{blue}
+\cwdefinetodocolor{orange}
+\begin{document}
+\tableofcontents
+\listoffigures
+\listoftables
+\ifdefined\chapter\chapter{First}\fi
+\section{Section}\label{sec:first}
+BASELINE-TEXT. \tester[MARKEDTEXT]{COMMENTTEXT}.
+\testerx[CROSSEDBODY]{CROSSEDCOMMENT}.
+\testerr[LABELEDBODY]{LABELEDCOMMENT}{one}.
+\testerrx[LABELEDXBODY]{LABELEDXCOMMENT}{two}.
+\testersug{INSERTTEXT}.
+\testerrem{REMOVETEXT}.
+\testerswap{OLDTEXT}{NEWTEXT}.
+\testertroca{OLDTWO}{NEWTWO}.
+\cwsubject{SUBJECTTEXT}
+\cwmain{MAINTEXT}.
+\pleasecite[NEEDCITATION].
+\todo{TODOTEXT}.
+\todo[inline]{INLINETODO}.
+\begin{cwdraft}[DRAFTTITLE]
+DRAFTTEXT.
+
+DRAFTSECOND.
+\end{cwdraft}
+\cwanon{REALTEXT}. \identitytest.
+\cwanoncite{missing}. \cwanoncitep{missing}. \cwanoncitet{missing}.
+\cwnotelabel{Direct}
+\cwnotemargin{D}
+\cwnote{DIRECTNOTE}{blue}.
+\Cwnote{DIRECTCAPITALNOTE}.
+\cwinput{editing}{submit}{publish}
+\cwinputediting{fragment}
+\cwinputsubmit{fragment}
+\cwinputpublish{fragment}
+\cwinclude{editing}{submit}{publish}
+\cwincludeediting{fragment}
+\cwincludesubmit{fragment}
+\cwincludepublish{fragment}
+\cwcolor{blue} COLORTEST \cwrestorecolor
+\begin{figure}[ht]\centering\rule{1cm}{1cm}\caption{Figure}\label{fig:one}\end{figure}
+\begin{table}[ht]\centering\caption{Table}\begin{tabular}{c}A\end{tabular}\end{table}
+Normal footnote.\footnote{ORDINARYFOOTNOTE}
+\ifdefined\chapter\chapter{Second}\fi
+\section{Second section}
+\tester{SECOND COMMENT}
+\cwsubject{SECOND SUBJECT}
+\pleasecite[SECOND CITATION]
+\listofsubjects
+\listofcomments
+\listofcitationneeds
+\end{document}

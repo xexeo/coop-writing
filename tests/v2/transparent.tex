@@ -1,0 +1,10 @@
+\begin{document}
+\tableofcontents
+\listoffigures
+\listoftables
+\ifdefined\chapter\chapter{First}\fi
+\section{Section}\label{sec:first}
+Ordinary text, \emph{emphasis}, reference \ref{sec:first}, and footnote.\footnote{Ordinary footnote.}
+\begin{figure}[ht]\centering\rule{1cm}{1cm}\caption{Figure}\end{figure}
+\begin{table}[ht]\centering\caption{Table}\begin{tabular}{c}A\end{tabular}\end{table}
+\end{document}
