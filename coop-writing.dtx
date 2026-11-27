@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v2.0-dev.2}
+%<package>\def\cw@version{v2.0-dev.3}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1541,72 +1541,30 @@
 \newcommand{\cwanoncite}[2][]{\cw@anoncitetext}%
 \newcommand{\cwanoncitep}[2][]{\cw@anonciteptext}%
 \newcommand{\cwanoncitet}[2][]{\cw@anoncitettext}%
-\else% be anonymous
-\if@modoedicao%
+\else
+\if@modoedicao
 \newcommand{\cwanon}[1]{\textcolor{\cw@editAnonColor}{#1}}%
-\newcommand{\cwanoncite}[2][]%
-{%
-\ifstrempty{#1}%
-{\textcolor{\cw@editAnonColor}{\cite{#2}}}%
-{\textcolor{\cw@editAnonColor}{\cite[#1]{#2}}}%
-}%
-\else% modo edicao
+\newcommand{\cw@citecolor}[1]{\textcolor{\cw@editAnonColor}{#1}}%
+\else
 \newcommand{\cwanon}[1]{#1}%
-\newcommand{\cwanoncite}[2][]%
-{%
-\ifstrempty{#1}%
-{\cite{#2}}%
-{\cite[#1]{#2}}%
+\newcommand{\cw@citecolor}[1]{#1}%
+\fi
+\newcommand{\cw@callcite}[3]{%
+  \ifstrempty{#2}{#1{#3}}{#1[#2]{#3}}%
 }%
-\fi% modoedicao
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% where ifdef comes from?
-\ifdef{\citep}%
-{% tem citep
-\newcommand{\cwanoncitep}[2][]%
-{%
-\if@modoedicao%
-\ifstrempty{#1}%
-{\textcolor{\cw@editAnonColor}{\citep{#2}}}%
-{\textcolor{\cw@editAnonColor}{\citep[#1]{#2}}}%
-\else% modo edicao
-\ifstrempty{#1}%
-{\citep{#2}}%
-{\citep[#1]{#2}}%
-\fi% mode edicao
+\newcommand{\cw@rendercite}[3]{%
+  \ifstrempty{#2}{\cw@citecolor{#1{#3}}}{\cw@citecolor{#1[#2]{#3}}}%
 }%
+\newcommand{\cwanoncite}[2][]{\cw@rendercite{\cite}{#1}{#2}}%
+\ifdef{\citep}{%
+  \newcommand{\cwanoncitep}[2][]{\cw@rendercite{\citep}{#1}{#2}}%
+}{%
+  \newcommand{\cwanoncitep}[2][]{\cw@callcite{\cwanoncite}{#1}{#2}}%
 }%
-{% não tem citep
-\newcommand{\cwanoncitep}[2][]
-{\ifstrempty{#1}%
-{\cwanoncite{#2}}%
-{\cwanoncite[#1]{#2}}%
-}%
-}%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\ifdef{\citet}%
-{% tem citet
-\newcommand{\cwanoncitet}[2][]%
-{%
-\if@modoedicao%
-\ifstrempty{#1}%
-{\textcolor{\cw@editAnonColor}{\citet{#2}}}%
-{\textcolor{\cw@editAnonColor}{\citet[#1]{#2}}}%
-\else% modo edicao
-\ifstrempty{#1}%
-{\citet{#2}}%
-{\citet[#1]{#2}}%
-\fi% mode edicao
-}%
-}%
-{% não tem citet
-\newcommand{\cwanoncitet}[2][]
-{%
-\ifstrempty{#1}%
-{\cwanoncite{#2}}%
-{\cwanoncite[#1]{#2}}%
-}%
+\ifdef{\citet}{%
+  \newcommand{\cwanoncitet}[2][]{\cw@rendercite{\citet}{#1}{#2}}%
+}{%
+  \newcommand{\cwanoncitet}[2][]{\cw@callcite{\cwanoncite}{#1}{#2}}%
 }%
 \fi% be anonymous
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1738,35 +1696,15 @@
 %% comentador genérico, parte II
 %% faz o highlight , soma o step e comenta
 %% [texto hl] footnote cor indicator
-\newcommand{\cw@comment}[4][]{%
-\refstepcounter{comentario}% soma um ao contador
-\cw@hll{#3}{#1}% ver subfunção de impressão com hl
-\cw@comentar{#2}{#3}{#4}%
+\newcommand{\cw@commentcore}[5]{%
+  \refstepcounter{comentario}%
+  \cw@hll{#3}{#1}%
+  \cw@comentar[#5]{#2}{#3}{#4}%
 }%
-%%
-%%
-\newcommand{\cw@xcomment}[4][]{%
-\refstepcounter{comentario}% soma um ao contador
-\cw@hll{#3}{#1}% ver subfunção de impressão com hl
-\cw@comentar{\sout{#2}}{#3}{#4}%
-}%
-%%
-%%
-%% comentador genérico com rótulo
-%% [texto hl] footnote cor  indicator rótulo
-\newcommand{\cw@commentLabeled}[5][]{%
-\refstepcounter{comentario}%
-\cw@hll{#3}{#1}%
-\cw@comentar[#5]{#2}{#3}{#4}%
-}%
-%%
-%% [texto hl] footnote cor  indicator rótulo
-\newcommand{\cw@xcommentLabeled}[5][]{%
-\refstepcounter{comentario}%
-\cw@hll{#3}{#1}%
-\cw@comentar[#5]{\sout{#2}}{#3}{#4}%
-}%
-%%
+\newcommand{\cw@comment}[4][]{\cw@commentcore{#1}{#2}{#3}{#4}{}}%
+\newcommand{\cw@xcomment}[4][]{\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{}}%
+\newcommand{\cw@commentLabeled}[5][]{\cw@commentcore{#1}{#2}{#3}{#4}{#5}}%
+\newcommand{\cw@xcommentLabeled}[5][]{\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}%
 
 \else
 \newcommand{\cw@comentar}[4][]{}%

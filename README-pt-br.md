@@ -1,4 +1,4 @@
-# pacote LaTeX coop-writing v2.0-dev.1
+# pacote LaTeX coop-writing v2.0-dev.3
 
 Copyright (c) 2024–2026 Geraldo Xexéo
 
@@ -22,7 +22,7 @@ O manual completo está em [coop-writing.pdf](coop-writing.pdf), gerado a partir
 
 Informações de versão:
 
-- [Novidades da v2.0-dev.1](new.md)
+- [Novidades da v2.0-dev.3](new.md)
 - [Histórico completo de versões](changes.md)
 
 ## Uso mínimo
@@ -73,6 +73,6 @@ Discussões: https://github.com/xexeo/coop-writing/discussions
 
 Este pacote é distribuído sob a licença MIT.
 
-Desde a v2.0-dev.1, coop-writing não carrega `tocloft`. A opção legada `toclofttitles` é aceita, mas não tem efeito. Veja a [issue #71](https://github.com/xexeo/coop-writing/issues/71).
+Desde a v2.0-dev.3, coop-writing não carrega `tocloft`. A opção legada `toclofttitles` é aceita, mas não tem efeito. Veja a [issue #71](https://github.com/xexeo/coop-writing/issues/71).
 
 Versão de desenvolvimento, ainda não validada. Veja [plano](docs/v2-roadmap.md) e [testes](tests/v2/README.md).
