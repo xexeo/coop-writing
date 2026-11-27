@@ -10,7 +10,7 @@ Baseline: f492a99dd7e8e0f651e45ec58cfabf444f1611b5 (v1.9.1).
 4. Add opt-in canonical structured editorial operations, IDs, status, decisions, metadata and reporting. Do not silently change legacy syntax or semantics.
 5. Run full matrix, investigate every baseline failure and candidate difference, validate CoppeTeX externally, regenerate STY and documentation, package and release only after review.
 
-Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. Maintain the DTX as authoritative. Version 2.0-dev.6 is an intermediate development snapshot; the full redesign is not implemented yet.
+Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. Maintain the DTX as authoritative. Version 2.0-dev.14 is an intermediate development snapshot; the full redesign is not implemented yet.
 
 ### Dependency policy (dev.5)
 
@@ -43,3 +43,7 @@ Centralize the six visibility switches in one private policy command. Preserve h
 ### Development 2.0-dev.13
 
 Resolve citation commands at use time, so `natbib` loaded after the package has the same parenthetical/textual semantics as when loaded before it. Generate author-specific commands through one private helper and preserve all eight public signatures. Keep automatically selected editorial labels and margin labels local; correct the English citation prompt. Integrated validation of the exact candidate blob is recorded in `tests/v2/validation/dev.13.md`.
+
+### Development 2.0-dev.14
+
+Use a native language-name predicate instead of requiring `iflang`. Preserve language selection at package load time when Babel is already loaded. Load `soul` only for enabled comments, subjects, or drafts; load `ulem` only for enabled comments or suggestions. The compatibility option `cwloadmarkup` loads both even in passive modes. Documents using the external markup commands should declare their own dependencies or select the compatibility option. The candidate passed the integrated and focused suites; see `tests/v2/validation/dev.14.md`.

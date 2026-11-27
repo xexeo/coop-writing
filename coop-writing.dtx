@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.13}
+%<package>\def\cw@version{v2.0-dev.14}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -236,6 +236,7 @@
 %
 % \begin{itemize}
 % \item |cwloadcsquotes| loads |csquotes| for documents that previously relied on its indirect loading.
+% \item |cwloadmarkup| loads both |soul| and |ulem| even when editorial markup is disabled. By default, these packages are loaded only when an enabled editorial operation requires them.
 % Since v2.0-dev.5, |coop-writing| no longer loads |csquotes| by default.
 % Prefer declaring |\usepackage{csquotes}| explicitly when the document requires quotation commands.
 %\item |nopdfbookmarks| \DescribeMacro{nopdfbookmarks} will avoid adding bookmarks in the |pdf| file for all comments. The default behavior of |coop-writing| is adding them.
@@ -995,6 +996,7 @@
 \newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
 \newif\ifcw@loadhyperref\cw@loadhyperreffalse
 \newif\ifcw@loadcsquotes\cw@loadcsquotesfalse
+\newif\ifcw@loadmarkup\cw@loadmarkupfalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
 % \subsubsection{Creating Original Options Variables}
@@ -1022,6 +1024,7 @@
 \DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
 \DeclareOption{cwloadhyperref}{\cw@loadhyperreftrue}
 \DeclareOption{cwloadcsquotes}{\cw@loadcsquotestrue}
+\DeclareOption{cwloadmarkup}{\cw@loadmarkuptrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
 \DeclareOption{naoanonimizar}{\@naoanonimizartrue}
@@ -1110,16 +1113,30 @@
 % \item ulem - used to support strikethrought\todo{I must complete this explanation list}
 % Editorial lists use native LaTeX auxiliary files, not tocloft.
 % \item mdframed - used to support boxes for todos and drafts
-% \item iflang - used to check if language is loaded and define new words not in Babel
+% Language detection uses the native LaTeX kernel and does not require |iflang|.
 %\end{itemize}
 %    \begin{macrocode}
 \RequirePackage{xcolor}
-\RequirePackage{soul}
-\RequirePackage[normalem]{ulem}
+%% Markup packages are needed only by enabled editorial operations.
+\newif\ifcw@needsoul
+\newif\ifcw@needulem
+\ifcw@loadmarkup\cw@needsoultrue\cw@needulemtrue\fi
+\if@showcomentario\cw@needsoultrue\cw@needulemtrue\fi
+\if@showsubjects\cw@needsoultrue\fi
+\if@showdraft\cw@needsoultrue\fi
+\if@showsugestao\cw@needulemtrue\fi
+\ifcw@needsoul\RequirePackage{soul}\fi
+\ifcw@needulem\RequirePackage[normalem]{ulem}\fi
 \ExplSyntaxOn
 \cs_new_eq:NN \cw@ifempty \tl_if_empty:nTF
 \cs_new_eq:NN \cw@ifstrequal \str_if_eq:nnTF
 \cs_new_eq:NN \cw@ifdefined \cs_if_exist:NTF
+\cs_new:Npn \cw@iflanguagename #1
+  {
+    \cs_if_exist:NTF \languagename
+      { \str_if_eq:eeTF {#1} {\languagename} }
+      { \use_ii:nn }
+  }
 \ExplSyntaxOff
 \ifcw@loadcsquotes
   \RequirePackage{csquotes}
@@ -1167,14 +1184,8 @@
     \endgroup}%
 }
 %    \end{macrocode}
-% Checking if babel is loaded, use iflang
+% The language-name comparison is implemented with native LaTeX predicates.
 %    \begin{macrocode}
-\@ifpackageloaded{babel}%
-{%  \message{Babel Loaded!}%
-\RequirePackage{iflang}%
-}{%
-\message{Babel not detected!}%
-}%
 %    \end{macrocode}
 % |hyperref| must always be the last
 %    \begin{macrocode}
@@ -1256,10 +1267,10 @@
 \def\cwpleasecitemarginnote{Citar}%
 \def\cw@attentiontext{Atenção}%
 }%
-\IfLanguageName{brazil}{\cw@portuguesetexts}{}%
-\IfLanguageName{brazilian}{\cw@portuguesetexts}{}%
-\IfLanguageName{portuguese}{\cw@portuguesetexts}{}%
-\IfLanguageName{english}%
+\cw@iflanguagename{brazil}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{brazilian}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{portuguese}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{english}%
 {%
 \def\cwdrafttitle{Draft}%
 \def\cwcommentstitle{List of Comments}%

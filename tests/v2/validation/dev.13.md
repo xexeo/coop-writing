@@ -18,3 +18,7 @@ Initial dev.12 run: 14 compiled, 7 timed out while LuaLaTeX generated its font d
 Defect found in dev.12: natbib loaded after coop-writing rendered both citations as textual. Dev.13 rendered (Author, 2020); Author (2020). for both loading orders on all three engines. Checked both external and canonical TODO markers and the draft alias visibility in dev.13 PDFs.
 
 Remaining: citation-missing warnings in the API fixture are expected; hyperref reports removing sout from PDF strings. No complete 1.9.1 comparison, CoppeTeX maximum example, or documentation PDF build was performed in this run. Full logs were retained locally. The release gate remains open.
+
+## Supplemental validation
+
+33 additional configurations compiled on all three engines: memoir, abntex2, scrbook, legacy hyperref, avoid-hyperref precedence, no bookmarks, legacy csquotes, passive dependencies, Brazilian Portuguese and English Babel translations, and local note labels. The first supplemental attempt had a test-fixture error (literal `\n` in the generated Babel documents), corrected without changing the candidate; all 33 final cases passed. Language PDF assertions passed.

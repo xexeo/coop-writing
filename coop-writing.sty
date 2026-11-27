@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.13}
+\def\cw@version{v2.0-dev.14}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -26,6 +26,7 @@
 \newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
 \newif\ifcw@loadhyperref\cw@loadhyperreffalse
 \newif\ifcw@loadcsquotes\cw@loadcsquotesfalse
+\newif\ifcw@loadmarkup\cw@loadmarkupfalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
 \newif\if@showcomentario\@showcomentariofalse%
@@ -46,6 +47,7 @@
 \DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
 \DeclareOption{cwloadhyperref}{\cw@loadhyperreftrue}
 \DeclareOption{cwloadcsquotes}{\cw@loadcsquotestrue}
+\DeclareOption{cwloadmarkup}{\cw@loadmarkuptrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
 \DeclareOption{naoanonimizar}{\@naoanonimizartrue}
@@ -109,12 +111,26 @@
 \@showcomentariotrue
 \fi
 \RequirePackage{xcolor}
-\RequirePackage{soul}
-\RequirePackage[normalem]{ulem}
+%% Markup packages are needed only by enabled editorial operations.
+\newif\ifcw@needsoul
+\newif\ifcw@needulem
+\ifcw@loadmarkup\cw@needsoultrue\cw@needulemtrue\fi
+\if@showcomentario\cw@needsoultrue\cw@needulemtrue\fi
+\if@showsubjects\cw@needsoultrue\fi
+\if@showdraft\cw@needsoultrue\fi
+\if@showsugestao\cw@needulemtrue\fi
+\ifcw@needsoul\RequirePackage{soul}\fi
+\ifcw@needulem\RequirePackage[normalem]{ulem}\fi
 \ExplSyntaxOn
 \cs_new_eq:NN \cw@ifempty \tl_if_empty:nTF
 \cs_new_eq:NN \cw@ifstrequal \str_if_eq:nnTF
 \cs_new_eq:NN \cw@ifdefined \cs_if_exist:NTF
+\cs_new:Npn \cw@iflanguagename #1
+  {
+    \cs_if_exist:NTF \languagename
+      { \str_if_eq:eeTF {#1} {\languagename} }
+      { \use_ii:nn }
+  }
 \ExplSyntaxOff
 \ifcw@loadcsquotes
   \RequirePackage{csquotes}
@@ -153,12 +169,6 @@
       \@starttoc{#2}%
     \endgroup}%
 }
-\@ifpackageloaded{babel}%
-{%  \message{Babel Loaded!}%
-\RequirePackage{iflang}%
-}{%
-\message{Babel not detected!}%
-}%
 \ifednotebookmarks
   \ifcw@loadhyperref
     \ifcw@avoidhyperref
@@ -201,10 +211,10 @@
 \def\cwpleasecitemarginnote{Citar}%
 \def\cw@attentiontext{Atenção}%
 }%
-\IfLanguageName{brazil}{\cw@portuguesetexts}{}%
-\IfLanguageName{brazilian}{\cw@portuguesetexts}{}%
-\IfLanguageName{portuguese}{\cw@portuguesetexts}{}%
-\IfLanguageName{english}%
+\cw@iflanguagename{brazil}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{brazilian}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{portuguese}{\cw@portuguesetexts}{}%
+\cw@iflanguagename{english}%
 {%
 \def\cwdrafttitle{Draft}%
 \def\cwcommentstitle{List of Comments}%

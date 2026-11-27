@@ -79,3 +79,9 @@ As seis opções de visibilidade passam a compartilhar uma política interna. A 
 Resolve citation commands at use time, so `natbib` loaded after the package has the same parenthetical/textual semantics as when loaded before it. Generate author-specific commands through one private helper and preserve all eight public signatures. Keep automatically selected editorial labels and margin labels local; correct the English citation prompt. Integrated validation of the exact candidate blob is recorded in `tests/v2/validation/dev.13.md`.
 
 A seleção de comandos de citação ocorre no momento do uso, e a fábrica de autores compartilha um mecanismo interno. A validação integrada está registrada em `tests/v2/validation/dev.13.md`.
+
+### Development 2.0-dev.14
+
+Use a native language-name predicate instead of requiring `iflang`. Preserve language selection at package load time when Babel is already loaded. Load `soul` only for enabled comments, subjects, or drafts; load `ulem` only for enabled comments or suggestions. The compatibility option `cwloadmarkup` loads both even in passive modes. Documents using the external markup commands should declare their own dependencies or select the compatibility option. The candidate passed the integrated and focused suites; see `tests/v2/validation/dev.14.md`.
+
+O pacote usa a comparação nativa do nome do idioma e carrega `soul` e `ulem` somente quando necessários. A opção `cwloadmarkup` recupera o carregamento anterior. A validação integrada está registrada em `tests/v2/validation/dev.14.md`.

@@ -1,0 +1,21 @@
+\documentclass{article}
+% Define CWLEGACY on the command line to test explicit compatibility.
+\ifdefined\CWLEGACY
+  \usepackage[publish,cwloadmarkup]{coop-writing}
+\else
+  \usepackage[publish]{coop-writing}
+\fi
+\makeatletter
+\ifdefined\CWLEGACY
+  \@ifpackageloaded{soul}{}{\errmessage{Missing soul}}
+  \@ifpackageloaded{ulem}{}{\errmessage{Missing ulem}}
+\else
+  \@ifpackageloaded{soul}{\errmessage{Unexpected soul}}{}
+  \@ifpackageloaded{ulem}{\errmessage{Unexpected ulem}}{}
+\fi
+\makeatother
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\ifdefined\CWLEGACY \hl{Highlight} \sout{Strike}\else Text.\fi
+\typeout{CW-MARKUP-PASS}
+\end{document}
