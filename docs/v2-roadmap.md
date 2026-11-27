@@ -27,3 +27,7 @@ Color restoration now uses a locally scoped LIFO stack of xcolor specifications.
 ### Development 2.0-dev.8
 
 Resolve the `todonotes` namespace conflict with canonical `\cwtodo` and a conditional legacy alias. The external package owns `\todo` whenever loaded. This is an intentional interoperability correction. Use canonical commands in new documents.
+
+### Development 2.0-dev.10
+
+Hyperref is document-owned by default, with explicit legacy opt-in. Bookmark emission remains guarded at the point of use. Intentional change to default dependency behavior; full-package validation pending.

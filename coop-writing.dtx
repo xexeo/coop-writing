@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.9}
+%<package>\def\cw@version{v2.0-dev.10}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -242,8 +242,9 @@
 %
 %   \item |toclofttitles| Legacy compatibility option; retained as a no-op since v1.9.
 %
-%   \item|cwavoidhyperref| \DescribeMacro{cwavoidhyperref}  avoids loading |hyperref|. This can solve some interaction bugs, although
-%   |coop-writing| 1.5.2 and later do not reload |hyperref| if it is already loaded.
+%   \item |cwavoidhyperref| prevents automatic loading of |hyperref|, even if |cwloadhyperref| is specified.
+%   \item |cwloadhyperref| restores automatic loading for legacy documents.
+%   By default, |coop-writing| no longer loads |hyperref|. Editorial bookmarks are available when the document loads |hyperref| explicitly, unless |nopdfbookmarks| is selected.
 %
 %\end{itemize}
 %
@@ -992,6 +993,7 @@
 %    \begin{macrocode}
 \newif\ifshowednotes\showednotestrue%
 \newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
+\newif\ifcw@loadhyperref\cw@loadhyperreffalse
 \newif\ifcw@loadcsquotes\cw@loadcsquotesfalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
@@ -1018,6 +1020,7 @@
 %    \begin{macrocode}
 \DeclareOption{rascunhos}{\@showdrafttrue}
 \DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
+\DeclareOption{cwloadhyperref}{\cw@loadhyperreftrue}
 \DeclareOption{cwloadcsquotes}{\cw@loadcsquotestrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
@@ -1169,19 +1172,13 @@
 %    \end{macrocode}
 % |hyperref| must always be the last
 %    \begin{macrocode}
-\ifednotebookmarks%
-\@ifpackageloaded{hyperref}%
-  {%
-    \message{Hyperref loaded before coop-writing}%
-  }%
-  {%
+\ifednotebookmarks
+  \ifcw@loadhyperref
     \ifcw@avoidhyperref
-      \message{coop-writing is configured not to load hyperref}%
     \else
-      \message{Hyperref called by coop-writing}%
-      \RequirePackage{hyperref}%
+      \@ifpackageloaded{hyperref}{}{\RequirePackage{hyperref}}%
     \fi
-  }%
+  \fi
 \fi
 %    \end{macrocode}
 %

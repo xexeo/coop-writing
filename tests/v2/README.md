@@ -55,3 +55,9 @@ Compile `tests/v2/colors.tex` com o candidato da raiz e os três compiladores. V
 The canonical editorial command is `\cwtodo`; `\todo` remains an alias when unclaimed. When `todonotes` is loaded, it owns `\todo` in either loading order. The isolated hook prototype passed nine compilations (three engines, three loading configurations). The integrated fixture `tests/v2/todo-interop.tex` accepts `\CWBEFORE` or `\CWAFTER` on the TeX command line and prints `CW-TODO-PASS` if its assertions pass. Full-package execution remains pending.
 
 O comando editorial canônico é `\cwtodo`. O alias histórico `\todo` é mantido quando disponível; com `todonotes`, pertence a esse pacote em ambas as ordens. O protótipo isolado passou nove compilações; o teste integrado ainda precisa ser executado.
+
+### Hyperref policy (dev.10)
+
+`hyperref` is no longer automatically loaded. Load it explicitly or use `cwloadhyperref` to recover legacy loading. `cwavoidhyperref` takes precedence over the compatibility option; `nopdfbookmarks` disables editorial bookmarks. The fixture `tests/v2/hyperref-policy.tex` checks default, before, after and legacy loading (`CWBEFORE`, `CWAFTER`, `CWLEGACY`). Integrated execution pending. This is an intentional default change; compare legacy-compatible configurations separately from default transparency.
+
+O carregamento automático de `hyperref` foi desativado. Use `cwloadhyperref` para recuperar o comportamento anterior. O teste integrado ainda não foi executado.

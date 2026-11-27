@@ -1,0 +1,24 @@
+\documentclass{article}
+\ifdefined\CWBEFORE\usepackage{hyperref}\fi
+\ifdefined\CWLEGACY
+  \usepackage[editing,cwloadhyperref]{coop-writing}
+\else
+  \usepackage[editing]{coop-writing}
+\fi
+\makeatletter
+\ifdefined\CWBEFORE
+  \@ifpackageloaded{hyperref}{}{\errmessage{External hyperref missing}}
+\else
+  \ifdefined\CWLEGACY
+    \@ifpackageloaded{hyperref}{}{\errmessage{Legacy hyperref missing}}
+  \else
+    \@ifpackageloaded{hyperref}{\errmessage{Unexpected hyperref dependency}}{}
+  \fi
+\fi
+\makeatother
+\ifdefined\CWAFTER\usepackage{hyperref}\fi
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+Text.\cwnote{Editorial note}{red}.
+\typeout{CW-HYPERREF-PASS}
+\end{document}
