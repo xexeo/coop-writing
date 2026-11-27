@@ -17,3 +17,9 @@ Every test execution creates a unique UTC-timestamped directory under `cw-test-r
 ### Registros de execução (PT-BR)
 
 Cada execução cria um diretório exclusivo em `cw-test-runs/`, com identificação temporal em UTC. O programa informa as versões, os hashes SHA-256, o commit e o perfil utilizado. As cópias dos pacotes e dos documentos de teste ficam em `snapshot/`, isoladas de alterações posteriores. Os arquivos `metadata.json`, `run.log`, `results.jsonl` e `summary.json` registram o ambiente, o progresso, os resultados individuais e o resumo. Os logs dos compiladores são armazenados em formato GZIP. Use `--log-dir` para escolher outro diretório. Uma interrupção abrupta pode impedir a gravação do resumo final. Não inclua os resultados gerados no Git.
+
+## Development 2.0-dev.4
+
+The conditional file commands now share an internal dispatcher. Historical selection precedence is unchanged: editing, then publishing (including acceptingpublish), then submission, then no inclusion. Run the API matrix to compare the selected file markers with v1.9.1. This refactoring does not change the historical visibility or color policies.
+
+Os comandos de inclusão condicional compartilham um despachante interno. A precedência histórica permanece: edição, publicação (inclusive com aceite), submissão e, por fim, nenhuma inclusão. A matriz de testes deve confirmar a equivalência dos marcadores de arquivos com a versão 1.9.1.
