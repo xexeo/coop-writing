@@ -100,7 +100,7 @@
 %   Right brace   \}     Tilde         \~}
 %
 % \changes{v1.0}{2021/05/29}{First version}
-% \changes{v1.1}{2021/05/30}{You can put an aditional symbol before the comment superscript number}
+% \changes{v1.1}{2021/05/30}{You can put an additional symbol before the comment superscript number}
 % \changes{v1.1.1}{2021/05/30}{Fix some bugs, anonymization back on manual}
 % \changes{v1.1.2}{2021/05/30}{PDF bookmarks can't handle full UTF}
 % \changes{v1.2.0}{2021/05/30}{New command cwmain and configuration for it}
@@ -113,8 +113,8 @@
 % \changes{v1.3.2}{2022/06/06}{Fix bug on citation anonymous}
 % \changes{v1.3.3}{2022/06/06}{Fix behavior of anonymize and noanonymize to be stronger than modes}
 % \changes{v1.4}{2022/06/12}{Now there are commands to include files in special situations}
-% \changes{v1.4.1}{2022/06/14}{Text that will be anonimized will appear in a different color}
-% \changes{v1.4.2}{2022/06/17}{Citation that will be anonimized will appear in a different color}
+% \changes{v1.4.1}{2022/06/14}{Text that will be anonymized will appear in a different color}
+% \changes{v1.4.2}{2022/06/17}{Citation that will be anonymized will appear in a different color}
 % \changes{v1.4.3}{2022/06/17}{Suggestions, removal now have default comments}
 % \changes{v1.4.4}{2024/02/09}{soul substitutes soulutf8 that is now obsolete}
 % \changes{v1.5}{2024/02/09}{Commands to change text color (and restore)}
@@ -132,35 +132,35 @@
 %
 %\section{Introduction}
 %
-% This package supports editorial comments and gives some extra support for writing papers, or any document that involves more than one author or editor.
+% The |coop-writing| package supports collaborative writing and editorial review in \LaTeX. It provides commands for comments, proposed revisions, anonymization, and conditional content.
 %
-% Usually, a final version of a  document would be printed with the |publish| option turned on, and no editorial comments would appear.
-% In this document \xexeo[the reader will see some uses]{This is an exemple of using this package to make a comment with highlighted text} of the package, since it is distributed with the |editing| option turned on.
-% This is done to provide the examples of use.
+% To produce a final document without ordinary editorial comments, select the |publish| option.
+% In this document \xexeo[the reader will see some uses]{This example demonstrates a comment with highlighted text.} of the package, since it is distributed with the |editing| option turned on.
+% The examples demonstrate how editorial annotations appear in the document.
 %
 %
-% \subsection{A bit of context}
+% \subsection{Background}
 %
 % I wrote |coop-writing|  to support my way of writing papers in collaboration with my students, and also to comment on  theses and dissertations I supervise. It received many
 % suggestions from my students.
 %
-%The starting goal was to build a front-end that would put together other packages, with the best behavior of each package, mostly |ed| and |todonotes|, but with time, and the difficulty to make different packages with commands that have the same name to coexist, it grew in scope.
+%The original goal was to combine useful features of existing editorial packages, particularly |ed| and |todonotes|. The scope expanded as conflicts between their command names became apparent.
 %
 % It picks ideas from different packages, such as |ed|\citep{ed}, |color-edits|\citep{color-edits}, and |todonotes|\citep{todonotes}.
-% As it is my first package, \TeX\  and \LaTeX\,  programming is sometimes naive. However, due to the large amount of available code, and sites as StackExchange, this is not a rule.
+% 
 %
 % \subsection{The Brazilian origin}
 %
-% Originally, |coop-writing| was written in Portuguese. The Portuguese commands are still available. Typos and others errors can appear in this text, please use GitHub issues to warn me any errors that you find.
+% The package originally used Portuguese command names. These names remain available for backward compatibility. Report documentation errors through GitHub Issues.
 %
 %\section{How to use coop-writing}
 %
-% |coop-writing| is available as open source at \url{https://github.com/xexeo/coop-writing}, using a MIT License. The stable distribution is in the folder |dist|, while the lastest, and unstable, will be in the root folder. A CTAN folder now contains the current submitted CTAN distribution.
+% |coop-writing| is available as open source at \url{https://github.com/xexeo/coop-writing}, under the MIT License. The |dist| directory contains the stable distribution. The repository root contains the working version for the selected branch. The |ctan-submission| directory contains CTAN submission materials.
 %
-% The only file you really need, apart from this manual, is
-% |coop-writing.sty|. This should be in your \LaTeX\   path, such as in the same folder that your main |.tex| file.
+% The package is distributed as a single file:
+% |coop-writing.sty|. Place this file on the \TeX\ search path, for example, in the directory containing the main |.tex| file.
 %
-% If you are new to \LaTeX, just put \textbf{one} of these 3 lines in the preamble part of you document, i.e., before |\begin{document}|:
+% To select an editorial mode, add \textbf{one} of the following lines to the document preamble, before |\begin{document}|:
 %
 % |\usepackage[editing]{coop-writing}|
 %
@@ -171,12 +171,12 @@
 % After that, you can use |\cwauthor| or |\cweditor| to make comments, but you should
 % look at the many options available that are described in section \ref{sec:edcom}. You will probably want to define authors as described in subsection \ref{sec:create}.
 %
-%\subsection{How to complain or make suggestions}
+%\subsection{Reporting bugs and requesting features}
 %
-% You can make suggestions, complain about bugs, and request features using GitHub's ``Issues'' feature, in
+% Report bugs, suggest improvements, and request features through GitHub Issues at
 % \url{https://github.com/xexeo/coop-writing/issues}.
 %
-% \subsection{Using from Overleaf}
+% \subsection{Using the package in Overleaf}
 %
 % The best way to use |coop-writing| inside Overleaf is to link
 % the distributed style file through its URL. To do that, inside your project, select first ``Upload''. An ``Add files'' window will appear, then select ``From External URL'' and enter \url{https://raw.githubusercontent.com/xexeo/coop-writing/main/dist/coop-writing.sty} as ``URL to fetch the file from'' and ``coop-writing'' as ``File Name in This Project'', as in Figure \ref{fig:overleaffileurl}.
@@ -192,22 +192,22 @@
 %\section{Package Options}
 %
 %
-%Using the package allows the use of all macros and environments described in this manual. However, if the options are not turned on, there will be no effect on the generated PDF because, by default, all options are false.
+%The package options control the behavior of editorial commands and environments. By default, the main annotation features are disabled. Some lower-level editorial note commands have independent settings.
 %
 % There are three types of options. The first type enables the visualization of the result of specific macros or environments, such as
-% the |cwdraft| environment. They are named \textit{command oriented options}. You can use many of them in the same time.
+% the |cwdraft| environment. They are named \textit{command-oriented options}. You can use many of them at the same time.
 %
 % The second type  represents a state
-% of the text, which can be |editing|, |submit|, or |publish|, and some minor variations. They are named \textit{state oriented options}.
+% of the text, which can be |editing|, |submit|, or |publish|, and some minor variations. They are named \textit{state-oriented options}.
 % They turn on and off different commands, according to the need described by the state.
 %
 % The third type control other behaviors. They are named
-% \textit{behavior oriented options}
+% \textit{behavior-oriented options}
 %
 %
-% If they appear together, state oriented commands have precedence over the others. However, the user should avoid mixing command and state oriented options. Also, you should \textbf{use only one of the state oriented options.}
+% If they appear together, state oriented commands have precedence over the others. However, the user should avoid mixing command and state-oriented options. Also, you should \textbf{use only one of the state-oriented options.}
 %
-% It should be clear that the options have no impact on the availability of the macros and environments, they will be there for you to use, but the deeply affect their behavior. A macro that is very complex, such as |\cwauthor|, if one of the options |comments| or |editing| is selected, is replaced by a simple version that does almost nothing.
+% Options generally change the behavior of the public commands rather than their availability. For example, when comments are disabled, |\cwauthor| suppresses the annotation while preserving any selected text.
 %
 % \subsection{Command oriented options}
 % \begin{itemize}
@@ -224,14 +224,14 @@
 % \begin{itemize}
 % \item |submit|, \DescribeMacro{submit} enables the |submit| state. |anonymize| is on, |subjects|, |comments|, |drafts|, |changecolor| and |suggestions| are off.
 % \item |noanonymize|, \DescribeMacro{noanonymize} disables |anonymize| even in |submit| and |editing| options.
-% \item |publish|, \DescribeMacro{publish} disables all command oriented options, ignore suggestions.
-% \item |acceptingpublish|, \DescribeMacro{acceptingpublish}  disables all command oriented options, accept suggestions
+% \item |publish|, \DescribeMacro{publish} disables all command-oriented options, ignore suggestions.
+% \item |acceptingpublish|, \DescribeMacro{acceptingpublish}  disables all command-oriented options, accept suggestions
 % \item |editing|, \DescribeMacro{editing}  enables |subjects|, |comments|, |drafts|, |changecolor| and |suggestions|; since version 1.3 it disables |anonymize|.
 % \end{itemize}
 %
 %\subsection{Behavior oriented options}
 %
-% Some of this option are inherited from |ed|.
+% Some of these options originated in |ed|.
 %
 %
 % \begin{itemize}
@@ -247,7 +247,7 @@
 %
 % \subsection{General behavior}
 %
-% The general behavior of this package is to provide various ways of marking your text, such as with comments or 'to-do' notes, which can be completely suppressed if desired.. Mostly, this can be easily done using one the the 3 main option states: |editing|, |submit|, and |publish|.
+% The general behavior of this package is to provide various ways of marking your text, such as with comments or 'to-do' notes, which the user can suppress through the main editorial modes: |editing|, |submit|, and |publish|.
 %
 %
 % Users should use the |editing| state most of the time. In this state, all
@@ -255,10 +255,10 @@
 %
 % When submitting, the |submit| state will provide
 % a clean article, without any markings. Most of the times the article should be anonymized,
-% but if this is not enforced by a conference or journal, it is possible to use the options |submit| and |noanonymize| together. |publish| will never anonymize.
+% but if this is not enforced by a conference or journal, it is possible to use the options |submit| and |noanonymize| together. The |publish| mode disables anonymization by default; the explicit |anonymize| option overrides that setting.
 %
 % The goal is to make the |submit| and |publish| documents states minimally
-% invasive, to avoid any clash with publishers' styles. A clash will be considered a bug, and should be reported to the authors.
+% invasive, to avoid any clash with publishers' styles. Report conflicts with document classes or publisher styles as bugs.
 % Most of the time, using these options will simply create dummy commands.
 %
 % If you use |comments|, there will be a lot of ``Marginpar moved'' warnings.
@@ -298,7 +298,7 @@
 % The idea is that  users not only can make editorial comments on the
 % text they are writing, but they can also establish a dialog through those comments.
 % In this package an editorial comment has 3 visual parts: an intervention in the
-% text, a margin note indicating this intervention, and a footnote explaining it\xexeo{This is the simplest form of an editorial note.}. Figure \ref{fig:editorialnotes} illustrate this behavior.
+% text, a margin note indicating this intervention, and a footnote explaining it\xexeo{This is the simplest form of an editorial note.}. Figure \ref{fig:editorialnotes} illustrates this behavior.
 %
 %
 %\begin{figure}[tbh]
@@ -333,11 +333,11 @@
 % be identified with ``Xexéo''\xexeo{This is the example of the minimal use of an editorial command}.
 %
 %
-% The \meta{name} and \meta{author-name} are different to support short command names and characters not supported in \LaTeX\  macros. Therefore, if you name is \textit{Gutemberg} you can create a family of commenting macros based on |\gut|, but use ``Gutemberg'' as your identifier.
+% The \meta{name} and \meta{author-name} are different to support short command names and characters not supported in \LaTeX\  macros. Therefore, if your name is \textit{Gutemberg} you can create a family of commenting macros based on |\gut|, but use ``Gutemberg'' as your identifier.
 %
 %
 % \DescribeMacro{\cwauthor}\DescribeMacro{\cweditor}
-% Two authors are pre-defined in the style, |cwauthor| and |cweditor|, to represent an author and an editor. They can be freely used.
+% Two authors are predefined in the style, |cwauthor| and |cweditor|, to represent an author and an editor. They can be freely used.
 %
 %\subsection{Available commands}
 %
@@ -354,7 +354,7 @@
 %
 % |\cweditor| \oarg{selection}\marg{footnote comment}
 %
-% These are the simplest commands, and will make a comment in the form of a identified footnote\cwauthor{Simplest footnote comment}. The optional \meta{selection} parameter allows to \cweditor[highlight some text]{Comment with highlighting}.
+% These are the simplest commands, and will make a comment in the form of an identified footnote\cwauthor{Simplest footnote comment}. The optional \meta{selection} parameter allows to \cweditor[highlight some text]{Comment with highlighting}.
 %
 %\subsubsection{Labeled Comments}
 %
