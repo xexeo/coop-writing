@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local characterization matrix; no network or GitHub Actions required."""
-import argparse, concurrent.futures, datetime, gzip, hashlib, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile, traceback
+import argparse, concurrent.futures, datetime, gzip, hashlib, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, traceback
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
 MODES = ["", "editing", "submit", "publish", "acceptingpublish"]
@@ -14,6 +14,14 @@ def powerset(xs):
 def options(xs):
     return ",".join(x for x in xs if x)
 def cases(profile):
+    if profile=="quick":
+        # Interleave engines, modes and classes before package-order probes.
+        core=[(e,c,m,"none",fixture) for m in MODES for e in ENGINES
+              for c,fixture in [("article","api"),("book","transparent")]]
+        integration=[(e,"article","editing",p+":"+order,"api")
+                     for p in ["todonotes","hyperref","biblatex","babel"]
+                     for order in ["before","after"] for e in ENGINES]
+        return core+integration
     out = set()
     def add(engine, cls, opts, integration="none", fixture="api"):
         out.add((engine, cls, options(opts), integration, fixture))
@@ -151,9 +159,10 @@ def package_info(path):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--profile",choices=["smoke","standard","exhaustive"],default="smoke")
+    ap.add_argument("--profile",choices=["quick","smoke","standard","exhaustive"],default="quick")
     ap.add_argument("--jobs",type=int,default=2)
-    ap.add_argument("--timeout",type=int,default=120)
+    ap.add_argument("--timeout",type=int,default=30,help="Maximum seconds per compiler pass")
+    ap.add_argument("--time-budget",type=float,help="Stop scheduling new batches after this many seconds; 0 means unlimited. Default: 120 except exhaustive.")
     ap.add_argument("--output",type=pathlib.Path,help="Optional additional JSONL output (must not exist)")
     ap.add_argument("--log-dir",type=pathlib.Path,default=pathlib.Path("cw-test-runs"))
     ap.add_argument("--list",action="store_true")
@@ -162,6 +171,9 @@ def main():
     args=ap.parse_args()
     if args.jobs < 1 or args.timeout < 1 or args.offset < 0 or (args.limit is not None and args.limit < 0):
         ap.error("Invalid jobs, timeout, offset, or limit")
+    budget=args.time_budget if args.time_budget is not None else (0 if args.profile=="exhaustive" else 120)
+    if budget < 0 or not __import__("math").isfinite(budget):
+        ap.error("Time budget must be finite and nonnegative")
     matrix=cases(args.profile)
     selected=list(enumerate(matrix))[args.offset:]
     if args.limit is not None: selected=selected[:args.limit]
@@ -181,7 +193,7 @@ def main():
     for name in ["api.tex","transparent.tex","fragment.tex","run.py"]:
         shutil.copyfile(HERE/name,snapshot/name)
     metadata={"started_utc":stamp,"profile":args.profile,"jobs":args.jobs,"timeout":args.timeout,
-              "matrix_size":len(matrix),"selected":len(selected),"offset":args.offset,"limit":args.limit,
+              "matrix_size":len(matrix),"selected":len(selected),"offset":args.offset,"limit":args.limit,"time_budget_seconds":budget,
               "argv":sys.argv,"python":sys.version,"git_head":capture_command(["git","rev-parse","HEAD"]),
               "git_status":capture_command(["git","status","--porcelain","--untracked-files=no"]),
               "packages":{v:package_info(snapshot/v/"coop-writing.sty") for v in ["baseline","candidate"]},
@@ -204,13 +216,18 @@ def main():
         report("Git HEAD:",metadata["git_head"].get("stdout","unavailable"))
         report("matrix:",len(matrix),"selected:",len(selected),"profile:",args.profile)
         report("Log directory:",directory)
+        report("Scheduling budget (seconds):",budget or "unlimited")
+        started=time.monotonic()
         extra=None
         try:
             if args.output:
                 extra=args.output.open("x",encoding="utf8",buffering=1)
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-                for start in range(0,len(selected),args.jobs*4):
-                    batch=selected[start:start+args.jobs*4]
+                for start in range(0,len(selected),args.jobs):
+                    if budget and time.monotonic()-started >= budget:
+                        state="budget-exhausted"
+                        break
+                    batch=selected[start:start+args.jobs]
                     for result in pool.map(lambda t:run(t[1],t[0],None,args.timeout,snapshot,directory/"logs"),batch):
                         line=json.dumps(result,ensure_ascii=False)
                         out.write(line+"\n");out.flush()
@@ -222,15 +239,18 @@ def main():
                             counts[key]=counts.get(key,0)+1
                         completed+=1
                         report(result["index"],k,result["case"],"transparency:",result["transparency"])
-            state="complete"
+            if completed==len(selected):
+                state="complete"
         except BaseException:
             report(traceback.format_exc())
             raise
         finally:
             if extra: extra.close()
-            summary={"state":state,"completed":completed,"selected":len(selected),"counts":counts,
+            summary={"state":state,"completed":completed,"selected":len(selected),"not_executed":len(selected)-completed,
+                     "remaining_indices":[i for i,_ in selected[completed:]],"elapsed_seconds":round(time.monotonic()-started,3),"counts":counts,
                      "finished_utc":datetime.datetime.now(datetime.timezone.utc).isoformat()}
             (directory/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
             report(json.dumps(summary,sort_keys=True))
-    raise SystemExit(1 if any(k in counts for k in ["regression","difference","baseline-failure","baseline-improved","unclassified-failure","not-verified","transparency-difference","transparency-not-verified"]) else 0)
+    findings=any(k in counts for k in ["regression","difference","baseline-failure","baseline-improved","unclassified-failure","not-verified","transparency-difference","transparency-not-verified"])
+    raise SystemExit(1 if findings else (2 if state!="complete" else 0))
 if __name__=="__main__": main()
