@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local characterization matrix; no network or GitHub Actions required."""
-import argparse, concurrent.futures, itertools, json, os, pathlib, re, shutil, subprocess, tempfile
+import argparse, concurrent.futures, datetime, gzip, hashlib, itertools, json, os, pathlib, re, shutil, subprocess, sys, tempfile, traceback
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
 MODES = ["", "editing", "submit", "publish", "acceptingpublish"]
@@ -56,7 +56,7 @@ def preamble(cls,opts,integration,control=False):
 def state_probe():
     flags=["showednotes","margins","ednotebookmarks","@showcomentario","@beanonymous","@showdraft","@showsubjects","@showsugestao","@showtodo","@modoedicao","@modosubmeter","@modopublicar","@modopublicaraceitando","@changecolor"]
     return "\\makeatletter\n"+"\n".join("\\if"+f+"\\typeout{CWSTATE:"+f+"=1}\\else\\typeout{CWSTATE:"+f+"=0}\\fi" for f in flags)+"\n\\makeatother\n"
-def compile_one(case, variant, work, timeout):
+def compile_one(case, variant, work, timeout, snapshot, logdir):
     engine,cls,opts,integration,fixture=case
     path=work/variant;path.mkdir(parents=True)
     if not shutil.which(engine): return {"status":"missing-engine"}
@@ -66,21 +66,34 @@ def compile_one(case, variant, work, timeout):
         for dep in [cls+".cls"]+([pkg+".sty"] if pkg!="none" else []):
             if subprocess.run([kp,dep],capture_output=True).returncode: return {"status":"missing-package","detail":dep}
     if variant!="control":
-        shutil.copyfile((HERE/"baseline" if variant=="baseline" else ROOT)/"coop-writing.sty",path/"coop-writing.sty")
-    shutil.copyfile(HERE/"fragment.tex",path/"fragment.tex")
+        shutil.copyfile(snapshot/variant/"coop-writing.sty",path/"coop-writing.sty")
+    shutil.copyfile(snapshot/"fragment.tex",path/"fragment.tex")
     for name in ["editing","submit","publish"]:
         (path/(name+".tex")).write_text("FILE-"+name.upper()+".\n",encoding="utf8")
     if fixture=="api":
-        body=(HERE/"api.tex").read_text(encoding="utf8")
+        body=(snapshot/"api.tex").read_text(encoding="utf8")
         source=preamble(cls,opts,integration)+state_probe()+body
     else:
-        source=preamble(cls,opts,integration,variant=="control")+(HERE/"transparent.tex").read_text(encoding="utf8")
+        source=preamble(cls,opts,integration,variant=="control")+(snapshot/"transparent.tex").read_text(encoding="utf8")
     (path/"case.tex").write_text(source,encoding="utf8")
     logs=[]
+    logdir.mkdir(parents=True, exist_ok=True)
+    (logdir/"case.tex").write_text(source, encoding="utf8")
     for n in range(3):
         try:
             p=subprocess.run([engine,"-interaction=nonstopmode","-halt-on-error","-file-line-error","case.tex"],cwd=path,capture_output=True,timeout=timeout)
-        except subprocess.TimeoutExpired: return {"status":"timeout"}
+        except subprocess.TimeoutExpired as exc:
+            with gzip.open(logdir/f"pass-{n+1}.console.log.gz", "wb") as log_file:
+                log_file.write((exc.stdout or b"") + (exc.stderr or b""))
+            if (path/"case.log").exists():
+                with gzip.open(logdir/f"pass-{n+1}.tex.log.gz", "wb") as log_file:
+                    log_file.write((path/"case.log").read_bytes())
+            return {"status":"timeout","pass":n+1}
+        with gzip.open(logdir/f"pass-{n+1}.console.log.gz", "wb") as log_file:
+            log_file.write(p.stdout + p.stderr)
+        if (path/"case.log").exists():
+            with gzip.open(logdir/f"pass-{n+1}.tex.log.gz", "wb") as log_file:
+                log_file.write((path/"case.log").read_bytes())
         logs.append(p.stdout.decode("utf8","replace")+p.stderr.decode("utf8","replace"))
         if p.returncode: return {"status":"compile-error","detail":logs[-1][-5000:]}
     log=logs[-1]
@@ -93,12 +106,12 @@ def compile_one(case, variant, work, timeout):
         f=path/("case."+ext)
         if f.exists(): aux[ext]=f.read_text(encoding="utf8",errors="replace")
     return {"status":"ok","text":text,"aux":aux,"state":re.findall(r"CWSTATE:[^\r\n]+",log),"warnings":re.findall(r"^(?:LaTeX|Package .+?) Warning:.*",log,re.M),"pages":re.findall(r"Output written on .*?\((\d+) pages?",log)}
-def run(case,index,base,timeout):
+def run(case,index,base,timeout,snapshot,logs):
     with tempfile.TemporaryDirectory(prefix="cw-",dir=base) as d:
         path=pathlib.Path(d)
-        a=compile_one(case,"baseline",path,timeout)
-        b=compile_one(case,"candidate",path,timeout)
-        control=compile_one(case,"control",path,timeout) if case[-1]=="transparent" else None
+        a=compile_one(case,"baseline",path,timeout,snapshot,logs/str(index)/"baseline")
+        b=compile_one(case,"candidate",path,timeout,snapshot,logs/str(index)/"candidate")
+        control=compile_one(case,"control",path,timeout,snapshot,logs/str(index)/"control") if case[-1]=="transparent" else None
         if a["status"].startswith("missing-") or b["status"].startswith("missing-"): status="skip"
         elif a["status"]!="ok":
             if b["status"]=="ok": status="baseline-improved"
@@ -119,35 +132,105 @@ def run(case,index,base,timeout):
         elif control:
             transparency="not-verified"
         return {"index":index,"case":case,"status":status,"transparency":transparency,"baseline":a,"candidate":b,"control":control}
+def capture_command(args):
+    try:
+        p = subprocess.run(args, cwd=ROOT, capture_output=True, timeout=30)
+        return {"returncode":p.returncode, "stdout":p.stdout.decode("utf8","replace").strip(),
+                "stderr":p.stderr.decode("utf8","replace").strip()}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"error":str(exc)}
+
+def package_info(path):
+    data = path.read_bytes()
+    source = data.decode("utf8","replace")
+    version = re.search(r"\\def\\cw@version\{([^}]+)\}",source)
+    if not version:
+        version = re.search(r"\\ProvidesPackage\{coop-writing\}\[([^\]]+)\]",source)
+    return {"version":version.group(1) if version else "unknown",
+            "sha256":hashlib.sha256(data).hexdigest()}
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--profile",choices=["smoke","standard","exhaustive"],default="smoke")
     ap.add_argument("--jobs",type=int,default=2)
     ap.add_argument("--timeout",type=int,default=120)
-    ap.add_argument("--output",type=pathlib.Path,default=pathlib.Path("cw-test-results.jsonl"))
+    ap.add_argument("--output",type=pathlib.Path,help="Optional additional JSONL output (must not exist)")
+    ap.add_argument("--log-dir",type=pathlib.Path,default=pathlib.Path("cw-test-runs"))
     ap.add_argument("--list",action="store_true")
     ap.add_argument("--limit",type=int)
     ap.add_argument("--offset",type=int,default=0)
     args=ap.parse_args()
+    if args.jobs < 1 or args.timeout < 1 or args.offset < 0 or (args.limit is not None and args.limit < 0):
+        ap.error("Invalid jobs, timeout, offset, or limit")
     matrix=cases(args.profile)
     selected=list(enumerate(matrix))[args.offset:]
     if args.limit is not None: selected=selected[:args.limit]
-    print("matrix:",len(matrix),"selected:",len(selected))
     if args.list:
+        print("matrix:",len(matrix),"selected:",len(selected))
         for i,c in selected: print(i,*c,sep="\t")
         return
+    if args.output and args.output.exists():
+        ap.error("Output already exists; choose a new path")
+    stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    directory=args.log_dir.resolve()/stamp
+    directory.mkdir(parents=True, exist_ok=False)
+    snapshot=directory/"snapshot"
+    for variant, source in [("baseline",HERE/"baseline"),("candidate",ROOT)]:
+        (snapshot/variant).mkdir(parents=True)
+        shutil.copyfile(source/"coop-writing.sty",snapshot/variant/"coop-writing.sty")
+    for name in ["api.tex","transparent.tex","fragment.tex","run.py"]:
+        shutil.copyfile(HERE/name,snapshot/name)
+    metadata={"started_utc":stamp,"profile":args.profile,"jobs":args.jobs,"timeout":args.timeout,
+              "matrix_size":len(matrix),"selected":len(selected),"offset":args.offset,"limit":args.limit,
+              "argv":sys.argv,"python":sys.version,"git_head":capture_command(["git","rev-parse","HEAD"]),
+              "git_status":capture_command(["git","status","--porcelain","--untracked-files=no"]),
+              "packages":{v:package_info(snapshot/v/"coop-writing.sty") for v in ["baseline","candidate"]},
+              "engines":{e:capture_command([e,"--version"]) for e in ENGINES},
+              "snapshot_sha256":{str(p.relative_to(snapshot)):hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in snapshot.rglob("*") if p.is_file()}}
+    (directory/"metadata.json").write_text(json.dumps(metadata,indent=2,ensure_ascii=False),encoding="utf8")
     counts={}
-    with args.output.open("w",encoding="utf8") as out, concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        # Bounded batches avoid queuing tens of thousands of futures at once.
-        for start in range(0,len(selected),max(1,args.jobs*4)):
-            batch=selected[start:start+max(1,args.jobs*4)]
-            for result in pool.map(lambda t:run(t[1],t[0],None,args.timeout),batch):
-                out.write(json.dumps(result,ensure_ascii=False)+"\n");out.flush()
-                k=result["status"];counts[k]=counts.get(k,0)+1
-                if result["transparency"] in ("difference","not-verified"):
-                    key="transparency-"+result["transparency"]
-                    counts[key]=counts.get(key,0)+1
-                print(result["index"],k,result["case"],flush=True)
-    print(json.dumps(counts,sort_keys=True))
+    completed=0
+    state="interrupted"
+    with (directory/"run.log").open("w",encoding="utf8",buffering=1) as journal, \
+         (directory/"results.jsonl").open("w",encoding="utf8",buffering=1) as out:
+        def report(*parts):
+            line=" ".join(map(str,parts))
+            print(line,flush=True)
+            print(line,file=journal,flush=True)
+        report("coop-writing test run",stamp)
+        for v,info in metadata["packages"].items():
+            report(v,info["version"],"SHA-256:",info["sha256"])
+        report("Git HEAD:",metadata["git_head"].get("stdout","unavailable"))
+        report("matrix:",len(matrix),"selected:",len(selected),"profile:",args.profile)
+        report("Log directory:",directory)
+        extra=None
+        try:
+            if args.output:
+                extra=args.output.open("x",encoding="utf8",buffering=1)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                for start in range(0,len(selected),args.jobs*4):
+                    batch=selected[start:start+args.jobs*4]
+                    for result in pool.map(lambda t:run(t[1],t[0],None,args.timeout,snapshot,directory/"logs"),batch):
+                        line=json.dumps(result,ensure_ascii=False)
+                        out.write(line+"\n");out.flush()
+                        if extra:
+                            extra.write(line+"\n");extra.flush()
+                        k=result["status"];counts[k]=counts.get(k,0)+1
+                        if result["transparency"] in ("difference","not-verified"):
+                            key="transparency-"+result["transparency"]
+                            counts[key]=counts.get(key,0)+1
+                        completed+=1
+                        report(result["index"],k,result["case"],"transparency:",result["transparency"])
+            state="complete"
+        except BaseException:
+            report(traceback.format_exc())
+            raise
+        finally:
+            if extra: extra.close()
+            summary={"state":state,"completed":completed,"selected":len(selected),"counts":counts,
+                     "finished_utc":datetime.datetime.now(datetime.timezone.utc).isoformat()}
+            (directory/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
+            report(json.dumps(summary,sort_keys=True))
     raise SystemExit(1 if any(k in counts for k in ["regression","difference","baseline-failure","baseline-improved","unclassified-failure","not-verified","transparency-difference","transparency-not-verified"]) else 0)
 if __name__=="__main__": main()
