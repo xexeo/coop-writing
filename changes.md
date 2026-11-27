@@ -2,6 +2,11 @@
 
 This file records the functional history of `coop-writing`. The version/date entries are derived from the documented source (`coop-writing.dtx`) and expanded here to make the evolution of the package clearer to users.
 
+## v1.9 — 2026-11-27
+
+- [Issue #71](https://github.com/xexeo/coop-writing/issues/71): replace implicit `tocloft` loading with private native LaTeX editorial lists. Preserve class-owned contents and illustration lists, including CoppeTeX 4.1. Retain the legacy `toclofttitles` option as a no-op.
+- Add regression fixtures for class formatting and editorial lists. Compilation verification remains required before packaging.
+
 ## v1.8 — 2026-09-23
 
 A consolidated editorial-workflow release focused on making the package easier to use, test, document, and distribute.

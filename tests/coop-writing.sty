@@ -8,20 +8,22 @@
 %% 
 %% This is a generated file.
 %% 
-%% Copyright (C) 2022 by Geraldo Xexéo (xexeo@cos.ufrj.br)
+%% Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br)
 %% 
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v1.4.1}
-\ProvidesPackage{coop-writing}[2022/06/14 \cw@version dtx version of coop-writing]
+\def\cw@version{v1.9}
+\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
+
 %% To use other language, or to use other texts instead of the standard ones, you should define these macros, as in:
 \newcommand{\coopwritingversion}{\cw@version}%
 \newcommand{\printcoopwritingversion}{coop-writing v. \coopwritingversion}%
 %%
 %%
 \newif\ifshowednotes\showednotestrue%
+\newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
 \newif\if@showcomentario\@showcomentariofalse%
@@ -37,7 +39,9 @@
 \newif\if@modopublicar\@modopublicarfalse%
 \newif\if@modopublicaraceitando\@modopublicaraceitandofalse%
 \newif\if@cwtoclofttitles\@cwtoclofttitlesfalse
+\newif\if@changecolor\@changecolorfalse
 \DeclareOption{rascunhos}{\@showdrafttrue}
+\DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
 \DeclareOption{naoanonimizar}{\@naoanonimizartrue}
@@ -47,8 +51,8 @@
 \DeclareOption{submeter}{\@modosubmetertrue}
 \DeclareOption{publicar}{\@modopublicartrue}
 \DeclareOption{publicaraceitando}{
-    \@modopublicartrue
-    \@modopublicaraceitandotrue
+\@modopublicartrue
+\@modopublicaraceitandotrue
 }
 \DeclareOption{nopdfbookmarks}{\ednotebookmarksfalse}
 \DeclareOption{comments}{\@showcomentariotrue}
@@ -58,12 +62,13 @@
 \DeclareOption{subjects}{\@showsubjectstrue}
 \DeclareOption{drafts}{\@showdrafttrue}
 \DeclareOption{todos}{\@showtodotrue}
+\DeclareOption{changecolor}{\@changecolortrue}
 \DeclareOption{editing}{\@modoedicaotrue}
 \DeclareOption{submit}{\@modosubmetertrue}
 \DeclareOption{publish}{\@modopublicartrue}
 \DeclareOption{acceptingpublish}{
-    \@modopublicartrue
-    \@modopublicaraceitandotrue
+\@modopublicartrue
+\@modopublicaraceitandotrue
 }
 \DeclareOption{toclofttitles}{\@cwtoclofttitlestrue}
 \ProcessOptions\relax
@@ -74,6 +79,7 @@
 \@showsugestaotrue
 \@beanonymousfalse
 \@showtodotrue
+\@changecolortrue
 \fi
 \if@modosubmeter
 \@showsubjectsfalse
@@ -82,6 +88,7 @@
 \@showsugestaofalse
 \@beanonymoustrue
 \@showtodofalse
+\@changecolorfalse
 \fi
 \if@modopublicar
 \@showsubjectsfalse
@@ -90,6 +97,7 @@
 \@showcomentariofalse
 \@beanonymousfalse
 \@showtodofalse
+\@changecolorfalse
 \fi%
 \if@naoanonimizar
 \@beanonymousfalse
@@ -101,35 +109,51 @@
 \@showcomentariotrue
 \fi
 \RequirePackage{xcolor}
-\RequirePackage{soulutf8}
+\RequirePackage{soul}
 \RequirePackage[normalem]{ulem}
 \RequirePackage{etoolbox} % \ifdef comes from here
 \RequirePackage{environ}
-\RequirePackage{xstring}
 \RequirePackage{csquotes}
 \RequirePackage{mdframed}
 \ifshowednotes%
 \else%
 \RequirePackage{verbatim}%
 \fi%
-\@ifclassloaded{coppe}%
-{%
-\RequirePackage[titles]{tocloft}%
-}%
-{%
-\if@cwtoclofttitles%
-\RequirePackage[titles]{tocloft}%
-\else%
-\RequirePackage{tocloft}%
-\fi%
-}%
+%% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@newlist}[3]{%
+  \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
+  \@ifundefined{chapter}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thesection.\arabic{#1}}}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thechapter.\arabic{#1}}}%
+  \expandafter\newcommand\csname l@#1\endcsname[2]{%
+    \@dottedtocline{0}{0pt}{\cw@cftnumwidth}{##1}{##2}}%
+  \expandafter\newcommand\csname listof#1\endcsname{%
+    \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
+    \begingroup
+      \def\numberline##1{\hb@xt@\cw@cftnumwidth{##1\hfil}}%
+      \@starttoc{#2}%
+    \endgroup}%
+}
 \@ifpackageloaded{babel}%
 {%  \message{Babel Loaded!}%
-    \RequirePackage{iflang}%
+\RequirePackage{iflang}%
 }{%
-    \message{Babel not detected!}%
+\message{Babel not detected!}%
 }%
-\ifednotebookmarks\RequirePackage{hyperref}\fi
+\ifednotebookmarks%
+\@ifpackageloaded{hyperref}%
+  {%
+    \message{Hyperref loaded before coop-writing}%
+  }%
+  {%
+    \ifcw@avoidhyperref
+      \message{coop-writing is configured not to load hyperref}%
+    \else
+      \message{Hyperref called by coop-writing}%
+      \RequirePackage{hyperref}%
+    \fi
+  }%
+\fi
 \@ifclassloaded{memoir}%
 {% TRUE
 \newif\if@cwmemoirdefense\@cwmemoirdefensetrue%
@@ -151,48 +175,53 @@
 \def\cwpleasecitetext{Plese cite}%
 \def\cwpleasecitemessage{something to support this information}%
 \def\cwpleasecitemarginnote{Cite}%
+\def\cw@attentiontext{Attention}%
 \@ifpackageloaded{babel}%
 {%
-    \IfLanguageName{brazil}%
-    {%
-    \def\cwdrafttitle{Rascunho}%
-    \def\cwcommentstitle{Lista de Comentários}%
-    \def\cwsubjtitle{Lista de Assuntos}%
-    \def\cwcitationstitle{Necessidades de Citação}%
-    \def\cwpleasecitetext{Favor citar}%
-    \def\cwpleasecitemessage{alguma coisa que suporte este texto}%
-    \def\cwpleasecitemarginnote{Citar}%
-    }{}%
-    \IfLanguageName{brazilian}%
-    {%
-        \def\cwdrafttitle{Rascunho}%
-        \def\cwcommentstitle{Lista de Comentários}%
-        \def\cwsubjtitle{Lista de Assuntos}%
-        \def\cwcitationstitle{Necessidades de Citação}%
-        \def\cwpleasecitetext{Favor citar}%
-        \def\cwpleasecitemessage{alguma coisa que suporte este texto}%
-        \def\cwpleasecitemarginnote{Citar}%
-    }{}%
-    \IfLanguageName{portuguese}%
-    {%
-        \def\cwdrafttitle{Rascunho}%
-        \def\cwcommentstitle{Lista de Comentários}%
-        \def\cwsubjtitle{Lista de Assuntos}%
-        \def\cwcitationstitle{Necessidades de Citação}%
-        \def\cwpleasecitetext{Favor citar}%
-        \def\cwpleasecitemessage{alguma coisa que suporte este texto}%
-        \def\cwpleasecitemarginnote{Citar}%
-    }{}%
-    \IfLanguageName{english}%
-    {%
-        \def\cwdrafttitle{Draft}%
-        \def\cwcommentstitle{List of Comments}%
-        \def\cwsubjtitle{List of Subjects}%
-        \def\cwcitationstitle{List of Citation Needs}%
-        \def\cwpleasecitetext{Plese cite}%
-        \def\cwpleasecitemessage{something to support this information}%
-        \def\cwpleasecitemarginnote{Cite}%
-    }{}%
+\IfLanguageName{brazil}%
+{%
+\def\cwdrafttitle{Rascunho}%
+\def\cwcommentstitle{Lista de Comentários}%
+\def\cwsubjtitle{Lista de Assuntos}%
+\def\cwcitationstitle{Necessidades de Citação}%
+\def\cwpleasecitetext{Favor citar}%
+\def\cwpleasecitemessage{alguma coisa que suporte este texto}%
+\def\cwpleasecitemarginnote{Citar}%
+\def\cw@attentiontext{Atenção}%
+}{}%
+\IfLanguageName{brazilian}%
+{%
+\def\cwdrafttitle{Rascunho}%
+\def\cwcommentstitle{Lista de Comentários}%
+\def\cwsubjtitle{Lista de Assuntos}%
+\def\cwcitationstitle{Necessidades de Citação}%
+\def\cwpleasecitetext{Favor citar}%
+\def\cwpleasecitemessage{alguma coisa que suporte este texto}%
+\def\cwpleasecitemarginnote{Citar}%
+\def\cw@attentiontext{Atenção}%
+}{}%
+\IfLanguageName{portuguese}%
+{%
+\def\cwdrafttitle{Rascunho}%
+\def\cwcommentstitle{Lista de Comentários}%
+\def\cwsubjtitle{Lista de Assuntos}%
+\def\cwcitationstitle{Necessidades de Citação}%
+\def\cwpleasecitetext{Favor citar}%
+\def\cwpleasecitemessage{alguma coisa que suporte este texto}%
+\def\cwpleasecitemarginnote{Citar}%
+\def\cw@attentiontext{Atenção}%
+}{}%
+\IfLanguageName{english}%
+{%
+\def\cwdrafttitle{Draft}%
+\def\cwcommentstitle{List of Comments}%
+\def\cwsubjtitle{List of Subjects}%
+\def\cwcitationstitle{List of Citation Needs}%
+\def\cwpleasecitetext{Plese cite}%
+\def\cwpleasecitemessage{something to support this information}%
+\def\cwpleasecitemarginnote{Cite}%
+\def\cw@attentiontext{Attention}%
+}{}%
 }%
 {}%
 \newcounter{cwnotecounter}%
@@ -288,52 +317,73 @@
 \newcommand{\cwanoncite}[2][]{\cw@anoncitetext}%
 \newcommand{\cwanoncitep}[2][]{\cw@anonciteptext}%
 \newcommand{\cwanoncitet}[2][]{\cw@anoncitettext}%
-\else
+\else% be anonymous
 \if@modoedicao%
 \newcommand{\cwanon}[1]{\textcolor{\cw@editAnonColor}{#1}}%
-\else%
+\newcommand{\cwanoncite}[2][]%
+{%
+\ifstrempty{#1}%
+{\textcolor{\cw@editAnonColor}{\cite{#2}}}%
+{\textcolor{\cw@editAnonColor}{\cite[#1]{#2}}}%
+}%
+\else% modo edicao
 \newcommand{\cwanon}[1]{#1}%
-\fi%
 \newcommand{\cwanoncite}[2][]%
 {%
 \ifstrempty{#1}%
 {\cite{#2}}%
 {\cite[#1]{#2}}%
 }%
+\fi% modoedicao
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \ifdef{\citep}%
-{%
+{% tem citep
 \newcommand{\cwanoncitep}[2][]%
 {%
+\if@modoedicao%
+\ifstrempty{#1}%
+{\textcolor{\cw@editAnonColor}{\citep{#2}}}%
+{\textcolor{\cw@editAnonColor}{\citep[#1]{#2}}}%
+\else% modo edicao
 \ifstrempty{#1}%
 {\citep{#2}}%
 {\citep[#1]{#2}}%
+\fi% mode edicao
 }%
 }%
-{%
+{% não tem citep
 \newcommand{\cwanoncitep}[2][]
 {\ifstrempty{#1}%
-{\cite{#2}}%
-{\cite[#1]{#2}}%
+{\cwanoncite{#2}}%
+{\cwanoncite[#1]{#2}}%
 }%
 }%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \ifdef{\citet}%
-{%
+{% tem citet
 \newcommand{\cwanoncitet}[2][]%
 {%
+\if@modoedicao%
+\ifstrempty{#1}%
+{\textcolor{\cw@editAnonColor}{\citet{#2}}}%
+{\textcolor{\cw@editAnonColor}{\citet[#1]{#2}}}%
+\else% modo edicao
 \ifstrempty{#1}%
 {\citet{#2}}%
 {\citet[#1]{#2}}%
-}
+\fi% mode edicao
 }%
-{\newcommand{\cwanoncitet}[2][]
+}%
+{% não tem citet
+\newcommand{\cwanoncitet}[2][]
 {%
 \ifstrempty{#1}%
-{\cite{#2}}%
-{\cite[#1]{#2}}%
+{\cwanoncite{#2}}%
+{\cwanoncite[#1]{#2}}%
 }%
 }%
-\fi%|
-
+\fi% be anonymous
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \if@beanonymous%
 \newcommand{\cwblind}[3]{%
 \newcommand{#1}{#3}%
@@ -353,17 +403,8 @@
 \newcommand{\cwsetmaincolor}[1]{\def\cor@main{#1}}%
 \if@showsubjects
 \newcommand{\listsubject}{\cwsubjtitle}%
-%% cria a lista, depende do pacoto tcloft
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{subject}{aaa}{0}}
-{\newlistentry[chapter]{subject}{aaa}{0}}
-\newlistof{listofsubject}{aaa}{\listsubject}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{subject}{aaa}{\listsubject}}%
-{\newlistof[chapter]{subject}{aaa}{\listsubject}}%
-\fi%
+%% Private editorial list
+\cw@newlist{subject}{aaa}{\listsubject}%
 \newcommand{\cwsubject}[2][\cor@subject]{%
 \refstepcounter{subject}%
 \sethlcolor{#1}%
@@ -377,19 +418,16 @@
 }%
 \newcommand{\cwmainemphasis}[1]{\hl{#1}}
 \newcommand{\cwmain}[2][\cor@main]{%
-    \refstepcounter{subject}%
-    \sethlcolor{#1}%
-    \cwmainemphasis{#2}%
-    \if@cwmemoirdefense%
-    \addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}#2}%
-    \else%
-    \addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}{#2}}%
-    \fi%
-}%
+\refstepcounter{subject}%
+\sethlcolor{#1}%
+\cwmainemphasis{#2}%
 \if@cwmemoirdefense%
+\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}#2}%
 \else%
-\setlength{\cftsubjectnumwidth}{\cw@cftnumwidth}%
+\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}{#2}}%
 \fi%
+}%
+
 \else%
 \newcommand{\listofsubject}{}%
 \newcommand{\cwsubject}[2][]{}%
@@ -399,16 +437,7 @@
 %% Resolve a lista de comentários
 \newcommand{\listcomentario}{\cwcommentstitle}%
 %% cria a lista
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentario}{ccc}{0}}
-{\newlistentry[chapter]{comentario}{ccc}{0}}
-\newlistof{listofcomentario}{ccc}{\listcomentario}%
-\else%
-\@ifundefined{chapter}
-{\newlistof[section]{comentario}{ccc}{\listcomentario}}
-{\newlistof[chapter]{comentario}{ccc}{\listcomentario}}%%
-\fi%
+\cw@newlist{comentario}{ccc}{\listcomentario}%
 %%
 %% Comentador genérico - parte I
 %% faz o cwnote e soma na lista
@@ -463,10 +492,7 @@
 \cw@comentar[#5]{\sout{#2}}{#3}{#4}%
 }%
 %%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentarionumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else
 \newcommand{\cw@comentar}[4][]{}%
 \newcommand{\listofcomentario}{}%
@@ -478,12 +504,15 @@
 \fi%|
 %% comentário, cor, indicador, textovelho, cor velho, textonovo, cor novo
 %% Em modo publicar coloca o textovelho
+\newcommand{\cwdefattentiontext}[1]{\def\cw@attentiontext{#1}}
 \if@showsugestao
 \newcommand{\cw@gensug}[7][Uma proposta]{%
 \textcolor{#5}{\sout{#4}}% CORRIGINDO AQUI
 \textcolor{#7}{#6}%
 \if@showcomentario%
-\ifstrempty{#1}{}%
+\ifstrempty{#1}{%
+\cw@comentar{\cw@attentiontext}{#2}{#3}%% [rótulo], cor , footnote , indicador
+}%
 {\refstepcounter{comentario}%
 \cw@comentar{#1}{#2}{#3}%% [rótulo], cor , footnote , indicador
 }%
@@ -496,48 +525,37 @@
 \newcommand{\cw@gensug}[7][]{#4}%
 \fi%
 \fi%
-\if@modoedicao
-\newcommand{\cwinput}[3]{\input{#1}}
-\newcommand{\cwinclude}[3]{\include{#1}}
-\newcommand{\cwinputediting}[1]{\input{#1}}
-\newcommand{\cwincludeediting}[1]{\include{#1}}
-\newcommand{\cwinputsubmit}[1]{}
-\newcommand{\cwincludesubmit}[1]{}
-\newcommand{\cwinputpublish}[1]{}
-\newcommand{\cwincludepublish}[1]{}
-\fi
-\if@modopublicar
-\newcommand{\cwinput}[3]{\input{#3}}
-\newcommand{\cwinclude}[3]{\include{#3}}
-\newcommand{\cwinputediting}[1]{}
-\newcommand{\cwincludeediting}[1]{}
-\newcommand{\cwinputsubmit}[1]{}
-\newcommand{\cwincludesubmit}[1]{}
-\newcommand{\cwinputpublish}[1]{\input{#1}}
-\newcommand{\cwincludepublish}[1]{\include{#1}}
-\fi
-\if@modosubmeter
-\newcommand{\cwinput}[3]{\input{#2}}
-\newcommand{\cwinclude}[3]{\include{#2}}
-\newcommand{\cwinputediting}[1]{}
-\newcommand{\cwincludeediting}[1]{}
-\newcommand{\cwinputsubmit}[1]{\input{#1}}
-\newcommand{\cwincludesubmit}[1]{\include{#1}}
-\newcommand{\cwinputpublish}[1]{}
-\newcommand{\cwincludepublish}[1]{}
-\fi
+\newcommand{\cwinput}[3]{} %% blank commands first
+\newcommand{\cwinclude}[3]{}%
+\newcommand{\cwinputediting}[1]{}%
+\newcommand{\cwincludeediting}[1]{}%
+\newcommand{\cwinputsubmit}[1]{}%
+\newcommand{\cwincludesubmit}[1]{}%
+\newcommand{\cwinputpublish}[1]{}%
+\newcommand{\cwincludepublish}[1]{}%
+\if@modoedicao %% redefine only the necessary commands
+\renewcommand{\cwinput}[3]{\cwcolor{\cw@editAnonColor}\input{#1}\cwrestorecolor}%
+\renewcommand{\cwinclude}[3]{\cwcolor{\cw@editAnonColor}\include{#1}\cwrestorecolor}%
+\renewcommand{\cwinputediting}[1]{\cwcolor{\cw@editAnonColor}\input{#1}\cwrestorecolor}%
+\renewcommand{\cwincludeediting}[1]{\cwcolor{\cw@editAnonColor}\include{#1}\cwrestorecolor}%
+\else%
+\if@modopublicar%
+\renewcommand{\cwinput}[3]{\input{#3}}%
+\renewcommand{\cwinclude}[3]{\include{#3}}%
+\renewcommand{\cwinputpublish}[1]{\input{#1}}%
+\renewcommand{\cwincludepublish}[1]{\include{#1}}%
+\else%
+\if@modosubmeter%
+\renewcommand{\cwinput}[3]{\input{#2}}%
+\renewcommand{\cwinclude}[3]{\include{#2}}%
+\renewcommand{\cwinputsubmit}[1]{\input{#1}}%
+\renewcommand{\cwincludesubmit}[1]{\include{#1}}%
+\fi%
+\fi%
+\fi%
 \if@showcomentario%
 \newcommand{\listcomentarioref}{\cwcitationstitle}%
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentarioref}{ccr}{0}}
-{\newlistentry[chapter]{comentarioref}{ccr}{0}}
-\newlistof{listofcomentarioref}{ccr}{\listcomentarioref}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{comentarioref}{ccr}{\listcomentarioref}}
-{\newlistof[chapter]{comentarioref}{ccr}{\listcomentarioref}}%
-\fi%
+\cw@newlist{comentarioref}{ccr}{\listcomentarioref}%
 \else%
 \newcommand{\listofcomentarioref}{}%
 \fi%
@@ -552,10 +570,7 @@
 \addcontentsline{ccr}{comentarioref}{\protect\numberline{\thecomentarioref}{#2}}%
 \fi%
 }%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentariorefnumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else%
 \newcommand{\cw@commentref}[3]{}%
 \fi%
@@ -611,14 +626,23 @@
 \newcommand{\cw@todobackgroundcolor}{orange}%
 \cwnamedef{cw@todoauthor}{orange}{To do}%
 \if@showtodo%
-\newcommand{\todo}[2][comentar]{%
-\IfEq{inline}{#1}%
+\newcommand{\todo}[2][]{%
+\ifstrequal{#1}{inline}%
 {%
+\refstepcounter{comentario}%
 \begin{mdframed}[backgroundcolor=\cw@todobackgroundcolor]
 #2%
+\if@cwmemoirdefense%
+\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}To do: #2}%
+\else%
+\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}{To do: #2}}%
+\fi%
 \end{mdframed}%
 }%
 {%
+\ifstrempty{#1}{}{%
+\PackageWarning{coop-writing}{Unknown todo option '#1'; using default comment style}%
+}%
 \cw@todoauthor{#2}%
 }%
 }%
@@ -626,6 +650,17 @@
 \newcommand{\todo}[2][]{}%
 \fi%
 \newcommand{\cwdefinetodocolor}[1]{\renewcommand{\cw@todobackgroundcolor}{#1}}%
+\if@changecolor%
+\newcommand{\cwsavecolor}{\colorlet{savedcolor}{.}}
+\newcommand{\cwcolor}[1]{\cwsavecolor%
+\color{#1}
+}
+\newcommand{\cwrestorecolor}{\color{savedcolor}}
+\else%
+\newcommand{\cwsavecolor}{}
+\newcommand{\cwcolor}[1]{}
+\newcommand{\cwrestorecolor}{}
+\fi%
 \let\rascunho=\cwdraft%
 \let\cwassunto=\cwsubject%
 \let\favorcitar=\pleasecite%

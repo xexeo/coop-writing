@@ -13,8 +13,8 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v1.8}
-\ProvidesPackage{coop-writing}[2026/09/23 \cw@version dtx version of coop-writing]
+\def\cw@version{v1.9}
+\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
 %% To use other language, or to use other texts instead of the standard ones, you should define these macros, as in:
@@ -119,17 +119,21 @@
 \else%
 \RequirePackage{verbatim}%
 \fi%
-\@ifclassloaded{coppe}%
-{%
-\RequirePackage[titles]{tocloft}%
-}%
-{%
-\if@cwtoclofttitles%
-\RequirePackage[titles]{tocloft}%
-\else%
-\RequirePackage{tocloft}%
-\fi%
-}%
+%% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@newlist}[3]{%
+  \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
+  \@ifundefined{chapter}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thesection.\arabic{#1}}}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thechapter.\arabic{#1}}}%
+  \expandafter\newcommand\csname l@#1\endcsname[2]{%
+    \@dottedtocline{0}{0pt}{\cw@cftnumwidth}{##1}{##2}}%
+  \expandafter\newcommand\csname listof#1\endcsname{%
+    \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
+    \begingroup
+      \def\numberline##1{\hb@xt@\cw@cftnumwidth{##1\hfil}}%
+      \@starttoc{#2}%
+    \endgroup}%
+}
 \@ifpackageloaded{babel}%
 {%  \message{Babel Loaded!}%
 \RequirePackage{iflang}%
@@ -399,17 +403,8 @@
 \newcommand{\cwsetmaincolor}[1]{\def\cor@main{#1}}%
 \if@showsubjects
 \newcommand{\listsubject}{\cwsubjtitle}%
-%% cria a lista, depende do pacoto tcloft
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{subject}{aaa}{0}}
-{\newlistentry[chapter]{subject}{aaa}{0}}
-\newlistof{listofsubject}{aaa}{\listsubject}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{subject}{aaa}{\listsubject}}%
-{\newlistof[chapter]{subject}{aaa}{\listsubject}}%
-\fi%
+%% Private editorial list
+\cw@newlist{subject}{aaa}{\listsubject}%
 \newcommand{\cwsubject}[2][\cor@subject]{%
 \refstepcounter{subject}%
 \sethlcolor{#1}%
@@ -432,10 +427,7 @@
 \addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}{#2}}%
 \fi%
 }%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftsubjectnumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else%
 \newcommand{\listofsubject}{}%
 \newcommand{\cwsubject}[2][]{}%
@@ -445,16 +437,7 @@
 %% Resolve a lista de comentários
 \newcommand{\listcomentario}{\cwcommentstitle}%
 %% cria a lista
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentario}{ccc}{0}}
-{\newlistentry[chapter]{comentario}{ccc}{0}}
-\newlistof{listofcomentario}{ccc}{\listcomentario}%
-\else%
-\@ifundefined{chapter}
-{\newlistof[section]{comentario}{ccc}{\listcomentario}}
-{\newlistof[chapter]{comentario}{ccc}{\listcomentario}}%%
-\fi%
+\cw@newlist{comentario}{ccc}{\listcomentario}%
 %%
 %% Comentador genérico - parte I
 %% faz o cwnote e soma na lista
@@ -509,10 +492,7 @@
 \cw@comentar[#5]{\sout{#2}}{#3}{#4}%
 }%
 %%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentarionumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else
 \newcommand{\cw@comentar}[4][]{}%
 \newcommand{\listofcomentario}{}%
@@ -575,16 +555,7 @@
 \fi%
 \if@showcomentario%
 \newcommand{\listcomentarioref}{\cwcitationstitle}%
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentarioref}{ccr}{0}}
-{\newlistentry[chapter]{comentarioref}{ccr}{0}}
-\newlistof{listofcomentarioref}{ccr}{\listcomentarioref}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{comentarioref}{ccr}{\listcomentarioref}}
-{\newlistof[chapter]{comentarioref}{ccr}{\listcomentarioref}}%
-\fi%
+\cw@newlist{comentarioref}{ccr}{\listcomentarioref}%
 \else%
 \newcommand{\listofcomentarioref}{}%
 \fi%
@@ -599,10 +570,7 @@
 \addcontentsline{ccr}{comentarioref}{\protect\numberline{\thecomentarioref}{#2}}%
 \fi%
 }%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentariorefnumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else%
 \newcommand{\cw@commentref}[3]{}%
 \fi%

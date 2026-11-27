@@ -10,8 +10,8 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v1.8}
-%<package>\ProvidesPackage{coop-writing}[2026/09/23 \cw@version dtx version of coop-writing]
+%<package>\def\cw@version{v1.9}
+%<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
 \usepackage{iftex} % Detects the TeX engine
@@ -123,6 +123,7 @@
 % \changes{v1.5.3}{2024/11/18}{colors in cwinput and cwinclude (only for editing)}
 % \changes{v1.5.4}{2025/06/16}{inline todo appear in list of comments}
 % \changes{v1.5.5}{2026/09/23}{Fix TODO default behavior, hyperref conditional handling, UTF-8 documentation setup, and release documentation}
+% \changes{v1.9}{2026/11/27}{Issue 71: private editorial lists preserve document-class formatting.}
 % \changes{v1.8}{2026/09/23}{Consolidated editorial workflow release: bilingual quick references, maximal examples, pdfLaTeX/LuaLaTeX smoke tests, UTF-8 documentation, corrected TODO and hyperref behavior, reproducible CTAN packaging, and complete release history}
 %\maketitle
 %
@@ -235,7 +236,7 @@
 % \begin{itemize}
 %\item |nopdfbookmarks| \DescribeMacro{nopdfbookmarks} will avoid adding bookmarks in the |pdf| file for all comments. The default behavior of |coop-writing| is adding them.
 %
-%   \item |toclofttitles| \DescribeMacro{toclofttitles} toggles the option |titles| in |tocloft|, that avoid the redefinition of |\listoffigures| and |\listoftables|. This fix the bug with |CoppeTeX| package, identified as |coppe|.
+%   \item |toclofttitles| Legacy compatibility option; retained as a no-op since v1.9.
 %
 %   \item|cwavoidhyperref| \DescribeMacro{cwavoidhyperref}  avoids loading |hyperref|. This can solve some interaction bugs, although
 %   |coop-writing| 1.5.2 and later do not reload |hyperref| if it is already loaded.
@@ -1102,7 +1103,7 @@
 %    \item soul - substituted its now obsolete variation in 1.4.4, used for highlighting.
 %
 % \item ulem - used to support strikethrought\todo{I must complete this explanation list}
-% \item tocloft - used to support modifications in lists and tocs
+% Editorial lists use native LaTeX auxiliary files, not tocloft.
 % \item mdframed - used to support boxes for todos and drafts
 % \item iflang - used to check if language is loaded and define new words not in Babel
 %\end{itemize}
@@ -1123,22 +1124,24 @@
 \RequirePackage{verbatim}%
 \fi%
 %    \end{macrocode}
-% \subsection{CoppeTeX problems}
-% tocloft and CoppeTeX have different assumptions whether
-% LoF, LoT and etc... appears in ToC. In default Book, they
-% do not appear
+% \subsection{Private editorial lists}
+% Issue 71: keep the document class in control of its own lists.
 %    \begin{macrocode}
-\@ifclassloaded{coppe}%
-{%
-\RequirePackage[titles]{tocloft}%
-}%
-{%
-\if@cwtoclofttitles%
-\RequirePackage[titles]{tocloft}%
-\else%
-\RequirePackage{tocloft}%
-\fi%
-}%
+%% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@newlist}[3]{%
+  \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
+  \@ifundefined{chapter}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thesection.\arabic{#1}}}%
+    {\expandafter\renewcommand\csname the#1\endcsname{\thechapter.\arabic{#1}}}%
+  \expandafter\newcommand\csname l@#1\endcsname[2]{%
+    \@dottedtocline{0}{0pt}{\cw@cftnumwidth}{##1}{##2}}%
+  \expandafter\newcommand\csname listof#1\endcsname{%
+    \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
+    \begingroup
+      \def\numberline##1{\hb@xt@\cw@cftnumwidth{##1\hfil}}%
+      \@starttoc{#2}%
+    \endgroup}%
+}
 %    \end{macrocode}
 % Checking if babel is loaded, use iflang
 %    \begin{macrocode}
@@ -1672,21 +1675,11 @@
 %    \begin{macrocode}
 \if@showsubjects
 \newcommand{\listsubject}{\cwsubjtitle}%
-%% cria a lista, depende do pacoto tcloft
+%% Private editorial list
 %    \end{macrocode}
-% Memoir class needs 2 commands to really define a list
-% It also changes the  |\newlistof| arguments' meaning
+% All classes use the private editorial list implementation.
 %    \begin{macrocode}
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{subject}{aaa}{0}}
-{\newlistentry[chapter]{subject}{aaa}{0}}
-\newlistof{listofsubject}{aaa}{\listsubject}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{subject}{aaa}{\listsubject}}%
-{\newlistof[chapter]{subject}{aaa}{\listsubject}}%
-\fi%
+\cw@newlist{subject}{aaa}{\listsubject}%
 %
 %
 \newcommand{\cwsubject}[2][\cor@subject]{%
@@ -1731,10 +1724,7 @@
 \fi%
 }%
 %
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftsubjectnumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else%
 \newcommand{\listofsubject}{}%
 \newcommand{\cwsubject}[2][]{}%
@@ -1750,16 +1740,7 @@
 %% Resolve a lista de comentários
 \newcommand{\listcomentario}{\cwcommentstitle}%
 %% cria a lista
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentario}{ccc}{0}}
-{\newlistentry[chapter]{comentario}{ccc}{0}}
-\newlistof{listofcomentario}{ccc}{\listcomentario}%
-\else%
-\@ifundefined{chapter}
-{\newlistof[section]{comentario}{ccc}{\listcomentario}}
-{\newlistof[chapter]{comentario}{ccc}{\listcomentario}}%%
-\fi%
+\cw@newlist{comentario}{ccc}{\listcomentario}%
 %%
 %% Comentador genérico - parte I
 %% faz o cwnote e soma na lista
@@ -1815,10 +1796,7 @@
 \cw@comentar[#5]{\sout{#2}}{#3}{#4}%
 }%
 %%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentarionumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else
 \newcommand{\cw@comentar}[4][]{}%
 \newcommand{\listofcomentario}{}%
@@ -1910,16 +1888,7 @@
 %    \begin{macrocode}
 \if@showcomentario%
 \newcommand{\listcomentarioref}{\cwcitationstitle}%
-\if@cwmemoirdefense%
-\@ifundefined{chapter}%
-{\newlistentry[section]{comentarioref}{ccr}{0}}
-{\newlistentry[chapter]{comentarioref}{ccr}{0}}
-\newlistof{listofcomentarioref}{ccr}{\listcomentarioref}
-\else%
-\@ifundefined{chapter}%
-{\newlistof[section]{comentarioref}{ccr}{\listcomentarioref}}
-{\newlistof[chapter]{comentarioref}{ccr}{\listcomentarioref}}%
-\fi%
+\cw@newlist{comentarioref}{ccr}{\listcomentarioref}%
 \else%
 \newcommand{\listofcomentarioref}{}%
 \fi%
@@ -1934,10 +1903,7 @@
 \addcontentsline{ccr}{comentarioref}{\protect\numberline{\thecomentarioref}{#2}}%
 \fi%
 }%
-\if@cwmemoirdefense%
-\else%
-\setlength{\cftcomentariorefnumwidth}{\cw@cftnumwidth}%
-\fi%
+
 \else%
 \newcommand{\cw@commentref}[3]{}%
 \fi%

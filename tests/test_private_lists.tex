@@ -1,0 +1,35 @@
+\documentclass{book}
+\usepackage{hyperref}
+\makeatletter
+\let\beforetoc\tableofcontents
+\let\beforelof\listoffigures
+\let\beforelot\listoftables
+\let\beforechapterentry\l@chapter
+\let\beforesectionentry\l@section
+\makeatother
+\usepackage[editing]{coop-writing}
+\makeatletter
+\newcommand{\cwcheck}{%
+\@ifpackageloaded{tocloft}{\PackageError{regression}{Unexpected tocloft}{}}{}%
+\ifx\beforetoc\tableofcontents\else\PackageError{regression}{TOC changed}{}\fi
+\ifx\beforelof\listoffigures\else\PackageError{regression}{LoF changed}{}\fi
+\ifx\beforelot\listoftables\else\PackageError{regression}{LoT changed}{}\fi
+\ifx\beforechapterentry\l@chapter\else\PackageError{regression}{Chapter entry changed}{}\fi
+\ifx\beforesectionentry\l@section\else\PackageError{regression}{Section entry changed}{}\fi}
+\cwcheck
+\AtBeginDocument{\cwcheck}
+\makeatother
+\begin{document}
+\tableofcontents
+\listoffigures
+\listoftables
+\chapter{First}
+\cwsubject{Subject one}
+Text\cwauthor{Comment one} \pleasecite
+\chapter{Second}
+\cwsubject{Subject two}
+Text\cwauthor{Comment two} \pleasecite
+\listofsubjects
+\listofcomments
+\listofcitationneeds
+\end{document}

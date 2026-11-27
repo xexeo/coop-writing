@@ -1,4 +1,4 @@
-# pacote LaTeX coop-writing v1.8
+# pacote LaTeX coop-writing v1.9
 
 Copyright (c) 2024–2026 Geraldo Xexéo
 
@@ -22,7 +22,7 @@ O manual completo está em [coop-writing.pdf](coop-writing.pdf), gerado a partir
 
 Informações de versão:
 
-- [Novidades da v1.8](new.md)
+- [Novidades da v1.9](new.md)
 - [Histórico completo de versões](changes.md)
 
 ## Uso mínimo
@@ -72,3 +72,5 @@ Discussões: https://github.com/xexeo/coop-writing/discussions
 ## Licença
 
 Este pacote é distribuído sob a licença MIT.
+
+Desde a v1.9, coop-writing não carrega `tocloft`. A opção legada `toclofttitles` é aceita, mas não tem efeito. Veja a [issue #71](https://github.com/xexeo/coop-writing/issues/71).
