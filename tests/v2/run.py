@@ -100,13 +100,24 @@ def run(case,index,base,timeout):
         b=compile_one(case,"candidate",path,timeout)
         control=compile_one(case,"control",path,timeout) if case[-1]=="transparent" else None
         if a["status"].startswith("missing-") or b["status"].startswith("missing-"): status="skip"
-        elif a["status"]!="ok": status="baseline-failure" if b["status"]!="ok" else "baseline-improved"
+        elif a["status"]!="ok":
+            if b["status"]=="ok": status="baseline-improved"
+            elif a["status"]==b["status"] and a.get("detail")==b.get("detail"): status="baseline-failure"
+            else: status="unclassified-failure"
         elif b["status"]!="ok": status="regression"
         elif any(a[k]!=b[k] for k in ["text","aux","state","warnings","pages"]): status="difference"
+        elif a["text"] is None or b["text"] is None: status="not-verified"
         else: status="match"
         transparency=None
         if control and control["status"]==b["status"]=="ok":
-            transparency="match" if all(control[k]==b[k] for k in ["text","pages"]) else "difference"
+            if control["text"] is None or b["text"] is None:
+                transparency="not-verified"
+            else:
+                institutional = ["toc","lof","lot","out"]
+                same_aux = all(control["aux"].get(k)==b["aux"].get(k) for k in institutional)
+                transparency="match" if same_aux and all(control[k]==b[k] for k in ["text","pages"]) else "difference"
+        elif control:
+            transparency="not-verified"
         return {"index":index,"case":case,"status":status,"transparency":transparency,"baseline":a,"candidate":b,"control":control}
 def main():
     ap=argparse.ArgumentParser()
@@ -133,7 +144,10 @@ def main():
             for result in pool.map(lambda t:run(t[1],t[0],None,args.timeout),batch):
                 out.write(json.dumps(result,ensure_ascii=False)+"\n");out.flush()
                 k=result["status"];counts[k]=counts.get(k,0)+1
+                if result["transparency"] in ("difference","not-verified"):
+                    key="transparency-"+result["transparency"]
+                    counts[key]=counts.get(key,0)+1
                 print(result["index"],k,result["case"],flush=True)
     print(json.dumps(counts,sort_keys=True))
-    raise SystemExit(1 if any(k in counts for k in ["regression","difference","baseline-failure","baseline-improved"]) else 0)
+    raise SystemExit(1 if any(k in counts for k in ["regression","difference","baseline-failure","baseline-improved","unclassified-failure","not-verified","transparency-difference","transparency-not-verified"]) else 0)
 if __name__=="__main__": main()
