@@ -31,3 +31,7 @@ Resolve the `todonotes` namespace conflict with canonical `\cwtodo` and a condit
 ### Development 2.0-dev.10
 
 Hyperref is document-owned by default, with explicit legacy opt-in. Bookmark emission remains guarded at the point of use. Intentional change to default dependency behavior; full-package validation pending.
+
+### Development 2.0-dev.11
+
+The package uses private aliases for kernel token-list, string, and control-sequence predicates instead of directly requiring `etoolbox`. The predicates preserve unexpanded argument checks. `mdframed` is loaded only when drafts or TODO notes are enabled. Other packages can still load either dependency transitively. Documents that need their interfaces should declare them explicitly. Integrated compilation is pending.

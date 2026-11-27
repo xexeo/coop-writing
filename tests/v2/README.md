@@ -61,3 +61,9 @@ O comando editorial canônico é `\cwtodo`. O alias histórico `\todo` é mantid
 `hyperref` is no longer automatically loaded. Load it explicitly or use `cwloadhyperref` to recover legacy loading. `cwavoidhyperref` takes precedence over the compatibility option; `nopdfbookmarks` disables editorial bookmarks. The fixture `tests/v2/hyperref-policy.tex` checks default, before, after and legacy loading (`CWBEFORE`, `CWAFTER`, `CWLEGACY`). Integrated execution pending. This is an intentional default change; compare legacy-compatible configurations separately from default transparency.
 
 O carregamento automático de `hyperref` foi desativado. Use `cwloadhyperref` para recuperar o comportamento anterior. O teste integrado ainda não foi executado.
+
+### Development 2.0-dev.11
+
+The package uses private aliases for kernel token-list, string, and control-sequence predicates instead of directly requiring `etoolbox`. The predicates preserve unexpanded argument checks. `mdframed` is loaded only when drafts or TODO notes are enabled. Other packages can still load either dependency transitively. Documents that need their interfaces should declare them explicitly. Integrated compilation is pending.
+
+O pacote usa predicados nativos e carrega `mdframed` somente quando rascunhos ou tarefas estão habilitados. A validação integrada permanece pendente.
