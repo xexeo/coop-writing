@@ -2,6 +2,11 @@
 
 This file records the functional history of `coop-writing`. The version/date entries are derived from the documented source (`coop-writing.dtx`) and expanded here to make the evolution of the package clearer to users.
 
+## v2.0-dev.1 — development
+
+- #72: begin isolated v2 development; consolidate identical Portuguese translations without changing selection rules.
+- #73: add baseline-driven test matrix. Release validation pending.
+
 ## v1.9.1 — 2026-11-27
 
 - [Issue #71](https://github.com/xexeo/coop-writing/issues/71): fix illegal parameter numbers when defining all three editorial lists; use a standalone numberline formatter instead of a doubly nested macro definition.

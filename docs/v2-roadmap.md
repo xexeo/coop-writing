@@ -1,0 +1,13 @@
+# Version 2.0 development plan
+
+Issues [#72](https://github.com/xexeo/coop-writing/issues/72) and [#73](https://github.com/xexeo/coop-writing/issues/73).
+Baseline: f492a99dd7e8e0f651e45ec58cfabf444f1611b5 (v1.9.1).
+
+## Gates
+1. Characterize existing option precedence, API, output, and failures; pin baseline.
+2. Consolidate duplicate language, list, comment, citation, file inclusion and note paths in isolated commits. Preserve public signatures and hidden-mode behavior.
+3. Remove unused runtime dependencies and use native kernel facilities where equivalent. Scope highlight and temporary state; avoid implicit hyperref; preserve legacy behavior via explicit compatibility options. Record each intentional behavior change.
+4. Add opt-in canonical structured editorial operations, IDs, status, decisions, metadata and reporting. Do not silently change legacy syntax or semantics.
+5. Run full matrix, investigate every baseline failure and candidate difference, validate CoppeTeX externally, regenerate STY and documentation, package and release only after review.
+
+Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. Maintain the DTX as authoritative. Version 2.0-dev.1 is an intermediate development snapshot; the full redesign is not implemented yet.

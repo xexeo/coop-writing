@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v1.9.1}
+%<package>\def\cw@version{v2.0-dev.1}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1230,8 +1230,7 @@
 %
 \@ifpackageloaded{babel}%
 {%
-\IfLanguageName{brazil}%
-{%
+\newcommand{\cw@portuguesetexts}{%
 \def\cwdrafttitle{Rascunho}%
 \def\cwcommentstitle{Lista de Comentários}%
 \def\cwsubjtitle{Lista de Assuntos}%
@@ -1240,31 +1239,10 @@
 \def\cwpleasecitemessage{alguma coisa que suporte este texto}%
 \def\cwpleasecitemarginnote{Citar}%
 \def\cw@attentiontext{Atenção}%
-}{}%
-\IfLanguageName{brazilian}%
-{%
-\def\cwdrafttitle{Rascunho}%
-\def\cwcommentstitle{Lista de Comentários}%
-\def\cwsubjtitle{Lista de Assuntos}%
-\def\cwcitationstitle{Necessidades de Citação}%
-\def\cwpleasecitetext{Favor citar}%
-\def\cwpleasecitemessage{alguma coisa que suporte este texto}%
-\def\cwpleasecitemarginnote{Citar}%
-\def\cw@attentiontext{Atenção}%
-}{}%
-%
-\IfLanguageName{portuguese}%
-{%
-\def\cwdrafttitle{Rascunho}%
-\def\cwcommentstitle{Lista de Comentários}%
-\def\cwsubjtitle{Lista de Assuntos}%
-\def\cwcitationstitle{Necessidades de Citação}%
-\def\cwpleasecitetext{Favor citar}%
-\def\cwpleasecitemessage{alguma coisa que suporte este texto}%
-\def\cwpleasecitemarginnote{Citar}%
-\def\cw@attentiontext{Atenção}%
-}{}%
-%
+}%
+\IfLanguageName{brazil}{\cw@portuguesetexts}{}%
+\IfLanguageName{brazilian}{\cw@portuguesetexts}{}%
+\IfLanguageName{portuguese}{\cw@portuguesetexts}{}%
 \IfLanguageName{english}%
 {%
 \def\cwdrafttitle{Draft}%

@@ -1,5 +1,3 @@
-# What is new in coop-writing v1.9.1
+# v2.0-dev.1 (unreleased)
 
-**Release date:** 2026-11-27
-
-Fixes the illegal parameter number regression in v1.9 affecting all three private editorial lists. The formatter is defined separately, then assigned locally when printing a list. See [issue #71](https://github.com/xexeo/coop-writing/issues/71).
+Development branch for v2.0. Initial translation consolidation and characterization infrastructure. See #72 and #73. Not a production release.
