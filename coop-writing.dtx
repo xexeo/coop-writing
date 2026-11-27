@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.6}
+%<package>\def\cw@version{v2.0-dev.7}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1487,10 +1487,8 @@
 % \begin{macro}{\cw@hll}
 % Light highlight makes a |\hl| that is lighter
 %    \begin{macrocode}
-\newcommand{\cw@hll}[2]% % Depedendo do soulutf8
-{\colorlet{x@coraqui}{\corleve{#1}}%
-\sethlcolor{x@coraqui}%
-\hl{#2}%
+\newcommand{\cw@hll}[2]{%
+  {\sethlcolor{\corleve{#1}}\hl{#2}}%
 }%
 %    \end{macrocode}
 % \end{macro}
@@ -1635,8 +1633,7 @@
 %
 \newcommand{\cwsubject}[2][\cor@subject]{%
 \refstepcounter{subject}%
-\sethlcolor{#1}%
-\hl{#2}%
+{\sethlcolor{#1}\hl{#2}}%
 \par%
 % I really can´t say why we need to
 % avoid curly braces in the next command
@@ -1662,8 +1659,7 @@
 %
 \newcommand{\cwmain}[2][\cor@main]{%
 \refstepcounter{subject}%
-\sethlcolor{#1}%
-\cwmainemphasis{#2}%
+{\sethlcolor{#1}\cwmainemphasis{#2}}%
 \cw@addlistentry{aaa}{subject}{#2}%
 }%
 %
@@ -1951,16 +1947,34 @@
 %    \end{macrocode}
 % \end{macro}
 % \subsection{Text Color}
-% This is new in version 1.5. Trying to create a way to change the
-% color of the default text, but it could interact with other commands.
+% The color commands save and restore the current text color.
+% Since version 2.0-dev.7, saved colors form a local, last-in, first-out stack.
+% Each restoration consumes one saved color. An empty stack produces a warning
+% and leaves the current color unchanged. Ordinary TeX grouping still applies.
 %
 %    \begin{macrocode}
 \if@changecolor%
-\newcommand{\cwsavecolor}{\colorlet{savedcolor}{.}}
-\newcommand{\cwcolor}[1]{\cwsavecolor%
-\color{#1}
-}
-\newcommand{\cwrestorecolor}{\color{savedcolor}}
+\ExplSyntaxOn
+\seq_new:N \l__cw_color_stack_seq
+\tl_new:N \l__cw_saved_color_tl
+\cs_new_protected:Npn \cw_color_restore:nn #1#2
+  { \color[#1]{#2} }
+\newcommand{\cwsavecolor}
+  {
+    \extractcolorspec{.}\l__cw_saved_color_tl
+    \seq_push:NV \l__cw_color_stack_seq \l__cw_saved_color_tl
+  }
+\newcommand{\cwrestorecolor}
+  {
+    \seq_if_empty:NTF \l__cw_color_stack_seq
+      { \PackageWarning{coop-writing}{No~saved~color~to~restore} }
+      {
+        \seq_pop:NN \l__cw_color_stack_seq \l__cw_saved_color_tl
+        \exp_after:wN \cw_color_restore:nn \l__cw_saved_color_tl
+      }
+  }
+\ExplSyntaxOff
+\newcommand{\cwcolor}[1]{\cwsavecolor\color{#1}}
 \else%
 \newcommand{\cwsavecolor}{}
 \newcommand{\cwcolor}[1]{}

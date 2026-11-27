@@ -19,3 +19,7 @@ Do not change main or CoppeTeX class sources. No new GitHub Actions workflows. M
 ### Development test policy
 
 Use targeted checks during refactoring, a short smoke sequence, and time-bounded intermediate regression. Reserve exhaustive enumeration and full interoperability gates for the release candidate. Unexecuted cases are not passes. Preserve versioned logs and distinguish isolated-component evidence from full-package validation.
+
+### Development 2.0-dev.7
+
+Color restoration now uses a locally scoped LIFO stack of xcolor specifications. Unmatched restores warn without changing the current color. Editorial highlighting is locally scoped, including subject and main-idea rendering. This intentionally fixes leakage and nested restoration; repeated restores without a save no longer reuse the previous saved color.

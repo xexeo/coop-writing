@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.6}
+\def\cw@version{v2.0-dev.7}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -284,10 +284,8 @@
 \newcommand{\corleve}[1]{#1!\cor@suavizacao!white}
 \newcommand{\cwsetanoncolor}[1]{\def\cw@editAnonColor{#1}}
 \cwsetanoncolor{blue}
-\newcommand{\cw@hll}[2]% % Depedendo do soulutf8
-{\colorlet{x@coraqui}{\corleve{#1}}%
-\sethlcolor{x@coraqui}%
-\hl{#2}%
+\newcommand{\cw@hll}[2]{%
+  {\sethlcolor{\corleve{#1}}\hl{#2}}%
 }%
 %% rótulo texto cor indicador
 \newcommand{\cw@cwnote}[4][]{%
@@ -358,16 +356,14 @@
 \cw@newlist{subject}{aaa}{\listsubject}%
 \newcommand{\cwsubject}[2][\cor@subject]{%
 \refstepcounter{subject}%
-\sethlcolor{#1}%
-\hl{#2}%
+{\sethlcolor{#1}\hl{#2}}%
 \par%
 \cw@addlistentry{aaa}{subject}{#2}%
 }%
 \newcommand{\cwmainemphasis}[1]{\hl{#1}}
 \newcommand{\cwmain}[2][\cor@main]{%
 \refstepcounter{subject}%
-\sethlcolor{#1}%
-\cwmainemphasis{#2}%
+{\sethlcolor{#1}\cwmainemphasis{#2}}%
 \cw@addlistentry{aaa}{subject}{#2}%
 }%
 
@@ -559,11 +555,27 @@
 \fi%
 \newcommand{\cwdefinetodocolor}[1]{\renewcommand{\cw@todobackgroundcolor}{#1}}%
 \if@changecolor%
-\newcommand{\cwsavecolor}{\colorlet{savedcolor}{.}}
-\newcommand{\cwcolor}[1]{\cwsavecolor%
-\color{#1}
-}
-\newcommand{\cwrestorecolor}{\color{savedcolor}}
+\ExplSyntaxOn
+\seq_new:N \l__cw_color_stack_seq
+\tl_new:N \l__cw_saved_color_tl
+\cs_new_protected:Npn \cw_color_restore:nn #1#2
+  { \color[#1]{#2} }
+\newcommand{\cwsavecolor}
+  {
+    \extractcolorspec{.}\l__cw_saved_color_tl
+    \seq_push:NV \l__cw_color_stack_seq \l__cw_saved_color_tl
+  }
+\newcommand{\cwrestorecolor}
+  {
+    \seq_if_empty:NTF \l__cw_color_stack_seq
+      { \PackageWarning{coop-writing}{No~saved~color~to~restore} }
+      {
+        \seq_pop:NN \l__cw_color_stack_seq \l__cw_saved_color_tl
+        \exp_after:wN \cw_color_restore:nn \l__cw_saved_color_tl
+      }
+  }
+\ExplSyntaxOff
+\newcommand{\cwcolor}[1]{\cwsavecolor\color{#1}}
 \else%
 \newcommand{\cwsavecolor}{}
 \newcommand{\cwcolor}[1]{}

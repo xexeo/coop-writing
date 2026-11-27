@@ -43,3 +43,9 @@ The default `quick` profile contains 54 configurations. It interleaves three eng
 ## Testes de desenvolvimento com orçamento de tempo
 
 O perfil padrão `quick` contém 54 configurações. O orçamento padrão é de 120 segundos para perfis não exaustivos; use `--time-budget 60` para reduzi-lo. O limite é verificado entre lotes de até `--jobs` casos, de modo que um lote em andamento pode ultrapassá-lo. O parâmetro `--timeout 30` limita cada passagem do compilador. A execução exaustiva não tem orçamento global por padrão; `--time-budget 0` também o desativa explicitamente. O resumo identifica os casos não executados. O código de saída 2 indica execução incompleta sem achados; o código 1 indica achados que exigem revisão, mesmo se a execução estiver incompleta. Nenhum deles constitui aprovação para lançamento.
+
+### Focused color regression (dev.7)
+
+Compile `tests/v2/colors.tex` with the root candidate on the TeX search path using pdfLaTeX, LuaLaTeX and XeLaTeX. Check for `CW-COLOR-PASS`. The fixture asserts nested restoration, explicit save, grouping, preservation of the user's highlight color and empty-stack behavior. An isolated prototype passed on all three engines; full-package execution of this fixture remains pending.
+
+Compile `tests/v2/colors.tex` com o candidato da raiz e os três compiladores. Verifique `CW-COLOR-PASS`. O teste verifica restauração aninhada, agrupamento, destaque e pilha vazia. O protótipo isolado passou nos três compiladores; a execução integrada permanece pendente.

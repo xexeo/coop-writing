@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage[editing,nopdfbookmarks]{coop-writing}
+\makeatletter
+\newcommand{\assertcolor}[1]{%
+  \extractcolorspec{.}\actual
+  \extractcolorspec{#1}\expected
+  \ifx\actual\expected\else
+    \errmessage{Color mismatch: \actual\space versus \expected}%
+  \fi
+}
+\newcommand{\asserthighlight}{%
+  \ifx\expectedhl\SOUL@hlcolor\else
+    \errmessage{Highlight color leaked}%
+  \fi
+}
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\color{black}
+\cwcolor{red}\assertcolor{red}
+\cwcolor{blue}\assertcolor{blue}
+\cwrestorecolor\assertcolor{red}
+\cwrestorecolor\assertcolor{black}
+\cwsavecolor\color{green}\cwrestorecolor\assertcolor{black}
+\cwcolor{red}{\cwcolor{blue}\cwrestorecolor\assertcolor{red}}
+\cwrestorecolor\assertcolor{black}
+\sethlcolor{cyan}\let\expectedhl\SOUL@hlcolor
+\cw@hll{red}{Example}\asserthighlight
+\cwsubject{Subject example}\asserthighlight
+\cwmain{Main example}\asserthighlight
+\cwrestorecolor\assertcolor{black}
+\typeout{CW-COLOR-PASS}
+\end{document}
