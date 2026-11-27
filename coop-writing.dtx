@@ -966,9 +966,28 @@
 %
 %
 % \section{Implementation}
-% This package was initially written in Portuguese. As it become more
-% useful, it was translated to English. There are still some signs
-% of this in the code.
+% \label{sec:implementation}
+% The implementation separates the public editorial interface from the
+% mechanisms that select, render, and record editorial content.
+% The package first resolves its options and loads the dependencies
+% required by the selected policy. It then defines private list and
+% rendering primitives, which support the public commands and the
+% author-command factory. The final aliases preserve historical names.
+%
+% Three invariants guide this organization. First, changing an editorial
+% mode must not change the argument signatures of public commands.
+% Second, suppressing an annotation must preserve the document text
+% specified by that operation's contract. Third, editorial mechanisms
+% should not redefine class-owned tables of contents, ordinary footnote
+% formatting, or commands belonging to unrelated packages.
+% These are design objectives, not guarantees of compatibility with
+% every class or arbitrary macro argument.
+%
+% The following sections follow the execution order of the package.
+% The user-facing descriptions in Section~\ref{sec:edcom} and the
+% author declaration in Section~\ref{sec:create} provide the corresponding
+% public interfaces. Historical internal names in Portuguese remain
+% in use where changing them would introduce unnecessary migration risk.
 %
 % \subsection{Access to the current version}
 % We provide some macros for the user to know the version being used.
@@ -988,6 +1007,16 @@
 %%
 %%
 % \subsection{Option Processing}
+% \label{impl:policy}
+% Option processing is a load-time configuration phase. Individual
+% options set Boolean switches; the editorial modes subsequently
+% resolve those switches into a visibility policy. Definitions later
+% in the file select their active or passive implementations from
+% that resolved policy. As a result, most annotation commands need
+% not test the editorial mode at every invocation.
+% The switches are not a general-purpose runtime configuration API:
+% changing one after loading the package does not reconstruct commands
+% or load missing dependencies.
 % \subsubsection{Creating Options Variables used in ed}
 % Some come from ed code and are being cleaned
 % \label{code:option}
@@ -1067,7 +1096,16 @@
 \DeclareOption{toclofttitles}{\@cwtoclofttitlestrue}
 \ProcessOptions\relax
 %    \end{macrocode}
-% \subsubsection{Fixing the Super Options}
+% \subsubsection{Resolving Editorial Modes}
+% The private visibility helper applies a common Boolean value to six
+% features. Publication takes precedence over submission, which takes
+% precedence over editing. This preserves the historical result of
+% successive mode assignments without repeating the assignments.
+% Explicit anonymization options are applied afterward; if both
+% are present, anonymization wins. Enabling TODO notes also enables
+% comments because TODO notes use the comment list.
+% File selection deliberately retains its separate historical precedence
+% (see Section~\ref{impl:files}). Combining modes is therefore discouraged.
 %    \begin{macrocode}
 \newcommand{\cw@visiblepolicy}[1]{%
   \csname @showsubjects#1\endcsname
@@ -1104,17 +1142,24 @@
 \@showcomentariotrue
 \fi
 %    \end{macrocode}
-% \subsection{Required Packages}
-% Packages that are always required
-%\begin{itemize}
-%    \item xcolor - used to support colors
-%    \item soul - substituted its now obsolete variation in 1.4.4, used for highlighting.
+% \subsection{Dependency Selection}
+% \label{impl:dependencies}
+% Dependencies follow the resolved policy in Section~\ref{impl:policy}.
+% The package always loads |xcolor|. Highlighting requires |soul|,
+% strikethrough requires |ulem|, and framed drafts or TODO notes
+% require |mdframed|. The latter three are loaded only when the
+% corresponding features are enabled, except that |cwloadmarkup|
+% explicitly loads both markup packages.
+% The |normalem| option prevents |ulem| from replacing the usual
+% emphasis convention when this package loads it.
 %
-% \item ulem - used to support strikethrought\todo{I must complete this explanation list}
-% Editorial lists use native LaTeX auxiliary files, not tocloft.
-% \item mdframed - used to support boxes for todos and drafts
-% Language detection uses the native LaTeX kernel and does not require |iflang|.
-%\end{itemize}
+% Private aliases for kernel predicates centralize token-list emptiness,
+% string comparison, and command-existence tests. They replace direct
+% use of |etoolbox| without expanding the operands of the emptiness
+% test. The language predicate compares the expanded language name.
+% The declared minimum kernel is 2020/10/01; compatibility with that
+% exact minimum remains a release-validation requirement.
+% Other packages may still load dependencies transitively.
 %    \begin{macrocode}
 \RequirePackage{xcolor}
 %% Markup packages are needed only by enabled editorial operations.
@@ -1149,8 +1194,11 @@
   \fi
 \fi
 %    \end{macrocode}
-% \subsection{Optional Packages}
-% Package that are required only sometimes
+% \subsection{Legacy Optional Dependency}
+% The following conditional preserves the inherited |verbatim| loading
+% branch. The editorial-note switch defaults to true, so the branch is
+% normally inactive. This is retained for historical compatibility;
+% it is not required by the native draft-body capture mechanism.
 %    \begin{macrocode}
 \ifshowednotes%
 \else%
@@ -1158,7 +1206,19 @@
 \fi%
 %    \end{macrocode}
 % \subsection{Private editorial lists}
-% Issue 71: keep the document class in control of its own lists.
+% \label{impl:lists}
+% Editorial lists use dedicated auxiliary-file extensions rather than
+% modifying the document's table of contents or lists of figures and
+% tables. Each list has a counter, an entry writer, a formatting command,
+% and a reader. The factory constructs these from the counter name,
+% extension, and displayed title.
+% Counters reset at sections in classes without chapters and at chapters
+% otherwise. Reading a list locally changes number-line formatting,
+% so the change does not persist into class-owned lists.
+% The auxiliary files carry information between compilation passes;
+% a subsequent pass is needed to display newly written entries.
+% The existing counter names and extensions remain part of the
+% compatibility surface. They are not yet a fully private namespace.
 %    \begin{macrocode}
 %% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
 \newcommand{\cw@addlistentry}[3]{%
@@ -1187,7 +1247,11 @@
 % The language-name comparison is implemented with native LaTeX predicates.
 %    \begin{macrocode}
 %    \end{macrocode}
-% |hyperref| must always be the last
+% Hyperlinks and bookmarks are document-owned by default.
+% Automatic loading is a legacy opt-in and is suppressed when either
+% bookmark generation is disabled or |cwavoidhyperref| is selected.
+% Bookmark emission is independently guarded at the point of use,
+% allowing the document to load |hyperref| later in the preamble.
 %    \begin{macrocode}
 \ifednotebookmarks
   \ifcw@loadhyperref
@@ -1203,15 +1267,14 @@
 %
 % \subsubsection{Problems with \texttt{abntex2} and \texttt{memoir}}
 %
-% |abntex2| causes error in |\newlistof|, you
-% can't refer to |chapter|, |section| or other counter
-% as optional argument
-%
-% This error is actually |memoir| fault\pleasecite[memoir package], since it emulates
-% |tocloft| (and other packages). I can´t imagine why...
-%
-% Therefore, we will avoid using the command with option
-% when the class is present
+% Earlier versions used |tocloft| list factories, which encountered
+% compatibility problems with the |memoir| class and its derivatives.
+% The private list implementation in Section~\ref{impl:lists} no longer
+% relies on those factories. A retained class check selects the historical
+% entry-writing convention for |memoir|.
+% This branch is a compatibility accommodation, not a claim that
+% |memoir| is defective. The distinction requires regression tests
+% with both the base class and |abntex2|.
 %
 %    \begin{macrocode}
 \@ifclassloaded{memoir}%
@@ -1235,16 +1298,18 @@
 \newcommand{\cw@cftnumwidth}{20pt}
 %    \end{macrocode}
 %
-% \subsection{I18N Almost Using Babel}
-% We can detect if babel is enable and allow for some languages.
-% If you want to use another language, you must set new values
-% for the command |\cwdrafttitle|.
-% I really thought that it was possible to do something smarter with babel, for example using |\setlocalecaption|, but no attempt worked out as I wanted.
-%
-% There are some packages, as |translator| that can be useful
-% but up to now this seems to be the easiest way of doing it.
-%
-% The advantage of this way is that any user can |\renewcommand{\cwdrafttitle}{some text}|.
+% \subsection{Language and Presentation Strings}
+% \label{impl:language}
+% The existing localization mechanism initializes presentation macros
+% with English defaults. If |babel| is already loaded, it selects
+% Portuguese or English strings according to the current language name.
+% The Portuguese variants share a single initializer.
+% The language is inspected at package load time, not whenever the
+% document changes language. Users may override individual presentation
+% macros, such as |\cwdrafttitle|, in the preamble.
+% This mechanism does not yet implement the proposed extensible
+% language registry or dynamic multilingual aliases. Those extensions
+% must preserve these existing customization points.
 %    \begin{macrocode}
 \def\cwdrafttitle{Standard Draft}%
 \def\cwcommentstitle{Standard List of Comments}%
@@ -1284,11 +1349,16 @@
 }%
 {}%
 %    \end{macrocode}
-% \subsection{ed inspired code}
-% This code, inspired in the |ed| package\favorcitar[ed package], makes the basic mechanism for
-% inserting comments as footnotes with an observation in the margin.
-% As an adition to |ed|, it support colors and some text
-% before the superscript number in the text
+% \subsection{Editorial Note Rendering}
+% \label{impl:notes}
+% The note renderer, inspired by |ed|, connects an in-text marker,
+% footnote text, and an optional margin annotation. A private editorial
+% counter supplies the explicit footnote number independently of
+% the ordinary footnote counter.
+% Higher-level operations select the text, contributor identity,
+% color, and label before invoking these rendering primitives.
+% Editorial list numbering and editorial footnote numbering serve
+% different purposes and are maintained separately.
 % \begin{macro}{cwnotecounter}
 % Setting up the counter that gives the number of the footnote
 %    \begin{macrocode}
@@ -1308,11 +1378,13 @@
 %% footnote indicador e rótulo
 % \begin{macro}{\cw@foot}
 %
-% This macro write the text in the footnote using with standard \LaTeX\ |\footnotetext|
-%
-% It uses counter |cwnotecounter| in arabic.
-% It prints the footnote using the currently defined color (That is a global variable, setted up elsewehre. This is not good programming practice,
-% but it turned out to be the easiest way of doing it in \LaTeX without more and more arguments.)
+% This helper writes the footnote using the standard \LaTeX\
+% |\footnotetext| command and an explicit number derived from
+% |cwnotecounter|. It formats the contributor name and annotation
+% using the current editorial color. A nonempty label creates a
+% reference key in the |cw:| namespace; an empty label creates none.
+% The helper does not allocate the number itself, because allocation
+% belongs to the coordinating note command.
 %
 % Syntax: |\cw@foot|\marg{footnote-text}\marg{author-name}\marg{label}
 %
@@ -1380,23 +1452,14 @@
 % It is in this macro that symbol, number and footnote mark
 % end up in the document.
 %
-% This command also changes the color of footnote mark
-% WARNING: it does that by redefining |\@makefnmark|,
-% however this interferes with normal
-% \LaTeX\ operation. Therefore we save and
-% restore the original value.
-%
-% Whe change the |\@makefnmark| to a slighter
-% different version that includes color, that
-% is controled by a ``global'' is a variable of
-% coop-writing, even if is not global in the
-% |\gdef| sense.
-%
-% It is possible that this cause, in a style that
-% changes the footnote, some difference between
-% coop-writing footnotes and normal (style) footnotes.
-% This is not bad necessarily, it can even be good.
-%
+% The marker is placed inside a colored text wrapper, while the
+% footnote formatting itself remains under the control of the class.
+% Unlike older versions, this implementation does not redefine
+% |\@makefnmark|, even temporarily.
+% This distinction matters for classes that customize footnote markers
+% and for packages that add hyperlinks or other annotations.
+% Editorial and ordinary footnotes can share the same printed number;
+% independence of their counters does not imply distinct visual numbering.
 %
 %    \begin{macrocode}
 \newcommand\cw@footnote[3]{%
@@ -1513,6 +1576,16 @@
 }%
 %    \end{macrocode}
 % \subsection{Anonymization}
+% \label{impl:anonymization}
+% Anonymization selects a rendering policy for identity-bearing text
+% and citations. In anonymous mode the original citation command is
+% not invoked; a configurable placeholder is emitted instead.
+% Otherwise the wrapper delegates to the document's citation system.
+% Named citation commands are selected at use time, so bibliography
+% packages loaded later in the preamble remain available.
+% These wrappers protect only content explicitly passed to them;
+% they do not sanitize arbitrary source files, PDF metadata, or
+% previously generated auxiliary files.
 % Will write anonymous or cite anonymous.
 % The user has a way to configure the citation as he or she wants.
 % \begin{macro}{\cw@anontext}
@@ -1679,7 +1752,16 @@
 %
 % \end{macro}
 % \subsection{Editorial Comments}
-% The main subject of this package
+% \label{impl:comments}
+% Comments combine a selected passage, annotation text, color,
+% contributor identity, and optional reference label.
+% The common comment core advances the comment counter, highlights
+% the passage, and delegates note rendering to Section~\ref{impl:notes}.
+% The comment-list writer records the annotation separately.
+% Labeled and struck variants differ in the arguments supplied to
+% the common core, rather than in their rendering architecture.
+% In passive modes all four wrappers retain the selected passage,
+% discard the annotation, and do not update the editorial list.
 %    \begin{macrocode}
 \if@showcomentario
 %% Resolve a lista de comentários
@@ -1725,6 +1807,16 @@
 \fi%|
 %    \end{macrocode}
 % \subsection{Suggestions, Removes and Changes}
+% \label{impl:suggestions}
+% A suggestion represents an original passage and a proposed passage.
+% In editing mode, the renderer strikes the original and displays the
+% replacement, optionally recording an explanatory comment.
+% In passive modes it returns exactly one passage: the original by
+% default, or the replacement when accepting publication is selected.
+% Empty original or proposed passages implement insertion or deletion
+% without a separate rendering mechanism.
+% This is a global mode policy; individual persistent decisions are
+% not implemented in this version.
 %    \begin{macrocode}
 %% comentário, cor, indicador, textovelho, cor velho, textonovo, cor novo
 %% Em modo publicar coloca o textovelho
@@ -1751,6 +1843,15 @@
 \fi%
 %    \end{macrocode}
 % \subsection{File Control}
+% \label{impl:files}
+% Conditional file inclusion selects an operation (input or include)
+% and a file according to the mode at load time. A skipped operation
+% does not read its file. The editing operation wraps the selected file
+% in the editorial color save-and-restore protocol without introducing
+% a group around its contents, preserving normal file-level definitions.
+% The historical selection precedence is editing, publication, then
+% submission, unlike the visibility precedence in Section~\ref{impl:policy}.
+% This difference is deliberately retained for compatibility.
 % \begin{macro}{\cwinput}
 % \begin{macro}{\cwinclude}
 % \begin{macro}{\cwinputediting}
@@ -1801,6 +1902,11 @@
 % \end{macro}
 % \DescribeMacro{\cwincludepublish}
 % \subsection{Citations Needed}
+% \label{impl:citationneeds}
+% Citation requests are a specialized kind of editorial annotation.
+% They reuse the note renderer but maintain a dedicated counter and
+% auxiliary list, allowing readers to review citation gaps separately.
+% The feature follows the comment visibility switch.
 % One common error of students is not to cite correctly.
 % Citation errors are so common that I decided to provide the option to have an optional list just for them.
 % They are enable together with comments, users can use them or not.
@@ -1869,10 +1975,20 @@
 %    \end{macrocode}
 % \end{macro}
 % \end{environment}
-% \subsection{Powerful command to create editors and authors}
-% This allows for many types of comments. This was the reason I started
-% using a front-end to |ed|, and later decided to use colors, that |ed| dones not support.
-% If I had known of |color-edits|, maybe this package was never done. I actually implemented the same functionalities without knowing about that package. One day, looking for other editorial packages that used editorial symbols, I found |color-edits|, but it was too late, I was already hooked on \LaTeX\  programming addiction.
+% \subsection{Author Command Factory}
+% \label{impl:authors}
+% The author factory is the primary interface for personalized editing.
+% It binds a command-name prefix, a color, and a contributor display
+% name to the shared comment and suggestion renderers.
+% The private command-definition helper constructs a control sequence
+% from the supplied name and defines its positional signature with
+% an empty first optional argument. The doubled parameter markers
+% refer to arguments of the generated command rather than the factory.
+% Eight commands are generated, including the historical Portuguese
+% replacement alias. The factory uses the standard new-command
+% collision checks; it does not yet preflight the entire family.
+% New operation and translation registries must preserve these signatures
+% and this separation between contributor identity and presentation.
 %% nome do autor, cor, identificador
 % \begin{macro}{\cwnamedef}
 %    \begin{macrocode}
@@ -1901,13 +2017,16 @@
 % \end{macro}
 % \end{macro}
 % \subsection{To do notes}
-% This was developed because some of my students started a text using |todonotes|, before being aware of my package, therefore I need to have some compatibility to make de change. With time it became useful and I will try to make something better in the future.
+% TODO notes provide a migration path from documents that use
+% |todonotes| while keeping editorial visibility under the package's
+% own policy. The inline variant uses a frame and writes a comment-list
+% entry directly; the ordinary variant delegates to the author factory.
 % \begin{macro}{\todo}
 % If option inline is not used, it is only a front-end to
 % an editorial comment for a user called ``To do''. If it is used, it tries to simulate
 % the simplest behavior of |todonotes| package.
 % In the future this can be enhanced, since package |mdframe| is very powerful.
-% If the non-inline version is used, the to do note will now (since 1.5.4) appear in the List of Comments.\xexeo{It would be nice to check if todonotes is loaded and just use it}
+% Both variants record entries in the editorial comment list.
 % The canonical command is |\cwtodo|. The historical |\todo| alias is
 % provided only if the command is available. If |todonotes| is loaded,
 % it owns |\todo| in either loading order; use |\cwtodo| for editorial
@@ -1950,6 +2069,13 @@
 %    \end{macrocode}
 % \end{macro}
 % \subsection{Text Color}
+% \label{impl:colors}
+% The color stack stores complete xcolor specifications, including
+% model and components, rather than allocating a shared named color.
+% Restoring a specification pops one entry and delegates interpretation
+% to xcolor. Stack assignments are local to the current TeX group,
+% so ordinary grouping also restores the stack state.
+% In passive modes all three public operations are no-ops.
 % The color commands save and restore the current text color.
 % Since version 2.0-dev.7, saved colors form a local, last-in, first-out stack.
 % Each restoration consumes one saved color. An empty stack produces a warning
