@@ -65,3 +65,10 @@ Accepted design direction (2026-11-27). The following interfaces are proposals, 
 ### Requisitos em português
 
 O inglês é a interface canônica. O português é oficialmente mantido, preservando os comandos históricos. Toda operação nova associada a um colaborador deve gerar um comando personalizado simples. O usuário poderá acrescentar idiomas mediante poucos comandos declarativos, com tradução parcial, fallback para inglês e aliases cumulativos. A linguagem de apresentação é independente da linguagem dos comandos e do idioma do documento. Os identificadores internos não são traduzidos. Nenhuma nova dependência obrigatória será introduzida. As interfaces descritas ainda precisam ser implementadas e testadas.
+
+
+## Literate programming and documentation requirements
+
+The DTX is the canonical source for both implementation and documentation. All new subsystems must be introduced through connected explanatory prose interleaved with macrocode environments. Document the rationale, responsibilities, public signatures, examples, internal data structures, invariants, interactions, error handling, and compatibility constraints. Use macro and environment documentation blocks where appropriate. Explain nonobvious implementation decisions rather than merely restating individual instructions. Maintain cross-references between the user guide and implementation sections. Use English as the canonical documentation language, following the Chicago Manual of Style and The Elements of Style; document Portuguese aliases and user-defined translations. Maintain UTF-8. Generate the STY from the DTX using DocStrip, verify synchronized distribution copies, and build the manual as part of release validation. Isolated source comments do not replace literate documentation.
+
+Em português: todo código novo deve integrar a narrativa técnica do DTX, com explicação da arquitetura, interfaces, estruturas de dados, invariantes, decisões e relações entre componentes. O manual e a implementação devem permanecer vinculados, sem duplicação desnecessária de fontes.
