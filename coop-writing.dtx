@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v2.0-dev.4}
+%<package>\def\cw@version{v2.0-dev.5}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -235,6 +235,9 @@
 %
 %
 % \begin{itemize}
+% \item |cwloadcsquotes| loads |csquotes| for documents that previously relied on its indirect loading.
+% Since v2.0-dev.5, |coop-writing| no longer loads |csquotes| by default.
+% Prefer declaring |\usepackage{csquotes}| explicitly when the document requires quotation commands.
 %\item |nopdfbookmarks| \DescribeMacro{nopdfbookmarks} will avoid adding bookmarks in the |pdf| file for all comments. The default behavior of |coop-writing| is adding them.
 %
 %   \item |toclofttitles| Legacy compatibility option; retained as a no-op since v1.9.
@@ -989,6 +992,7 @@
 %    \begin{macrocode}
 \newif\ifshowednotes\showednotestrue%
 \newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
+\newif\ifcw@loadcsquotes\cw@loadcsquotesfalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
 % \subsubsection{Creating Original Options Variables}
@@ -1014,6 +1018,7 @@
 %    \begin{macrocode}
 \DeclareOption{rascunhos}{\@showdrafttrue}
 \DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
+\DeclareOption{cwloadcsquotes}{\cw@loadcsquotestrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
 \DeclareOption{naoanonimizar}{\@naoanonimizartrue}
@@ -1114,7 +1119,9 @@
 \RequirePackage[normalem]{ulem}
 \RequirePackage{etoolbox} % \ifdef comes from here
 \RequirePackage{environ}
-\RequirePackage{csquotes}
+\ifcw@loadcsquotes
+  \RequirePackage{csquotes}
+\fi
 \RequirePackage{mdframed}
 %    \end{macrocode}
 % \subsection{Optional Packages}

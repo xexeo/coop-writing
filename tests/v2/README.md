@@ -23,3 +23,9 @@ Cada execução cria um diretório exclusivo em `cw-test-runs/`, com identifica�
 The conditional file commands now share an internal dispatcher. Historical selection precedence is unchanged: editing, then publishing (including acceptingpublish), then submission, then no inclusion. Run the API matrix to compare the selected file markers with v1.9.1. This refactoring does not change the historical visibility or color policies.
 
 Os comandos de inclusão condicional compartilham um despachante interno. A precedência histórica permanece: edição, publicação (inclusive com aceite), submissão e, por fim, nenhuma inclusão. A matriz de testes deve confirmar a equivalência dos marcadores de arquivos com a versão 1.9.1.
+
+### Development 2.0-dev.5
+
+`csquotes` is no longer loaded by default. Existing documents should declare it explicitly or use the new compatibility option `cwloadcsquotes`. The new option is candidate-only and must not be passed to the 1.9.1 baseline. Test both loading orders explicitly and check that the option restores package availability.
+
+O pacote `csquotes` não é mais carregado por padrão. Declare-o explicitamente ou use a opção de compatibilidade `cwloadcsquotes`. A opção é exclusiva da versão candidata e não deve ser enviada à baseline 1.9.1.

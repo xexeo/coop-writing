@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v2.0-dev.4}
+\def\cw@version{v2.0-dev.5}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -24,6 +24,7 @@
 %%
 \newif\ifshowednotes\showednotestrue%
 \newif\ifcw@avoidhyperref\cw@avoidhyperreffalse
+\newif\ifcw@loadcsquotes\cw@loadcsquotesfalse
 \newif\ifmargins\marginstrue%
 \newif\ifednotebookmarks\ednotebookmarkstrue%
 \newif\if@showcomentario\@showcomentariofalse%
@@ -42,6 +43,7 @@
 \newif\if@changecolor\@changecolorfalse
 \DeclareOption{rascunhos}{\@showdrafttrue}
 \DeclareOption{cwavoidhyperref}{\cw@avoidhyperreftrue}
+\DeclareOption{cwloadcsquotes}{\cw@loadcsquotestrue}
 \DeclareOption{comentarios}{\@showcomentariotrue}
 \DeclareOption{anonimizar}{\@anonimizartrue} % isso vai se perder nos modos
 \DeclareOption{naoanonimizar}{\@naoanonimizartrue}
@@ -113,7 +115,9 @@
 \RequirePackage[normalem]{ulem}
 \RequirePackage{etoolbox} % \ifdef comes from here
 \RequirePackage{environ}
-\RequirePackage{csquotes}
+\ifcw@loadcsquotes
+  \RequirePackage{csquotes}
+\fi
 \RequirePackage{mdframed}
 \ifshowednotes%
 \else%
