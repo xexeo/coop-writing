@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.8}
+\def\cw@version{v2.0-dev.9}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -221,16 +221,14 @@
 %% footnote indicador e rótulo
 \newcommand\cw@foot[3]%
 {%
-\def\@test{#3}% @test just checks if argument #3 exists
+
 \footnotetext[\arabic{cwnotecounter}]%
 {%
 {\scshape{\textcolor{\cw@currentcolor}{#2}}%
-\if\@test%
-\@empty%
-\else%
+\ifstrempty{#3}{}{%
 \label{cw:#3}%
-\textcolor{\cw@currentcolor}{[#3]}% if \meta{label} is not empty
-\fi%
+\textcolor{\cw@currentcolor}{[#3]}%
+}%
 \textcolor{\cw@currentcolor}{:}}%
 \cw@noteshape\textcolor{\cw@currentcolor}{#1}}%
 }%
@@ -239,11 +237,10 @@
 \newcommand{\cw@beforemarksymbol}{}%
 \newcommand{\cwsetcommwarn}[1]{\def\cw@beforemarksymbol{#1}}%
 \newcommand\cw@footnote[3]{%
-\let\@temp@makefnmark\@makefnmark%
-\def\@makefnmark{\hbox{\@textsuperscript{\normalfont\color{\cw@currentcolor}\@thefnmark}}}%
+
 \textcolor{\cw@currentcolor}{\cw@beforemarksymbol\cw@mark{\arabic{cwnotecounter}}}%
 \cw@foot{#1}{#2}{#3}%
-\let\@makefnmark\@temp@makefnmark%
+
 }%
 \newcommand\cw@margin[1]{%
 \ifmargins%
@@ -256,7 +253,8 @@
 \ifshowednotes%
 \cw@footnote{#1}{#2}{#3}%
 \ifednotebookmarks%
-\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}%
+\@ifundefined{belowpdfbookmark}{}{%
+\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}}%
 \fi%
 \fi}%
 \newcommand\cw@note[4]% text, type, label, margin
@@ -270,12 +268,12 @@
 \newcommand\cwnotemargin[1]{\def\cwnote@margin{#1}}%
 \newcommand{\Cwnote}[2][]{\Cw@note{#2}\cwnote@label{#1}}%
 \newcommand{\cwnote}[3][]{%
-\let\@temp@color\cw@currentcolor%
+\begingroup
 \def\cw@currentcolor{#3}%
 \cw@note{#2}%
 \cwnote@label{#1}%
 \cwnote@margin%
-\let\cw@currentcolor\@temp@color%
+\endgroup
 }%
 %%%https://tex.stackexchange.com/questions/30483/how-can-i-check-in-latex-or-plain-tex-whether-a-command-exists-by-name
 %% as opções comentario, assuntos e anonimizar

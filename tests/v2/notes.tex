@@ -1,0 +1,15 @@
+\documentclass{article}
+\usepackage[editing,cwavoidhyperref]{coop-writing}
+\makeatletter
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\let\cwtestmark\@makefnmark
+Ordinary\footnote{First ordinary note.}
+Editorial\cwnote[label]{Editorial note}{red}.
+\ifx\cwtestmark\@makefnmark\else\errmessage{Footnote marker changed}\fi
+\ifnum\value{footnote}=1\else\errmessage{Ordinary footnote counter changed}\fi
+Ordinary\footnote{Second ordinary note.}
+\ifnum\value{footnote}=2\else\errmessage{Ordinary footnote counter changed}\fi
+Reference: \ref{cw:label}.
+\typeout{CW-NOTES-PASS}
+\end{document}

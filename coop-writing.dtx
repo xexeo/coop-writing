@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.8}
+%<package>\def\cw@version{v2.0-dev.9}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1312,16 +1312,14 @@
 %    \begin{macrocode}
 \newcommand\cw@foot[3]%
 {%
-\def\@test{#3}% @test just checks if argument #3 exists
+
 \footnotetext[\arabic{cwnotecounter}]%
 {%
 {\scshape{\textcolor{\cw@currentcolor}{#2}}%
-\if\@test%
-\@empty%
-\else%
+\ifstrempty{#3}{}{%
 \label{cw:#3}%
-\textcolor{\cw@currentcolor}{[#3]}% if \meta{label} is not empty
-\fi%
+\textcolor{\cw@currentcolor}{[#3]}%
+}%
 \textcolor{\cw@currentcolor}{:}}%
 \cw@noteshape\textcolor{\cw@currentcolor}{#1}}%
 }%
@@ -1388,11 +1386,10 @@
 %
 %    \begin{macrocode}
 \newcommand\cw@footnote[3]{%
-\let\@temp@makefnmark\@makefnmark%
-\def\@makefnmark{\hbox{\@textsuperscript{\normalfont\color{\cw@currentcolor}\@thefnmark}}}%
+
 \textcolor{\cw@currentcolor}{\cw@beforemarksymbol\cw@mark{\arabic{cwnotecounter}}}%
 \cw@foot{#1}{#2}{#3}%
-\let\@makefnmark\@temp@makefnmark%
+
 }%
 %    \end{macrocode}
 % \end{macro}
@@ -1422,7 +1419,8 @@
 \ifshowednotes%
 \cw@footnote{#1}{#2}{#3}%
 \ifednotebookmarks%
-\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}%
+\@ifundefined{belowpdfbookmark}{}{%
+\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}}%
 \fi%
 \fi}%
 %    \end{macrocode}
@@ -1447,19 +1445,16 @@
 %  It writes the footnote, the symbol and the
 % margin.
 %
-%  To avoid problems we keep |\cw@currentcolor|
-%
-% WARNING: will this use a lot of memory? Every
-% creation will keep the old value alive?
+% The note color is local to the command. Footnote markers retain the class's formatting.
 %
 %    \begin{macrocode}
 \newcommand{\cwnote}[3][]{%
-\let\@temp@color\cw@currentcolor%
+\begingroup
 \def\cw@currentcolor{#3}%
 \cw@note{#2}%
 \cwnote@label{#1}%
 \cwnote@margin%
-\let\cw@currentcolor\@temp@color%
+\endgroup
 }%
 %    \end{macrocode}
 %\end{macro}
