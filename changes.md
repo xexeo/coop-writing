@@ -2,6 +2,10 @@
 
 This file records the functional history of `coop-writing`. The version/date entries are derived from the documented source (`coop-writing.dtx`) and expanded here to make the evolution of the package clearer to users.
 
+## v1.9.1 — 2026-11-27
+
+- [Issue #71](https://github.com/xexeo/coop-writing/issues/71): fix illegal parameter numbers when defining all three editorial lists; use a standalone numberline formatter instead of a doubly nested macro definition.
+
 ## v1.9 — 2026-11-27
 
 - [Issue #71](https://github.com/xexeo/coop-writing/issues/71): replace implicit `tocloft` loading with private native LaTeX editorial lists. Preserve class-owned contents and illustration lists, including CoppeTeX 4.1. Retain the legacy `toclofttitles` option as a no-op.

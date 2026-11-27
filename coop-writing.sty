@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v1.9}
+\def\cw@version{v1.9.1}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -120,6 +120,7 @@
 \RequirePackage{verbatim}%
 \fi%
 %% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@listnumberline}[1]{\hb@xt@\cw@cftnumwidth{#1\hfil}}%
 \newcommand{\cw@newlist}[3]{%
   \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
   \@ifundefined{chapter}%
@@ -130,7 +131,7 @@
   \expandafter\newcommand\csname listof#1\endcsname{%
     \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
     \begingroup
-      \def\numberline##1{\hb@xt@\cw@cftnumwidth{##1\hfil}}%
+      \let\numberline\cw@listnumberline%
       \@starttoc{#2}%
     \endgroup}%
 }

@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}
-%<package>\def\cw@version{v1.9}
+%<package>\def\cw@version{v1.9.1}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -123,6 +123,7 @@
 % \changes{v1.5.3}{2024/11/18}{colors in cwinput and cwinclude (only for editing)}
 % \changes{v1.5.4}{2025/06/16}{inline todo appear in list of comments}
 % \changes{v1.5.5}{2026/09/23}{Fix TODO default behavior, hyperref conditional handling, UTF-8 documentation setup, and release documentation}
+% \changes{v1.9.1}{2026/11/27}{Issue 71: avoid nested parameter tokens in private list definitions.}
 % \changes{v1.9}{2026/11/27}{Issue 71: private editorial lists preserve document-class formatting.}
 % \changes{v1.8}{2026/09/23}{Consolidated editorial workflow release: bilingual quick references, maximal examples, pdfLaTeX/LuaLaTeX smoke tests, UTF-8 documentation, corrected TODO and hyperref behavior, reproducible CTAN packaging, and complete release history}
 %\maketitle
@@ -1128,6 +1129,7 @@
 % Issue 71: keep the document class in control of its own lists.
 %    \begin{macrocode}
 %% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@listnumberline}[1]{\hb@xt@\cw@cftnumwidth{#1\hfil}}%
 \newcommand{\cw@newlist}[3]{%
   \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
   \@ifundefined{chapter}%
@@ -1138,7 +1140,7 @@
   \expandafter\newcommand\csname listof#1\endcsname{%
     \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
     \begingroup
-      \def\numberline##1{\hb@xt@\cw@cftnumwidth{##1\hfil}}%
+      \let\numberline\cw@listnumberline%
       \@starttoc{#2}%
     \endgroup}%
 }
