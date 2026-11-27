@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.7}
+\def\cw@version{v2.0-dev.8}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -534,7 +534,7 @@
 \newcommand{\cw@todobackgroundcolor}{orange}%
 \cwnamedef{cw@todoauthor}{orange}{To do}%
 \if@showtodo%
-\newcommand{\todo}[2][]{%
+\newcommand{\cwtodo}[2][]{%
 \ifstrequal{#1}{inline}%
 {%
 \refstepcounter{comentario}%
@@ -551,8 +551,13 @@
 }%
 }%
 \else%\if@showtodo
-\newcommand{\todo}[2][]{}%
+\newcommand{\cwtodo}[2][]{}%
 \fi%
+%% Keep the historical alias only while coop-writing owns it.
+\@ifundefined{todo}{\let\todo\cwtodo}{}%
+\AddToHook{package/todonotes/before}{%
+  \ifx\todo\cwtodo\let\todo\@undefined\fi
+}%
 \newcommand{\cwdefinetodocolor}[1]{\renewcommand{\cw@todobackgroundcolor}{#1}}%
 \if@changecolor%
 \ExplSyntaxOn

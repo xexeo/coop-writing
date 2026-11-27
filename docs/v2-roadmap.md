@@ -23,3 +23,7 @@ Use targeted checks during refactoring, a short smoke sequence, and time-bounded
 ### Development 2.0-dev.7
 
 Color restoration now uses a locally scoped LIFO stack of xcolor specifications. Unmatched restores warn without changing the current color. Editorial highlighting is locally scoped, including subject and main-idea rendering. This intentionally fixes leakage and nested restoration; repeated restores without a save no longer reuse the previous saved color.
+
+### Development 2.0-dev.8
+
+Resolve the `todonotes` namespace conflict with canonical `\cwtodo` and a conditional legacy alias. The external package owns `\todo` whenever loaded. This is an intentional interoperability correction. Use canonical commands in new documents.

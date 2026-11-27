@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.7}
+%<package>\def\cw@version{v2.0-dev.8}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1915,11 +1915,16 @@
 % the simplest behavior of |todonotes| package.
 % In the future this can be enhanced, since package |mdframe| is very powerful.
 % If the non-inline version is used, the to do note will now (since 1.5.4) appear in the List of Comments.\xexeo{It would be nice to check if todonotes is loaded and just use it}
+% The canonical command is |\cwtodo|. The historical |\todo| alias is
+% provided only if the command is available. If |todonotes| is loaded,
+% it owns |\todo| in either loading order; use |\cwtodo| for editorial
+% notes controlled by |coop-writing|. This distinction also applies
+% in submission and publication modes.
 %    \begin{macrocode}
 \newcommand{\cw@todobackgroundcolor}{orange}%
 \cwnamedef{cw@todoauthor}{orange}{To do}%
 \if@showtodo%
-\newcommand{\todo}[2][]{%
+\newcommand{\cwtodo}[2][]{%
 \ifstrequal{#1}{inline}%
 {%
 \refstepcounter{comentario}%
@@ -1936,13 +1941,18 @@
 }%
 }%
 \else%\if@showtodo
-\newcommand{\todo}[2][]{}%
+\newcommand{\cwtodo}[2][]{}%
 \fi%
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{\cwdefinetodocolor}
 % Allows the definition of a background color for todo notes.
 %    \begin{macrocode}
+%% Keep the historical alias only while coop-writing owns it.
+\@ifundefined{todo}{\let\todo\cwtodo}{}%
+\AddToHook{package/todonotes/before}{%
+  \ifx\todo\cwtodo\let\todo\@undefined\fi
+}%
 \newcommand{\cwdefinetodocolor}[1]{\renewcommand{\cw@todobackgroundcolor}{#1}}%
 %    \end{macrocode}
 % \end{macro}

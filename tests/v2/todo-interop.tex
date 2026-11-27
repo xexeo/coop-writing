@@ -1,0 +1,18 @@
+\documentclass{article}
+% Define CWBEFORE or CWAFTER on the command line to test loading order.
+\ifdefined\CWBEFORE\usepackage{todonotes}\fi
+\usepackage[editing,nopdfbookmarks]{coop-writing}
+\ifdefined\CWAFTER\usepackage{todonotes}\fi
+\makeatletter
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\@ifpackageloaded{todonotes}{%
+  \ifx\todo\cwtodo\errmessage{External todo alias collision}\fi
+}{%
+  \ifx\todo\cwtodo\else\errmessage{Missing historical alias}\fi
+}
+Text.\cwtodo{CANONICAL}
+\todo{LEGACY-OR-EXTERNAL}
+\cwtodo[inline]{INLINE-CANONICAL}
+\typeout{CW-TODO-PASS}
+\end{document}

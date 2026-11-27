@@ -49,3 +49,9 @@ O perfil padrão `quick` contém 54 configurações. O orçamento padrão é de 
 Compile `tests/v2/colors.tex` with the root candidate on the TeX search path using pdfLaTeX, LuaLaTeX and XeLaTeX. Check for `CW-COLOR-PASS`. The fixture asserts nested restoration, explicit save, grouping, preservation of the user's highlight color and empty-stack behavior. An isolated prototype passed on all three engines; full-package execution of this fixture remains pending.
 
 Compile `tests/v2/colors.tex` com o candidato da raiz e os três compiladores. Verifique `CW-COLOR-PASS`. O teste verifica restauração aninhada, agrupamento, destaque e pilha vazia. O protótipo isolado passou nos três compiladores; a execução integrada permanece pendente.
+
+### Focused TODO interoperability (dev.8)
+
+The canonical editorial command is `\cwtodo`; `\todo` remains an alias when unclaimed. When `todonotes` is loaded, it owns `\todo` in either loading order. The isolated hook prototype passed nine compilations (three engines, three loading configurations). The integrated fixture `tests/v2/todo-interop.tex` accepts `\CWBEFORE` or `\CWAFTER` on the TeX command line and prints `CW-TODO-PASS` if its assertions pass. Full-package execution remains pending.
+
+O comando editorial canônico é `\cwtodo`. O alias histórico `\todo` é mantido quando disponível; com `todonotes`, pertence a esse pacote em ambas as ordens. O protótipo isolado passou nove compilações; o teste integrado ainda precisa ser executado.
