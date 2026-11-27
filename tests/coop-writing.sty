@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}
-\def\cw@version{v2.0-dev.1}
+\def\cw@version{v2.0-dev.2}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -120,6 +120,13 @@
 \RequirePackage{verbatim}%
 \fi%
 %% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
+\newcommand{\cw@addlistentry}[3]{%
+  \if@cwmemoirdefense
+    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}#3}%
+  \else
+    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}{#3}}%
+  \fi
+}
 \newcommand{\cw@listnumberline}[1]{\hb@xt@\cw@cftnumwidth{#1\hfil}}%
 \newcommand{\cw@newlist}[3]{%
   \@ifundefined{chapter}{\newcounter{#1}[section]}{\newcounter{#1}[chapter]}%
@@ -391,22 +398,14 @@
 \sethlcolor{#1}%
 \hl{#2}%
 \par%
-\if@cwmemoirdefense%
-\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}#2}%
-\else%
-\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}{#2}}%
-\fi%
+\cw@addlistentry{aaa}{subject}{#2}%
 }%
 \newcommand{\cwmainemphasis}[1]{\hl{#1}}
 \newcommand{\cwmain}[2][\cor@main]{%
 \refstepcounter{subject}%
 \sethlcolor{#1}%
 \cwmainemphasis{#2}%
-\if@cwmemoirdefense%
-\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}#2}%
-\else%
-\addcontentsline{aaa}{subject}{\protect\numberline{\thesubject}{#2}}%
-\fi%
+\cw@addlistentry{aaa}{subject}{#2}%
 }%
 
 \else%
@@ -426,19 +425,11 @@
 \newcommand{\cw@comentar}[4][]{%
 \ifstrempty{#4}{%
 \cw@cwnote[#1]{#2}{#3}{Comentário}% faz a nota de rodapé do ed
-\if@cwmemoirdefense%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}#2}%
-\else%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}{#2}}%
-\fi%
+\cw@addlistentry{ccc}{comentario}{#2}%
 }%
 {%
 \cw@cwnote[#1]{#2}{#3}{#4}%
-\if@cwmemoirdefense%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}#4: #2}%
-\else%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}{#4: #2}}%
-\fi%
+\cw@addlistentry{ccc}{comentario}{#4: #2}%
 }%
 }%
 %% comentador genérico, parte II
@@ -545,11 +536,7 @@
 \refstepcounter{comentarioref}%
 \cw@hll{#3}{#1}%
 \cw@cwnote{#2}{#3}{\cwpleasecitemarginnote}%
-\if@cwmemoirdefense%
-\addcontentsline{ccr}{comentarioref}{\protect\numberline{\thecomentarioref}#2}%
-\else%
-\addcontentsline{ccr}{comentarioref}{\protect\numberline{\thecomentarioref}{#2}}%
-\fi%
+\cw@addlistentry{ccr}{comentarioref}{#2}%
 }%
 
 \else%
@@ -613,11 +600,7 @@
 \refstepcounter{comentario}%
 \begin{mdframed}[backgroundcolor=\cw@todobackgroundcolor]
 #2%
-\if@cwmemoirdefense%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}To do: #2}%
-\else%
-\addcontentsline{ccc}{comentario}{\protect\numberline{\thecomentario}{To do: #2}}%
-\fi%
+\cw@addlistentry{ccc}{comentario}{To do: #2}%
 \end{mdframed}%
 }%
 {%
