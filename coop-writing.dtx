@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.11}
+%<package>\def\cw@version{v2.0-dev.12}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -1066,33 +1066,29 @@
 %    \end{macrocode}
 % \subsubsection{Fixing the Super Options}
 %    \begin{macrocode}
-\if@modoedicao
-\@showsubjectstrue
-\@showdrafttrue
-\@showcomentariotrue
-\@showsugestaotrue
-\@beanonymousfalse
-\@showtodotrue
-\@changecolortrue
-\fi
-\if@modosubmeter
-\@showsubjectsfalse
-\@showdraftfalse
-\@showcomentariofalse
-\@showsugestaofalse
-\@beanonymoustrue
-\@showtodofalse
-\@changecolorfalse
-\fi
+\newcommand{\cw@visiblepolicy}[1]{%
+  \csname @showsubjects#1\endcsname
+  \csname @showdraft#1\endcsname
+  \csname @showcomentario#1\endcsname
+  \csname @showsugestao#1\endcsname
+  \csname @showtodo#1\endcsname
+  \csname @changecolor#1\endcsname
+}
+%% Preserve the historical precedence for visibility: publish > submit > editing.
 \if@modopublicar
-\@showsubjectsfalse
-\@showsugestaofalse
-\@showdraftfalse
-\@showcomentariofalse
-\@beanonymousfalse
-\@showtodofalse
-\@changecolorfalse
-\fi%
+  \cw@visiblepolicy{false}%
+  \@beanonymousfalse
+\else
+  \if@modosubmeter
+    \cw@visiblepolicy{false}%
+    \@beanonymoustrue
+  \else
+    \if@modoedicao
+      \cw@visiblepolicy{true}%
+      \@beanonymousfalse
+    \fi
+  \fi
+\fi
 % is explicitilly set, changes beanonymous
 \if@naoanonimizar
 \@beanonymousfalse

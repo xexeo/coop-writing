@@ -67,3 +67,9 @@ O carregamento automático de `hyperref` foi desativado. Use `cwloadhyperref` pa
 The package uses private aliases for kernel token-list, string, and control-sequence predicates instead of directly requiring `etoolbox`. The predicates preserve unexpanded argument checks. `mdframed` is loaded only when drafts or TODO notes are enabled. Other packages can still load either dependency transitively. Documents that need their interfaces should declare them explicitly. Integrated compilation is pending.
 
 O pacote usa predicados nativos e carrega `mdframed` somente quando rascunhos ou tarefas estão habilitados. A validação integrada permanece pendente.
+
+### Development 2.0-dev.12
+
+Centralize the six visibility switches in one private policy command. Preserve historical visibility precedence (publish > submit > editing), explicit anonymization overrides, and the independent historical file-selection precedence. No mixed-mode semantics are intentionally changed. Mixed modes remain supported for regression characterization but are discouraged in new documents.
+
+As seis opções de visibilidade passam a compartilhar uma política interna. A precedência histórica permanece inalterada. A compilação integrada ainda é necessária.
