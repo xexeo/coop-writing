@@ -39,3 +39,7 @@ The package uses private aliases for kernel token-list, string, and control-sequ
 ### Development 2.0-dev.12
 
 Centralize the six visibility switches in one private policy command. Preserve historical visibility precedence (publish > submit > editing), explicit anonymization overrides, and the independent historical file-selection precedence. No mixed-mode semantics are intentionally changed. Mixed modes remain supported for regression characterization but are discouraged in new documents.
+
+### Development 2.0-dev.13
+
+Resolve citation commands at use time, so `natbib` loaded after the package has the same parenthetical/textual semantics as when loaded before it. Generate author-specific commands through one private helper and preserve all eight public signatures. Keep automatically selected editorial labels and margin labels local; correct the English citation prompt. Integrated validation of the exact candidate blob is recorded in `tests/v2/validation/dev.13.md`.

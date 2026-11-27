@@ -1,0 +1,12 @@
+\documentclass{article}
+% Define CWBEFORE to load natbib before coop-writing.
+\ifdefined\CWBEFORE\usepackage{natbib}\fi
+\usepackage[publish]{coop-writing}
+\ifdefined\CWBEFORE\else\usepackage{natbib}\fi
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\cwanoncitep{test}; \cwanoncitet{test}.
+\begin{thebibliography}{1}
+\bibitem[Author(2020)]{test} Author. Test.
+\end{thebibliography}
+\end{document}

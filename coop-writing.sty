@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.12}
+\def\cw@version{v2.0-dev.13}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -185,7 +185,7 @@
 \def\cwcommentstitle{Standard List of Comments}%
 \def\cwsubjtitle{Standard List of Subjects}%
 \def\cwcitationstitle{Standard List of Citation Needs}%
-\def\cwpleasecitetext{Plese cite}%
+\def\cwpleasecitetext{Please cite}%
 \def\cwpleasecitemessage{something to support this information}%
 \def\cwpleasecitemarginnote{Cite}%
 \def\cw@attentiontext{Attention}%
@@ -210,7 +210,7 @@
 \def\cwcommentstitle{List of Comments}%
 \def\cwsubjtitle{List of Subjects}%
 \def\cwcitationstitle{List of Citation Needs}%
-\def\cwpleasecitetext{Plese cite}%
+\def\cwpleasecitetext{Please cite}%
 \def\cwpleasecitemessage{something to support this information}%
 \def\cwpleasecitemarginnote{Cite}%
 \def\cw@attentiontext{Attention}%
@@ -289,9 +289,11 @@
 }%
 %% rótulo texto cor indicador
 \newcommand{\cw@cwnote}[4][]{%
-\cwnotelabel{#4}%
-\cwnotemargin{#4}%
-\cwnote[#1]{#2}{#3}%
+  \begingroup
+  \cwnotelabel{#4}%
+  \cwnotemargin{#4}%
+  \cwnote[#1]{#2}{#3}%
+  \endgroup
 }%
 \newcommand{\cw@anontext}{Anonymous}
 \newcommand{\cw@anoncitetext}{(Anonymous, Year)}%
@@ -321,16 +323,11 @@
   \cw@ifempty{#2}{\cw@citecolor{#1{#3}}}{\cw@citecolor{#1[#2]{#3}}}%
 }%
 \newcommand{\cwanoncite}[2][]{\cw@rendercite{\cite}{#1}{#2}}%
-\cw@ifdefined\citep{%
-  \newcommand{\cwanoncitep}[2][]{\cw@rendercite{\citep}{#1}{#2}}%
-}{%
-  \newcommand{\cwanoncitep}[2][]{\cw@callcite{\cwanoncite}{#1}{#2}}%
+\newcommand{\cw@namedcite}[3]{%
+  \cw@ifdefined#1{\cw@rendercite{#1}{#2}{#3}}{\cw@callcite{\cwanoncite}{#2}{#3}}%
 }%
-\cw@ifdefined\citet{%
-  \newcommand{\cwanoncitet}[2][]{\cw@rendercite{\citet}{#1}{#2}}%
-}{%
-  \newcommand{\cwanoncitet}[2][]{\cw@callcite{\cwanoncite}{#1}{#2}}%
-}%
+\newcommand{\cwanoncitep}[2][]{\cw@namedcite\citep{#1}{#2}}%
+\newcommand{\cwanoncitet}[2][]{\cw@namedcite\citet{#1}{#2}}%
 \fi% be anonymous
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \if@beanonymous%
@@ -504,30 +501,18 @@
 \fi%
 \newcommand{\cwsetdraftcolor}[1]{\def\cor@hldraft{#1}}
 %% nome do autor, cor, identificador
+\newcommand{\cw@defineauthorcommand}[3]{%
+  \expandafter\newcommand\csname#1\endcsname[#2][]{#3}%
+}%
 \newcommand{\cwnamedef}[3]{%
-%% cwcomment - texto a hl, cor, comentário, indicador de pessoa
-\expandafter\newcommand\csname#1\endcsname[2][]%
-{%
-\cw@comment[##1]{##2}{#2}{#3}}%
-\expandafter\newcommand\csname#1r\endcsname[3][]%
-{\cw@commentLabeled[##1]{##2}{#2}{#3}{##3}}%
-%% cortados
-\expandafter\newcommand\csname#1x\endcsname[2][]%
-{%
-%% Comentários
-\cw@xcomment[##1]{##2}{#2}{#3}}%
-%% [texto a marcar], cor , comentário, palavra, rótulo
-\expandafter\newcommand\csname#1rx\endcsname[3][]%
-{\cw@xcommentLabeled[##1]{##2}{#2}{#3}{##3}}%
-%% sugestões
-\expandafter\newcommand\csname#1sug\endcsname[2][]%
-{\cw@gensug[##1]{#2}{#3}{}{#2}{##2}{#2}}%
-\expandafter\newcommand\csname#1rem\endcsname[2][]%
-{\cw@gensug[##1]{#2}{#3}{##2}{#2}{}{#2}}
-\expandafter\newcommand\csname#1troca\endcsname[3][]%
-{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
-\expandafter\newcommand\csname#1swap\endcsname[3][]%
-{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
+  \cw@defineauthorcommand{#1}{2}{\cw@comment[##1]{##2}{#2}{#3}}%
+  \cw@defineauthorcommand{#1r}{3}{\cw@commentLabeled[##1]{##2}{#2}{#3}{##3}}%
+  \cw@defineauthorcommand{#1x}{2}{\cw@xcomment[##1]{##2}{#2}{#3}}%
+  \cw@defineauthorcommand{#1rx}{3}{\cw@xcommentLabeled[##1]{##2}{#2}{#3}{##3}}%
+  \cw@defineauthorcommand{#1sug}{2}{\cw@gensug[##1]{#2}{#3}{}{#2}{##2}{#2}}%
+  \cw@defineauthorcommand{#1rem}{2}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{}{#2}}%
+  \cw@defineauthorcommand{#1troca}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
+  \cw@defineauthorcommand{#1swap}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
 }%
 \cwnamedef{cwauthor}{red}{Author}
 \cwnamedef{cweditor}{blue}{Editor}
