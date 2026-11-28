@@ -1,0 +1,272 @@
+{
+  "version": "v2.0-dev.25",
+  "date": "2026-11-28",
+  "scope": "Frozen implementation complete; full manual revision and alpha packaging deferred at user request.",
+  "package_sha256": "d9a7ac97bbf43b2f130024bfc2370450dc158a0548a0cedbddcd0c719f69d01d",
+  "docstrip": {
+    "engine": "LuaLaTeX",
+    "isolated_generation_identical": true,
+    "test_copy_identical": true
+  },
+  "commands": [
+    "python tests/v2/focused.py --output cw-test-runs/implementation",
+    "python tests/v2/focused.py --compatibility --output cw-test-runs/compatibility"
+  ],
+  "engines": {},
+  "focused": [
+    {
+      "name": "pdflatex-editing",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-submit",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-publish",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-acceptingpublish",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-babel-before",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-babel-after",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-editing",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-submit",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-publish",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-acceptingpublish",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-babel-before",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-babel-after",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-editing",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-submit",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-publish",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-acceptingpublish",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-babel-before",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-babel-after",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-polyglossia-before",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-polyglossia-after",
+      "status": "pass"
+    },
+    {
+      "name": "strict-pending",
+      "status": "pass"
+    },
+    {
+      "name": "strict-deferred",
+      "status": "pass"
+    },
+    {
+      "name": "strict-unknown",
+      "status": "pass"
+    },
+    {
+      "name": "strict-reply",
+      "status": "pass"
+    },
+    {
+      "name": "strict-assignee",
+      "status": "pass"
+    },
+    {
+      "name": "invalid-decision",
+      "status": "pass"
+    },
+    {
+      "name": "invalid-forward-decision",
+      "status": "pass"
+    },
+    {
+      "name": "invalid-date",
+      "status": "pass"
+    },
+    {
+      "name": "invalid-priority",
+      "status": "pass"
+    },
+    {
+      "name": "duplicate-id",
+      "status": "pass"
+    },
+    {
+      "name": "strict-clean",
+      "status": "pass"
+    },
+    {
+      "name": "strict-recovered-invalid",
+      "status": "pass"
+    },
+    {
+      "name": "collision-atomic",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-csv-escaping",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-csv-escaping",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-csv-escaping",
+      "status": "pass"
+    },
+    {
+      "name": "export-default-off",
+      "status": "pass"
+    },
+    {
+      "name": "state-transitions",
+      "status": "pass"
+    },
+    {
+      "name": "language-fallbacks",
+      "status": "pass"
+    },
+    {
+      "name": "operation-collision-atomic",
+      "status": "pass"
+    },
+    {
+      "name": "filtered-report-and-disabled-export",
+      "status": "pass"
+    },
+    {
+      "name": "scoped-operation-registration",
+      "status": "pass"
+    },
+    {
+      "name": "decision-removal",
+      "status": "pass"
+    }
+  ],
+  "compatibility": [
+    {
+      "name": "entities",
+      "status": "pass"
+    },
+    {
+      "name": "comment-types",
+      "status": "pass"
+    },
+    {
+      "name": "comment-types-localized",
+      "status": "pass"
+    },
+    {
+      "name": "localization",
+      "status": "pass"
+    },
+    {
+      "name": "colors",
+      "status": "pass"
+    },
+    {
+      "name": "todo-interop",
+      "status": "pass"
+    },
+    {
+      "name": "hyperref-policy",
+      "status": "pass"
+    },
+    {
+      "name": "citation-order",
+      "status": "pass"
+    },
+    {
+      "name": "markup-policy",
+      "status": "pass"
+    },
+    {
+      "name": "citation-order-CWBEFORE",
+      "status": "pass"
+    },
+    {
+      "name": "todo-interop-CWBEFORE",
+      "status": "pass"
+    },
+    {
+      "name": "todo-interop-CWAFTER",
+      "status": "pass"
+    },
+    {
+      "name": "hyperref-policy-CWBEFORE",
+      "status": "pass"
+    },
+    {
+      "name": "hyperref-policy-CWAFTER",
+      "status": "pass"
+    },
+    {
+      "name": "hyperref-policy-CWLEGACY",
+      "status": "pass"
+    },
+    {
+      "name": "biblatex-before",
+      "status": "pass"
+    },
+    {
+      "name": "biblatex-after",
+      "status": "pass"
+    }
+  ],
+  "total_passed": 60,
+  "limitations": [
+    "Focused implementation validation only; no exhaustive matrix or CoppeTeX interoperability run.",
+    "The supplied TeX installation lacked formats, font maps and several packages; temporary local formats and upstream runtime packages were prepared outside the repository.",
+    "pdfLaTeX format initialized with 8-bit output to retain literal UTF-8 bytes in CSV.",
+    "LuaLaTeX ran with the installed OT1 fallback because luaotfload is unavailable; modern OpenType coverage remains for regression.",
+    "Portuguese was registered without hyphenation patterns; tests cover editorial language selection, grouping and presentation rather than linguistic hyphenation.",
+    "Biblatex 3.20 loading order was tested with natbib compatibility and a deliberately missing citation; Biber and actual bibliography rendering were not tested.",
+    "Editing export is an explicit snapshot at the command position. Previously created CSV files are not deleted in passive modes.",
+    "Submission checks cover identified entities, decisions, replies and metadata; unnumbered historical editorial commands have no tracked lifecycle.",
+    "Full user manual, quick references, maximal examples, document PDFs and alpha.1 identification remain for the next documentation session."
+  ]
+}

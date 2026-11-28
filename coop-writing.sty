@@ -863,7 +863,7 @@
 \clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,sugr,remr,swapr,resolve,reopen,accept,reject,reply,task,taskr,assign }
 \cs_generate_variant:Nn \clist_map_inline:nn { en }
 \clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
-\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist }
+\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist,cwdefineoperation,cwdefinecommenttype,cwdefinelanguage,cwsetlanguage,cwloadaliases,cwdefer,cwautolanguage,cwreport,cwchecksubmission,cwstrictsubmission,cwexport,cwenableexport,cwdisableexport }
 \clist_const:Nn \c__cw_status_keys_clist { open,resolved,accepted,rejected,deferred }
 \msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
 \msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
@@ -1147,10 +1147,10 @@
     {\__cw_install_operation:nnnn {##1}{#1}{#2}{#3}}}
 \cs_new_protected:Npn \__cw_operation_store:nnn #1#2#3
   {
-    \prop_gput:Nnn \g__cw_operation_signature_prop {#1}{#2}
-    \prop_gput:Nnn \g__cw_operation_body_prop {#1}{#3}
+    \prop_put:Nnn \g__cw_operation_signature_prop {#1}{#2}
+    \prop_put:Nnn \g__cw_operation_body_prop {#1}{#3}
     \clist_if_in:NnF \g__cw_suffixes_clist {#1}
-      {\clist_gput_right:Nn \g__cw_suffixes_clist {#1}}
+      {\clist_put_right:Nn \g__cw_suffixes_clist {#1}}
   }
 \NewDocumentCommand \cwdefineoperation {mmm}
   {
@@ -1204,7 +1204,7 @@
         {\cs_if_exist:cT {####1##1}
           {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{####1##1}}}}
     \bool_if:NT \l__cw_valid_bool
-      {\prop_gput:Nnn \g__cw_comment_types_prop {#1}{#2}
+      {\prop_put:Nnn \g__cw_comment_types_prop {#1}{#2}
        \cwdefineoperation{#1}{O{} m}
         {\cw@comment[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}}
        \cwdefineoperation{#1r}{O{} m m}
@@ -1386,8 +1386,6 @@
  message/export-written=CSV~editorial~gravado,
  suffix/defer=adiar,suffix/list=lista,suffix/assigned=atribuidas,suffix/reply=responder,
  suffix/task=tarefa,suffix/taskr=tarefar,suffix/assign=atribuir}
-\clist_gput_right:Nn \c__cw_commands_clist
-  {cwdefineoperation,cwdefinecommenttype,cwdefinelanguage,cwsetlanguage,cwloadaliases,cwdefer,cwautolanguage,cwreport,cwchecksubmission,cwstrictsubmission,cwexport,cwenableexport,cwdisableexport}
 \cwdefinelanguage{portuguese}{command/cwdefer=cwadiar,
  command/cwautolanguage=cwidiomaautomatico,command/cwreport=cwrelatorio,
  command/cwchecksubmission=cwverificarsubmissao,command/cwstrictsubmission=cwsubmissaoestrita,
