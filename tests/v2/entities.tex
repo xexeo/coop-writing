@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage[editing]{coop-writing}
+\cwnamedef{alice}{red}{Alice}
+\cwnamedef{bob}{blue}{Bob}
+\cwdefinecommenttype{evidence}{Evidence needed}
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\aliceevidencer[Claim]{Support this.}{evidence-one}
+\bobresolve{evidence-one}
+\ExplSyntaxOn
+\str_if_eq:eeF {\cwentitystate{evidence-one}} {resolved}
+  {\errmessage{Resolution~failed}}
+\ExplSyntaxOff
+\alicereopen{evidence-one}
+\bobresolve{forward}
+\alicer{Future comment}{forward}
+\ExplSyntaxOn
+\str_if_eq:eeF {\cwentitystate{evidence-one}} {open}
+  {\errmessage{Reopening~failed}}
+\str_if_eq:eeF {\cwentitystate{forward}} {resolved}
+  {\errmessage{Forward~decision~failed}}
+\ExplSyntaxOff
+\end{document}

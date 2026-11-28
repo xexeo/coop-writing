@@ -87,3 +87,7 @@ Introduce `\cwdefinecommenttype{suffix}{display-prefix}` for personalized commen
 ### Development 2.0-dev.17
 
 Categories now generate ordinary and labeled personalized commands (`evidence` and `evidencer`). Their suffixes are independently translatable, and `category/evidence` translates the displayed prefix with the declaration as fallback. Explicit presentation-language selection controls category lookup; automatic Babel category selection is not yet implemented. Category names must be registered before translations. Added `tests/v2/comment-types-localized.tex`. Compilation and regression are pending; implementation-first increment.
+
+### Development 2.0-dev.18
+
+In-memory entity identifiers and initial states, generic and personalized resolution/reopening, forward decision registration, duplicate detection, and end-document unknown-target warnings. Rendering is unchanged; state is queried explicitly. No auxiliary metadata or comment content is written by the new registry. Fixture: tests/v2/entities.tex. Compilation pending.

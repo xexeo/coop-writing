@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.17}
+\def\cw@version{v2.0-dev.18}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -511,6 +511,68 @@
 \fi%
 \newcommand{\cwsetdraftcolor}[1]{\def\cor@hldraft{#1}}
 %% nome do autor, cor, identificador
+\ExplSyntaxOn
+\prop_new:N \g__cw_entity_state_prop
+\prop_new:N \g__cw_entity_decision_prop
+\seq_new:N \g__cw_entity_ids_seq
+\msg_new:nnn {coop-writing}{duplicate-entity}
+  { Editorial~identifier~'#1'~is~already~registered. }
+\msg_new:nnn {coop-writing}{unknown-entity}
+  { Editorial~identifier~'#1'~was~not~declared. }
+\msg_new:nnn {coop-writing}{invalid-entity}
+  { Editorial~identifier~must~not~be~empty. }
+\cs_new_protected:Npn \__cw_entity_register:nn #1#2
+  {
+    \tl_if_blank:nTF {#1}
+      {\msg_error:nn {coop-writing}{invalid-entity}}
+      {
+        \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
+          {\msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
+          {
+            \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#2}
+            \seq_gput_right:Nn \g__cw_entity_ids_seq {#1}
+          }
+      }
+  }
+\cs_new_protected:Npn \__cw_entity_decide:nn #1#2
+  {\prop_gput:Nnn \g__cw_entity_decision_prop {#1}{#2}}
+\cs_new:Npn \__cw_entity_state:n #1
+  {
+    \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
+      {
+        \prop_if_in:NnTF \g__cw_entity_decision_prop {#1}
+          {\prop_item:Nn \g__cw_entity_decision_prop {#1}}
+          {\prop_item:Nn \g__cw_entity_state_prop {#1}}
+      }
+      {unknown}
+  }
+\NewExpandableDocumentCommand \cwentitystate {m}
+  {\__cw_entity_state:n {#1}}
+\NewDocumentCommand \cwresolve {m}
+  {\__cw_entity_decide:nn {#1}{resolved}}
+\NewDocumentCommand \cwreopen {m}
+  {\__cw_entity_decide:nn {#1}{open}}
+\AtEndDocument
+  {
+    \prop_map_inline:Nn \g__cw_entity_decision_prop
+      {
+        \prop_if_in:NnF \g__cw_entity_state_prop {#1}
+          {\msg_warning:nnn {coop-writing}{unknown-entity}{#1}}
+      }
+  }
+\cs_new_eq:NN \__cw_old_labeled_comment:nnnnn \cw@commentLabeled
+\cs_new_eq:NN \__cw_old_labeled_struck:nnnnn \cw@xcommentLabeled
+\renewcommand{\cw@commentLabeled}[5][]
+  {
+    \__cw_entity_register:nn {#5}{open}
+    \__cw_old_labeled_comment:nnnnn [#1]{#2}{#3}{#4}{#5}
+  }
+\renewcommand{\cw@xcommentLabeled}[5][]
+  {
+    \__cw_entity_register:nn {#5}{resolved}
+    \__cw_old_labeled_struck:nnnnn [#1]{#2}{#3}{#4}{#5}
+  }
+\ExplSyntaxOff
 \newcommand{\cw@defineauthorcommand}[3]{%
   \expandafter\newcommand\csname#1\endcsname[#2][]{#3}%
 }%
@@ -523,6 +585,8 @@
   \cw@defineauthorcommand{#1rem}{2}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{}{#2}}%
   \cw@defineauthorcommand{#1troca}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
   \cw@defineauthorcommand{#1swap}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
+  \expandafter\newcommand\csname#1resolve\endcsname[1]{\cwresolve{##1}}%
+  \expandafter\newcommand\csname#1reopen\endcsname[1]{\cwreopen{##1}}%
 }%
 \ExplSyntaxOn
 \seq_new:N \g__cw_authors_seq
@@ -535,7 +599,7 @@
 \tl_new:N \l__cw_value_tl
 \bool_new:N \l__cw_valid_bool
 \clist_new:N \g__cw_suffixes_clist
-\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap }
+\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,resolve,reopen }
 \cs_generate_variant:Nn \clist_map_inline:nn { en }
 \clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
 \clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo }
