@@ -94,3 +94,7 @@ The first localization increment implements \cwdefinelanguage, \cwsetlanguage, a
 Em português: este incremento introduz o registro extensível de traduções e aliases, seleção independente dos textos editoriais, fallback para inglês e verificação de conflitos. Os comandos personalizados históricos permanecem disponíveis. Ainda não estão implementados os novos estados, sugestões identificadas, nem o registro geral de operações.
 
 See `validation/dev.15.md` for the local validation record.
+
+### Development 2.0-dev.16
+
+Introduce `\cwdefinecommenttype{suffix}{display-prefix}` for personalized comment categories. Register categories before declaring their translated suffixes; both existing and subsequent public authors receive the canonical operation. Category display prefixes are fixed for now. The implementation extends the existing author registry and renderer; it does not yet provide a general operation registry, labeled category commands, or persistent entities. The new fixture is `tests/v2/comment-types.tex`. Integrated compilation remains pending; this commit is an unvalidated development increment.

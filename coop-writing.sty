@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.15}
+\def\cw@version{v2.0-dev.16}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -534,7 +534,9 @@
 \tl_new:N \l__cw_language_tl
 \tl_new:N \l__cw_value_tl
 \bool_new:N \l__cw_valid_bool
-\clist_const:Nn \c__cw_suffixes_clist { r,x,rx,sug,rem,swap }
+\clist_new:N \g__cw_suffixes_clist
+\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap }
+\cs_generate_variant:Nn \clist_map_inline:nn { en }
 \clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
 \clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo }
 \msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
@@ -558,7 +560,7 @@
         \str_case:VnF \l_tmpa_tl
           {
             {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
-            {suffix}{\clist_if_in:NVF \c__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {suffix}{\clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
           }
           {\__cw_translation_error:n {#1}}
@@ -610,7 +612,7 @@
 \cs_generate_variant:Nn \__cw_plan_add:nn { ee }
 \cs_new_protected:Npn \__cw_plan_author:nn #1#2
   {
-    \clist_map_inline:Nn \c__cw_suffixes_clist
+    \clist_map_inline:Nn \g__cw_suffixes_clist
       {
         \prop_get:NeNTF \g__cw_translations_prop {#2/suffix/##1} \l_tmpa_tl
           { \__cw_plan_add:ee {#1\l_tmpa_tl}{#1##1} } { }
@@ -655,6 +657,43 @@
       }
     \group_end:
   }
+\prop_new:N \g__cw_author_color_prop
+\prop_new:N \g__cw_author_name_prop
+\prop_new:N \g__cw_comment_types_prop
+\cs_new_protected:Npn \__cw_define_typed_comment:nnnnn #1#2#3#4#5
+  {
+    \cw@defineauthorcommand{#1#2}{2}
+      {\cw@comment[##1]{#3:~##2}{#4}{#5}}
+  }
+\cs_generate_variant:Nn \__cw_define_typed_comment:nnnnn { nnnVV }
+\cs_new_protected:Npn \__cw_install_type_for_author:nnn #1#2#3
+  {
+    \prop_get:NnN \g__cw_author_color_prop {#1} \l_tmpa_tl
+    \prop_get:NnN \g__cw_author_name_prop {#1} \l_tmpb_tl
+    \__cw_define_typed_comment:nnnVV {#1}{#2}{#3} \l_tmpa_tl \l_tmpb_tl
+  }
+\NewDocumentCommand \cwdefinecommenttype { m m }
+  {
+    \bool_set_true:N \l__cw_valid_bool
+    \regex_match:nnF {\A [A-Za-z]+ \Z} {#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1}}
+    \clist_if_in:NnT \g__cw_suffixes_clist {#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
+    \str_if_eq:nnT {#1}{troca}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
+    \seq_map_inline:Nn \g__cw_authors_seq
+      {
+        \cs_if_exist:cT {##1#1}
+          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1}}
+      }
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \prop_put:Nnn \g__cw_comment_types_prop {#1}{#2}
+        \clist_put_right:Nn \g__cw_suffixes_clist {#1}
+        \seq_map_inline:Nn \g__cw_authors_seq
+          {\__cw_install_type_for_author:nnn {##1}{#1}{#2}}
+      }
+  }
 \cs_new_eq:NN \__cw_define_legacy_author:nnn \cwnamedef
 \renewcommand{\cwnamedef}[3]
   {
@@ -662,7 +701,7 @@
     \prop_clear:N \l__cw_alias_plan_prop
     \cs_if_exist:cT {#1}
       { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
-    \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+    \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca }
       {
         \cs_if_exist:cT {#1##1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
@@ -674,7 +713,7 @@
       {
         \str_if_eq:nnT {##1}{#1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
-        \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+        \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca }
           {
             \str_if_eq:eeT {##1}{#1####1}
               { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
@@ -684,7 +723,13 @@
       {
         \__cw_define_legacy_author:nnn {#1}{#2}{#3}
         \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
-          { \seq_put_right:Nn \g__cw_authors_seq {#1} }
+          {
+            \seq_put_right:Nn \g__cw_authors_seq {#1}
+            \prop_put:Nnn \g__cw_author_color_prop {#1}{#2}
+            \prop_put:Nnn \g__cw_author_name_prop {#1}{#3}
+            \prop_map_inline:Nn \g__cw_comment_types_prop
+              {\__cw_install_type_for_author:nnn {#1}{##1}{##2}}
+          }
         \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} }
       }
   }
