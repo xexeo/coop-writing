@@ -1,0 +1,713 @@
+{
+  "version": "v2.0-alpha.1",
+  "date": "2026-11-28",
+  "canonical_source": "coop-writing.dtx",
+  "source_sha256": "526736d417f8ad064e0ec5668065677d59232df7644f818017d5afd2701b138e",
+  "package_sha256": "b7f3de489007eccda82f62c4f1f1cd8fb700c645661f643c02491f970b4f3639",
+  "extraction": {
+    "status": "passed",
+    "generated_targets": [
+      "coop-writing.sty",
+      "tests/coop-writing.sty",
+      "README.md",
+      "README-pt-br.md",
+      "new.md",
+      "changes.md",
+      "docs/v2-roadmap.md",
+      "tests/v2/README.md",
+      "tests/v2/coppetex/README.md",
+      "coop-writing.bib",
+      "quickref-en-us.tex",
+      "quickref-pt-br.tex",
+      "max-example-en-us.tex",
+      "max-exemplo-pt-br.tex",
+      "example-fragments/editing-input.tex",
+      "example-fragments/editing-include.tex",
+      "example-fragments/submit-input.tex",
+      "example-fragments/submit-include.tex",
+      "example-fragments/publish-input.tex",
+      "example-fragments/publish-include.tex",
+      "tools/build-docs.py",
+      "coop-writing.ins"
+    ],
+    "byte_identity_to_fresh_extraction": true,
+    "root_and_test_runtime_payloads_identical": true,
+    "all_targets_sha256": {
+      "coop-writing.sty": "b7f3de489007eccda82f62c4f1f1cd8fb700c645661f643c02491f970b4f3639",
+      "tests/coop-writing.sty": "476401cebf7a21d28ffb09ba9d41932d170eaf55e95cf05c75c6eff957a843b1",
+      "README.md": "20dc55ed0030315d8c30d7a6237ea2861c43112b4982dd4149b70f579a0cba2e",
+      "README-pt-br.md": "70dc6d12c49a6273e3aaf38f6f68fcaa481c0ef885e7054741cc90353c5f4270",
+      "new.md": "9ce049004e1cec37b01df7de5bc34506a75215014ee0a6988ae9a2264e935d4d",
+      "changes.md": "693fadd2000e765f4c9c30c1d9da42a97af48ef911b0cc9072b20514d42dd428",
+      "docs/v2-roadmap.md": "a7e6e65fd470dea11303bfc4fe95c23f41d40a247f6402dc0c35993cafdebff8",
+      "tests/v2/README.md": "e79d06f486b9d49f0bb9811091a6eb8c21ebf3cce32b498c27793f38566cb7a5",
+      "tests/v2/coppetex/README.md": "981fccb49679171be4c1f4247b63389aab0c541d3ee2e9341ac20a197a424b85",
+      "coop-writing.bib": "4053cd525c976fad6f9d8596c73f0a8a9c2dc1774ead5d8109cb680a415a28e7",
+      "quickref-en-us.tex": "72bb5715c648f72ac1efe562e25cbf1c0b04b82f118ef247f9343f55e5a80fc5",
+      "quickref-pt-br.tex": "f536480e363a44d0adbca2b1addf20f18d1b48558ee98c35e03dacf35a8be029",
+      "max-example-en-us.tex": "7334496c4a51486cdf4f43f2cf9be2139e59e42d767dda52c9d517494b382ad1",
+      "max-exemplo-pt-br.tex": "05229c34a3bac2ccfb81d8bc155c7ba628164bb91eadd88bc47ef26f1d7dbc07",
+      "example-fragments/editing-input.tex": "60592c8eaf4d1e92e4e137d832784bb1a8f071519f748fadc2c5f5d83ebd1700",
+      "example-fragments/editing-include.tex": "bfa35d400efd179045b46c50bf3b4b68ba759b22a63998090e3532915188e3f1",
+      "example-fragments/submit-input.tex": "a18da86eca8c066b8d4b4bfa02b552e20d44b8242bbf387f98c4d27414e6fb24",
+      "example-fragments/submit-include.tex": "f967ec8e1b4e96189ee7181b90ee4347472d0a1400c46164a32872a7266543f9",
+      "example-fragments/publish-input.tex": "7146ddda7556a85924be1cc09c9ca33fc74ce8eff4c8d30e317ddce82adce013",
+      "example-fragments/publish-include.tex": "ee755e935fe62014702b3417cdd9dc583070e0852a202ae9e8ed2fda174f0212",
+      "tools/build-docs.py": "e00b2b339217ea5bd0cdb3c2164a562dd1bfd1968c9bee6b921620f7f5f820d2",
+      "coop-writing.ins": "3cfe88623b80bba5293e43fbd064424027dc5ccd0f36160dd0c02291f3682f05"
+    }
+  },
+  "documentation_build": {
+    "source_sha256": "526736d417f8ad064e0ec5668065677d59232df7644f818017d5afd2701b138e",
+    "package_sha256": "b7f3de489007eccda82f62c4f1f1cd8fb700c645661f643c02491f970b4f3639",
+    "bibliography_backend": "bibtex",
+    "commands": [
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "coop-writing.ins"
+        ],
+        "returncode": 0,
+        "log": "00-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "-jobname=coop-writing",
+          "\\def\\CWDocBibTeX{1}\\input{coop-writing.dtx}"
+        ],
+        "returncode": 0,
+        "log": "01-lualatex.log"
+      },
+      {
+        "argv": [
+          "bibtex",
+          "coop-writing"
+        ],
+        "returncode": 0,
+        "log": "02-bibtex.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gind.ist",
+          "-o",
+          "coop-writing.ind",
+          "coop-writing.idx"
+        ],
+        "returncode": 0,
+        "log": "03-makeindex.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gglo.ist",
+          "-o",
+          "coop-writing.gls",
+          "coop-writing.glo"
+        ],
+        "returncode": 0,
+        "log": "04-makeindex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "-jobname=coop-writing",
+          "\\def\\CWDocBibTeX{1}\\input{coop-writing.dtx}"
+        ],
+        "returncode": 0,
+        "log": "05-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "-jobname=coop-writing",
+          "\\def\\CWDocBibTeX{1}\\input{coop-writing.dtx}"
+        ],
+        "returncode": 0,
+        "log": "06-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "-jobname=coop-writing",
+          "\\def\\CWDocBibTeX{1}\\input{coop-writing.dtx}"
+        ],
+        "returncode": 0,
+        "log": "07-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "08-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "09-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "10-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "11-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "12-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "13-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "14-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "15-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "16-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "17-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "18-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "19-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "20-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "21-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "22-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "23-lualatex.log"
+      }
+    ],
+    "generated_files": [
+      "coop-writing.sty",
+      "tests/coop-writing.sty",
+      "README.md",
+      "README-pt-br.md",
+      "new.md",
+      "changes.md",
+      "docs/v2-roadmap.md",
+      "tests/v2/README.md",
+      "tests/v2/coppetex/README.md",
+      "coop-writing.bib",
+      "quickref-en-us.tex",
+      "quickref-pt-br.tex",
+      "max-example-en-us.tex",
+      "max-exemplo-pt-br.tex",
+      "example-fragments/editing-input.tex",
+      "example-fragments/editing-include.tex",
+      "example-fragments/submit-input.tex",
+      "example-fragments/submit-include.tex",
+      "example-fragments/publish-input.tex",
+      "example-fragments/publish-include.tex",
+      "tools/build-docs.py",
+      "coop-writing.ins"
+    ],
+    "pdfs": [
+      {
+        "file": "coop-writing.pdf",
+        "sha256": "6987fca98bb8139c72a6349aa672eb6d45d3568ce43198d483cd4259f1b7b702"
+      },
+      {
+        "file": "quickref-en-us.pdf",
+        "sha256": "c516cc450e5510c09df7ff661b8bc41c707af2d9c53911b34a21414475c57d9d"
+      },
+      {
+        "file": "quickref-pt-br.pdf",
+        "sha256": "b8d94a373c1f682cb36bd20f7e9530fe79bc9f559119bcfa3b9bdd31ecbd49cd"
+      },
+      {
+        "file": "max-example-en-us.pdf",
+        "sha256": "dcd88d174ca6a5c2b7c84859b95ad17bc5d91ec53660e14fd5f26b1580719da9"
+      },
+      {
+        "file": "max-exemplo-pt-br.pdf",
+        "sha256": "1c2d99101ae445d32a037d10ce6bb95ed65e2b578b8da0eb73715aae949f8caa"
+      }
+    ],
+    "status": "passed",
+    "generation": "byte-identical"
+  },
+  "pdfs": [
+    {
+      "file": "coop-writing.pdf",
+      "pages": 46,
+      "sha256": "6987fca98bb8139c72a6349aa672eb6d45d3568ce43198d483cd4259f1b7b702"
+    },
+    {
+      "file": "quickref-en-us.pdf",
+      "pages": 4,
+      "sha256": "c516cc450e5510c09df7ff661b8bc41c707af2d9c53911b34a21414475c57d9d"
+    },
+    {
+      "file": "quickref-pt-br.pdf",
+      "pages": 4,
+      "sha256": "b8d94a373c1f682cb36bd20f7e9530fe79bc9f559119bcfa3b9bdd31ecbd49cd"
+    },
+    {
+      "file": "max-example-en-us.pdf",
+      "pages": 9,
+      "sha256": "dcd88d174ca6a5c2b7c84859b95ad17bc5d91ec53660e14fd5f26b1580719da9"
+    },
+    {
+      "file": "max-exemplo-pt-br.pdf",
+      "pages": 9,
+      "sha256": "1c2d99101ae445d32a037d10ce6bb95ed65e2b578b8da0eb73715aae949f8caa"
+    }
+  ],
+  "checks": {
+    "implementation": [
+      {
+        "name": "pdflatex-editing",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-submit",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-publish",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-acceptingpublish",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-babel-before",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-babel-after",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-editing",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-submit",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-publish",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-acceptingpublish",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-babel-before",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-babel-after",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-editing",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-submit",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-publish",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-acceptingpublish",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-babel-before",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-babel-after",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-polyglossia-before",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-polyglossia-after",
+        "status": "pass"
+      },
+      {
+        "name": "strict-pending",
+        "status": "pass"
+      },
+      {
+        "name": "strict-deferred",
+        "status": "pass"
+      },
+      {
+        "name": "strict-unknown",
+        "status": "pass"
+      },
+      {
+        "name": "strict-reply",
+        "status": "pass"
+      },
+      {
+        "name": "strict-assignee",
+        "status": "pass"
+      },
+      {
+        "name": "invalid-decision",
+        "status": "pass"
+      },
+      {
+        "name": "invalid-forward-decision",
+        "status": "pass"
+      },
+      {
+        "name": "invalid-date",
+        "status": "pass"
+      },
+      {
+        "name": "invalid-priority",
+        "status": "pass"
+      },
+      {
+        "name": "duplicate-id",
+        "status": "pass"
+      },
+      {
+        "name": "strict-clean",
+        "status": "pass"
+      },
+      {
+        "name": "strict-recovered-invalid",
+        "status": "pass"
+      },
+      {
+        "name": "collision-atomic",
+        "status": "pass"
+      },
+      {
+        "name": "pdflatex-csv-escaping",
+        "status": "pass"
+      },
+      {
+        "name": "lualatex-csv-escaping",
+        "status": "pass"
+      },
+      {
+        "name": "xelatex-csv-escaping",
+        "status": "pass"
+      },
+      {
+        "name": "export-default-off",
+        "status": "pass"
+      },
+      {
+        "name": "state-transitions",
+        "status": "pass"
+      },
+      {
+        "name": "language-fallbacks",
+        "status": "pass"
+      },
+      {
+        "name": "operation-collision-atomic",
+        "status": "pass"
+      },
+      {
+        "name": "filtered-report-and-disabled-export",
+        "status": "pass"
+      },
+      {
+        "name": "scoped-operation-registration",
+        "status": "pass"
+      },
+      {
+        "name": "decision-removal",
+        "status": "pass"
+      }
+    ],
+    "compatibility": [
+      {
+        "name": "entities",
+        "status": "pass"
+      },
+      {
+        "name": "comment-types",
+        "status": "pass"
+      },
+      {
+        "name": "comment-types-localized",
+        "status": "pass"
+      },
+      {
+        "name": "localization",
+        "status": "pass"
+      },
+      {
+        "name": "colors",
+        "status": "pass"
+      },
+      {
+        "name": "todo-interop",
+        "status": "pass"
+      },
+      {
+        "name": "hyperref-policy",
+        "status": "pass"
+      },
+      {
+        "name": "citation-order",
+        "status": "pass"
+      },
+      {
+        "name": "markup-policy",
+        "status": "pass"
+      },
+      {
+        "name": "citation-order-CWBEFORE",
+        "status": "pass"
+      },
+      {
+        "name": "todo-interop-CWBEFORE",
+        "status": "pass"
+      },
+      {
+        "name": "todo-interop-CWAFTER",
+        "status": "pass"
+      },
+      {
+        "name": "hyperref-policy-CWBEFORE",
+        "status": "pass"
+      },
+      {
+        "name": "hyperref-policy-CWAFTER",
+        "status": "pass"
+      },
+      {
+        "name": "hyperref-policy-CWLEGACY",
+        "status": "pass"
+      },
+      {
+        "name": "biblatex-before",
+        "status": "pass"
+      },
+      {
+        "name": "biblatex-after",
+        "status": "pass"
+      }
+    ],
+    "maximal_example_modes": [
+      {
+        "case": "max-example-en-us-pdflatex-editing",
+        "status": "pass"
+      },
+      {
+        "case": "max-example-en-us-xelatex-editing",
+        "status": "pass"
+      },
+      {
+        "case": "max-example-en-us-lualatex-submit",
+        "status": "pass"
+      },
+      {
+        "case": "max-example-en-us-lualatex-publish",
+        "status": "pass"
+      },
+      {
+        "case": "max-example-en-us-lualatex-acceptingpublish",
+        "status": "pass"
+      },
+      {
+        "case": "max-exemplo-pt-br-pdflatex-editing",
+        "status": "pass"
+      },
+      {
+        "case": "max-exemplo-pt-br-xelatex-editing",
+        "status": "pass"
+      },
+      {
+        "case": "max-exemplo-pt-br-lualatex-submit",
+        "status": "pass"
+      },
+      {
+        "case": "max-exemplo-pt-br-lualatex-publish",
+        "status": "pass"
+      },
+      {
+        "case": "max-exemplo-pt-br-lualatex-acceptingpublish",
+        "status": "pass"
+      }
+    ],
+    "passed": 70
+  },
+  "visual_qa": {
+    "status": "passed",
+    "all_pages_contact_sheets_reviewed": true,
+    "representative_full_size_pages_reviewed": true,
+    "final_overfull_lines": 0,
+    "final_undefined_references": 0,
+    "manual_checksum": 2564
+  },
+  "limits": [
+    "Biber is unavailable in this environment. The full bibliography was compiled through biblatex with its explicit BibTeX backend; the canonical driver/build defaults remain Biber.",
+    "LuaLaTeX used the installed OT1 fallback without luaotfload. Portuguese hyphenation patterns were unavailable.",
+    "The 70 checks are focused tests, not an exhaustive regression or external CoppeTeX validation.",
+    "Maximal examples deliberately demonstrate pending diagnostics before enabling strict verification after all sample decisions are complete.",
+    "Formatted annotations, including struck-through notes, can fail as editorial PDF bookmarks; examples select nopdfbookmarks and the manual documents this limit.",
+    "The legacy rascunho alias has no separately installed closing command; the manual specifies the complete cwdraft environment."
+  ]
+}
