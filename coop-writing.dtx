@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.18}
+%<package>\def\cw@version{v2.0-dev.24}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -908,6 +908,16 @@
 %
 %|\def\cwpleasecitemarginnote{Cite}|%
 %
+% \subsection{Structured Editorial Workflow}
+% Identified suggestions use |sugr|, |remr| and |swapr| with the
+% identifier as their last mandatory argument. Personalized |accept|,
+% |reject|, |resolve| and |reopen| commands change their states.
+% Use |reply{id}{text}| to respond and |taskr{text}{id}| to add a task.
+% |\cwset{id}{priority=high,assignee=alice}| sets metadata.
+% |\cwlist[kind=task,state=open]| lists matching registered entities.
+% Place the list after the declarations and decisions it should cover.
+% Changes to rendering may require another compilation.
+%
 % \subsection{Tracking Identified Comments}
 % |\cwentitystate|\marg{identifier} returns the canonical state
 % |open|, |resolved|, or |unknown|. The commands |\cwresolve| and
@@ -922,8 +932,7 @@
 % \end{verbatim}
 % State queries are intended for diagnostics and editorial workflows.
 % They explicitly emit the state if placed in document text, even
-% in passive modes. Resolution does not yet suppress or strike the
-% annotation automatically. The original reference remains available
+% in passive modes. Resolved comments are struck through in editing mode. The original reference remains available
 % in editing mode. See Section~\ref{impl:entities}.
 %
 % \subsection{Defining Comment Categories}
@@ -2155,38 +2164,51 @@
 % \begin{macro}{\cwnamedef}
 %    \begin{macrocode}
 %    \end{macrocode}
-% \subsection{Identified Editorial Entities}
+% \subsection{Identified editorial entities}
 % \label{impl:entities}
-% An entity identifier extends an existing labeled comment with
-% machine-readable state, without changing its positional signature.
-% The registry contains identifiers and initial states only; it does
-% not retain annotation text, contributor names, or selected passages.
-% Decisions occupy a separate property list, so a resolution may occur
-% before its corresponding comment. The last decision in source order
-% determines the state returned by the query command. A struck-through
-% labeled comment has an initial state of |resolved|; other labeled
-% comments start |open|. Unknown identifiers in decisions are diagnosed
-% at the end of the document. Duplicate declarations are errors.
-%
-% Registration occurs in both active and passive modes. This keeps
-% decisions meaningful without exposing comments in a submission.
-% The registry is in-memory only and writes no additional auxiliary
-% data. This increment does not change visual rendering based on
-% state, nor does it support a forward query before registration.
-% The next rendering increment will address those distinctions.
-%
+% The registry separates entity type and initial state from decisions,
+% decision actors, and reasons. Forward decisions are checked at
+% registration. Duplicate identifiers are errors.
 %    \begin{macrocode}
 \ExplSyntaxOn
 \prop_new:N \g__cw_entity_state_prop
+\prop_new:N \g__cw_entity_kind_prop
 \prop_new:N \g__cw_entity_decision_prop
+\prop_new:N \g__cw_entity_actor_prop
+\prop_new:N \g__cw_entity_reason_prop
 \seq_new:N \g__cw_entity_ids_seq
+\prop_new:N \g__cw_previous_decision_prop
+\prop_new:N \l__cw_next_decision_prop
+\bool_new:N \l__cw_decision_changed_bool
 \msg_new:nnn {coop-writing}{duplicate-entity}
   { Editorial~identifier~'#1'~is~already~registered. }
 \msg_new:nnn {coop-writing}{unknown-entity}
   { Editorial~identifier~'#1'~was~not~declared. }
 \msg_new:nnn {coop-writing}{invalid-entity}
   { Editorial~identifier~must~not~be~empty. }
-\cs_new_protected:Npn \__cw_entity_register:nn #1#2
+\msg_new:nnn {coop-writing}{invalid-decision}
+  { Decision~'#2'~is~not~valid~for~editorial~entity~'#1'. }
+\msg_new:nnn {coop-writing}{decision-rerun}
+  { Editorial~decisions~changed;~rerun~LaTeX~with~auxiliary~files~enabled. }
+\prg_new_conditional:Npnn \__cw_entity_state_valid:nn #1#2 {TF,F}
+  {
+    \str_if_eq:eeTF {#2}{open}
+      {\prg_return_true:}
+      {
+        \bool_if:nTF {\str_if_eq_p:ee {#1}{comment} || \str_if_eq_p:ee {#1}{task}}
+          {\str_if_eq:eeTF {#2}{resolved}{\prg_return_true:}{\prg_return_false:}}
+          {
+            \str_if_eq:eeTF {#1}{suggestion}
+              {
+                \str_case_e:nnF {#2}
+                  {{accepted}{\prg_return_true:}{rejected}{\prg_return_true:}}
+                  {\prg_return_false:}
+              }
+              {\prg_return_false:}
+          }
+      }
+  }
+\cs_new_protected:Npn \__cw_entity_register:nnn #1#2#3
   {
     \tl_if_blank:nTF {#1}
       {\msg_error:nn {coop-writing}{invalid-entity}}
@@ -2194,13 +2216,43 @@
         \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
           {\msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
           {
-            \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#2}
+            \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#3}
+            \prop_gput:Nnn \g__cw_entity_kind_prop {#1}{#2}
             \seq_gput_right:Nn \g__cw_entity_ids_seq {#1}
+            \prop_get:NnNT \g__cw_entity_decision_prop {#1} \l_tmpa_tl
+              {
+                \__cw_entity_state_valid:nnF {#2}{\l_tmpa_tl}
+                  {
+                    \msg_error:nnnn {coop-writing}{invalid-decision}{#1}{\l_tmpa_tl}
+                    \prop_gremove:Nn \g__cw_entity_decision_prop {#1}
+                    \prop_gremove:Nn \g__cw_entity_actor_prop {#1}
+                    \prop_gremove:Nn \g__cw_entity_reason_prop {#1}
+                  }
+              }
           }
       }
   }
-\cs_new_protected:Npn \__cw_entity_decide:nn #1#2
-  {\prop_gput:Nnn \g__cw_entity_decision_prop {#1}{#2}}
+\cs_new_protected:Npn \__cw_entity_store_decision:nnnn #1#2#3#4
+  {
+    \prop_gput:Nnn \g__cw_entity_decision_prop {#1}{#2}
+    \prop_gput:Nnn \g__cw_entity_actor_prop {#1}{#3}
+    \prop_gput:Nnn \g__cw_entity_reason_prop {#1}{#4}
+  }
+\cs_new_protected:Npn \__cw_entity_decide:nnnn #1#2#3#4
+  {
+    \tl_if_blank:nTF {#1}
+      {\msg_error:nn {coop-writing}{invalid-entity}}
+      {
+        \prop_if_in:NnTF \g__cw_entity_kind_prop {#1}
+          {
+            \__cw_entity_state_valid:nnTF
+              {\prop_item:Nn \g__cw_entity_kind_prop {#1}}{#2}
+              {\__cw_entity_store_decision:nnnn {#1}{#2}{#3}{#4}}
+              {\msg_error:nnnn {coop-writing}{invalid-decision}{#1}{#2}}
+          }
+          {\__cw_entity_store_decision:nnnn {#1}{#2}{#3}{#4}}
+      }
+  }
 \cs_new:Npn \__cw_entity_state:n #1
   {
     \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
@@ -2213,33 +2265,280 @@
   }
 \NewExpandableDocumentCommand \cwentitystate {m}
   {\__cw_entity_state:n {#1}}
+\NewExpandableDocumentCommand \cwentitykind {m}
+  {\prop_if_in:NnTF \g__cw_entity_kind_prop {#1}
+    {\prop_item:Nn \g__cw_entity_kind_prop {#1}}{unknown}}
+\NewExpandableDocumentCommand \cwentityactor {m}
+  {\prop_item:Nn \g__cw_entity_actor_prop {#1}}
+\NewExpandableDocumentCommand \cwentityreason {m}
+  {\prop_item:Nn \g__cw_entity_reason_prop {#1}}
 \NewDocumentCommand \cwresolve {m}
-  {\__cw_entity_decide:nn {#1}{resolved}}
+  {\__cw_entity_decide:nnnn {#1}{resolved}{}{}}
 \NewDocumentCommand \cwreopen {m}
-  {\__cw_entity_decide:nn {#1}{open}}
-\AtEndDocument
+  {\__cw_entity_decide:nnnn {#1}{open}{}{}}
+\NewDocumentCommand \cwaccept {m}
+  {\__cw_entity_decide:nnnn {#1}{accepted}{}{}}
+\NewDocumentCommand \cwreject {O{} m}
+  {\__cw_entity_decide:nnnn {#2}{rejected}{}{#1}}
+%    \end{macrocode}
+%
+% \subsection{Decision persistence}
+% Rendering uses the previous auxiliary snapshot when available. Only
+% hashed identifiers and canonical states are written by the decision
+% mechanism. Changes require another pass.
+%    \begin{macrocode}
+\cs_new_eq:NN \cw@entitydecision \__cw_entity_decide:nnnn
+\cs_new_protected:Npn \cwauxdecision #1#2
+  {\prop_gput:Nnn \g__cw_previous_decision_prop {#1}{#2}}
+\cs_new:Npn \__cw_entity_render_previous:nn #1#2
   {
+    \__cw_entity_state_valid:nnTF
+      {\prop_item:Nn \g__cw_entity_kind_prop {#1}}{#2}
+      {#2}{\__cw_entity_state:n {#1}}
+  }
+\cs_new:Npn \__cw_entity_render_state:n #1
+  {
+    \prop_if_in:NnTF \g__cw_entity_kind_prop {#1}
+      {
+        \prop_if_in:NeTF \g__cw_previous_decision_prop {\str_mdfive_hash:n {#1}}
+          {\__cw_entity_render_previous:nn {#1}
+            {\prop_item:Ne \g__cw_previous_decision_prop {\str_mdfive_hash:n {#1}}}}
+          {\__cw_entity_state:n {#1}}
+      }
+      {unknown}
+  }
+\NewExpandableDocumentCommand \cwentityrenderstate {m}
+  {\__cw_entity_render_state:n {#1}}
+\cs_generate_variant:Nn \prop_put:Nnn {Nen}
+\cs_new_protected:Npn \__cw_entity_finish:
+  {
+    \prop_clear:N \l__cw_next_decision_prop
     \prop_map_inline:Nn \g__cw_entity_decision_prop
       {
-        \prop_if_in:NnF \g__cw_entity_state_prop {#1}
-          {\msg_warning:nnn {coop-writing}{unknown-entity}{#1}}
+        \prop_if_in:NnTF \g__cw_entity_kind_prop {##1}
+          {\prop_put:Nen \l__cw_next_decision_prop {\str_mdfive_hash:n {##1}}{##2}}
+          {\msg_warning:nnn {coop-writing}{unknown-entity}{##1}}
+      }
+    \bool_set_false:N \l__cw_decision_changed_bool
+    \int_compare:nNnF {\prop_count:N \l__cw_next_decision_prop}
+      = {\prop_count:N \g__cw_previous_decision_prop}
+      {\bool_set_true:N \l__cw_decision_changed_bool}
+    \prop_map_inline:Nn \l__cw_next_decision_prop
+      {
+        \str_if_eq:eeF {\prop_item:Nn \g__cw_previous_decision_prop {##1}}{##2}
+          {\bool_set_true:N \l__cw_decision_changed_bool}
+      }
+    \if@filesw
+      \prop_if_empty:NF \l__cw_next_decision_prop
+        {
+          \iow_now:Nx \@auxout {\token_to_str:N \providecommand
+            \token_to_str:N \cwauxdecision [2]{}}
+          \prop_map_inline:Nn \l__cw_next_decision_prop
+            {\iow_now:Nx \@auxout {\token_to_str:N \cwauxdecision {##1}{##2}}}
+        }
+    \fi
+    \bool_if:NT \l__cw_decision_changed_bool
+      {\msg_warning:nn {coop-writing}{decision-rerun}}
+  }
+\AtEndDocument{\__cw_entity_finish:}
+%    \end{macrocode}
+%
+% \subsection{State-aware rendering}
+% The shared renderer preserves selected text in passive modes. Accepted
+% and rejected suggestions select their corresponding passages; undecided
+% suggestions follow the global policy.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__cw_render_labeled_comment:nnnnnn #1#2#3#4#5#6
+  {
+    \__cw_entity_register:nnn {#5}{comment}{#6}
+    \prop_gput:Nnn \g__cw_entity_owner_prop {#5}{#4}
+    \if@showcomentario
+      \str_if_eq:eeTF {\__cw_entity_render_state:n {#5}}{resolved}
+        {\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}
+        {\cw@commentcore{#1}{#2}{#3}{#4}{#5}}
+    \else #1\fi
+  }
+\renewcommand{\cw@commentLabeled}[5][]
+  {\__cw_render_labeled_comment:nnnnnn {#1}{#2}{#3}{#4}{#5}{open}}
+\renewcommand{\cw@xcommentLabeled}[5][]
+  {\__cw_render_labeled_comment:nnnnnn {#1}{#2}{#3}{#4}{#5}{resolved}}
+\cs_new_protected:Npn \__cw_suggestion_note:nnnnn #1#2#3#4#5
+  {
+    \if@showcomentario
+      \refstepcounter{comentario}
+      \cw@comentar[#4]
+        {\str_if_eq:nnTF {#5}{open}
+          {\tl_if_empty:nTF {#1}{\cw@attentiontext}{#1}}
+          {\__cw_status_text:n {#5}\tl_if_empty:nF {#1}{:~#1}}}
+        {#2}{#3}
+    \fi
+  }
+\cs_new_protected:Npn \__cw_suggestion_render:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \str_case:nnF {#7}
+      {
+        {accepted}{#5\if@showsugestao
+          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{accepted}\fi}
+        {rejected}{#4\if@showsugestao
+          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{rejected}\fi}
+      }
+      {
+        \if@showsugestao
+          \textcolor{#2}{\sout{#4}}\textcolor{#2}{#5}
+          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{open}
+        \else
+          \if@modopublicaraceitando #5\else #4\fi
+        \fi
       }
   }
-\cs_new_eq:NN \__cw_old_labeled_comment:nnnnn \cw@commentLabeled
-\cs_new_eq:NN \__cw_old_labeled_struck:nnnnn \cw@xcommentLabeled
-\renewcommand{\cw@commentLabeled}[5][]
+\cs_generate_variant:Nn \__cw_suggestion_render:nnnnnnn {nnnnnne}
+\newcommand{\cw@labeledsuggestion}[6][]
   {
-    \__cw_entity_register:nn {#5}{open}
-    \__cw_old_labeled_comment:nnnnn [#1]{#2}{#3}{#4}{#5}
-  }
-\renewcommand{\cw@xcommentLabeled}[5][]
-  {
-    \__cw_entity_register:nn {#5}{resolved}
-    \__cw_old_labeled_struck:nnnnn [#1]{#2}{#3}{#4}{#5}
+    \__cw_entity_register:nnn {#6}{suggestion}{open}
+    \prop_gput:Nnn \g__cw_entity_owner_prop {#6}{#3}
+    \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
+      {\__cw_entity_render_state:n {#6}}
   }
 \ExplSyntaxOff
 %    \end{macrocode}
-% The author factory delegates decisions to the shared entity registry.
+%
+% \subsection{Metadata and replies}
+% Separate property lists retain metadata, and a sequence preserves reply
+% order. Filters combine conjunctively and operate on entities already
+% encountered in this run.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\prop_new:N \g__cw_entity_owner_prop
+\prop_new:N \g__cw_entity_category_prop
+\prop_new:N \g__cw_entity_priority_prop
+\prop_new:N \g__cw_entity_assignee_prop
+\prop_new:N \g__cw_entity_due_prop
+\seq_new:N \g__cw_replies_seq
+\tl_new:N \l__cw_meta_priority_tl
+\tl_new:N \l__cw_meta_category_tl
+\tl_new:N \l__cw_meta_assignee_tl
+\tl_new:N \l__cw_meta_due_tl
+\bool_new:N \l__cw_meta_valid_bool
+\msg_new:nnn {coop-writing}{bad-metadata}{Invalid~editorial~metadata~'#1'.}
+\cs_new_protected:Npn \__cw_meta_error:n #1
+  {\bool_set_false:N \l__cw_meta_valid_bool \msg_error:nnn {coop-writing}{bad-metadata}{#1}}
+\keys_define:nn {cw/metadata}
+  {
+    priority .code:n =
+      {\str_case:nnF {#1}
+        {{low}{\tl_set:Nn \l__cw_meta_priority_tl {low}}
+         {normal}{\tl_set:Nn \l__cw_meta_priority_tl {normal}}
+         {high}{\tl_set:Nn \l__cw_meta_priority_tl {high}}
+         {urgent}{\tl_set:Nn \l__cw_meta_priority_tl {urgent}}}
+        {\__cw_meta_error:n {#1}}},
+    category .tl_set:N = \l__cw_meta_category_tl,
+    assignee .tl_set:N = \l__cw_meta_assignee_tl,
+    due .tl_set:N = \l__cw_meta_due_tl,
+    unknown .code:n = {\__cw_meta_error:n {\l_keys_key_str}}
+  }
+\cs_new_protected:Npn \__cw_meta_set:nn #1#2
+  {
+    \group_begin:
+    \bool_set_true:N \l__cw_meta_valid_bool
+    \prop_get:NnNF \g__cw_entity_priority_prop {#1} \l__cw_meta_priority_tl
+      {\tl_set:Nn \l__cw_meta_priority_tl {normal}}
+    \prop_get:NnNF \g__cw_entity_category_prop {#1} \l__cw_meta_category_tl {\tl_clear:N \l__cw_meta_category_tl}
+    \prop_get:NnNF \g__cw_entity_assignee_prop {#1} \l__cw_meta_assignee_tl {\tl_clear:N \l__cw_meta_assignee_tl}
+    \prop_get:NnNF \g__cw_entity_due_prop {#1} \l__cw_meta_due_tl {\tl_clear:N \l__cw_meta_due_tl}
+    \keys_set:nn {cw/metadata}{#2}
+    \bool_if:NT \l__cw_meta_valid_bool
+      {
+        \prop_gput:NnV \g__cw_entity_priority_prop {#1}\l__cw_meta_priority_tl
+        \prop_gput:NnV \g__cw_entity_category_prop {#1}\l__cw_meta_category_tl
+        \prop_gput:NnV \g__cw_entity_assignee_prop {#1}\l__cw_meta_assignee_tl
+        \prop_gput:NnV \g__cw_entity_due_prop {#1}\l__cw_meta_due_tl
+      }
+    \group_end:
+  }
+\NewDocumentCommand \cwset {mm}{\__cw_meta_set:nn {#1}{#2}}
+\NewExpandableDocumentCommand \cwentitypriority {m}
+  {\prop_if_in:NnTF \g__cw_entity_priority_prop {#1}{\prop_item:Nn \g__cw_entity_priority_prop {#1}}{normal}}
+\NewExpandableDocumentCommand \cwentityassignee {m}{\prop_item:Nn \g__cw_entity_assignee_prop {#1}}
+\NewExpandableDocumentCommand \cwentitycategory {m}{\prop_item:Nn \g__cw_entity_category_prop {#1}}
+\NewExpandableDocumentCommand \cwentitydue {m}{\prop_item:Nn \g__cw_entity_due_prop {#1}}
+\NewExpandableDocumentCommand \cwentityowner {m}{\prop_item:Nn \g__cw_entity_owner_prop {#1}}
+\cs_new_protected:Npn \__cw_reply:nnnn #1#2#3#4
+  {
+    \seq_gput_right:Nn \g__cw_replies_seq {{#1}{#2}{#3}{#4}}
+    \if@showcomentario
+      \cw@comment[]{Reply~to~\texttt{\tl_to_str:n {#1}}:~#4}{#2}{#3}
+    \fi
+  }
+\NewDocumentCommand \cwreply {mm}{\__cw_reply:nnnn {#1}{black}{Reply}{#2}}
+\cs_new_eq:NN \cw@reply \__cw_reply:nnnn
+\cs_new_protected:Npn \__cw_task:nnnnn #1#2#3#4#5
+  {
+    \__cw_entity_register:nnn {#5}{task}{open}
+    \prop_gput:Nnn \g__cw_entity_owner_prop {#5}{#3}
+    \if@showtodo
+      \str_if_eq:eeTF {\__cw_entity_render_state:n {#5}}{resolved}
+        {\cw@commentcore{}{\sout{Task:~#4}}{#2}{#3}{#5}}
+        {\cw@commentcore{}{Task:~#4}{#2}{#3}{#5}}
+    \fi
+  }
+\cs_new_eq:NN \cw@task \__cw_task:nnnnn
+\NewDocumentCommand \cwtask {mm}{\__cw_task:nnnnn {}{orange}{To~do}{#1}{#2}}
+\tl_new:N \l__cw_filter_kind_tl
+\tl_new:N \l__cw_filter_state_tl
+\tl_new:N \l__cw_filter_priority_tl
+\tl_new:N \l__cw_filter_assignee_tl
+\tl_new:N \l__cw_filter_category_tl
+\tl_new:N \l__cw_filter_owner_tl
+\bool_new:N \l__cw_filter_match_bool
+\keys_define:nn {cw/filter}
+  {
+    kind .tl_set:N = \l__cw_filter_kind_tl,
+    state .tl_set:N = \l__cw_filter_state_tl,
+    priority .tl_set:N = \l__cw_filter_priority_tl,
+    assignee .tl_set:N = \l__cw_filter_assignee_tl,
+    category .tl_set:N = \l__cw_filter_category_tl,
+    owner .tl_set:N = \l__cw_filter_owner_tl
+  }
+\cs_new_protected:Npn \__cw_filter_check:Nn #1#2
+  {\tl_if_empty:NF #1 {\str_if_eq:eeF {#1}{#2}{\bool_set_false:N \l__cw_filter_match_bool}}}
+\cs_new_protected:Npn \__cw_list_entity:n #1
+  {
+    \bool_set_true:N \l__cw_filter_match_bool
+    \__cw_filter_check:Nn \l__cw_filter_kind_tl {\cwentitykind{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_state_tl {\cwentitystate{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_priority_tl {\cwentitypriority{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_assignee_tl {\cwentityassignee{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_category_tl {\cwentitycategory{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_owner_tl {\cwentityowner{#1}}
+    \bool_if:NT \l__cw_filter_match_bool
+      {\par\noindent\texttt{\tl_to_str:n {#1}}\quad
+        \cwentitykind{#1},~\__cw_status_text:n {\cwentitystate{#1}},~\cwentitypriority{#1}
+        \tl_if_blank:eF {\cwentityassignee{#1}}{\quad\cwentityassignee{#1}}
+        \tl_if_blank:eF {\cwentitydue{#1}}{\quad\cwentitydue{#1}}\par}
+  }
+\NewDocumentCommand \cwlist {O{}}
+  {
+    \if@showcomentario
+      \group_begin:
+      \keys_set:nn {cw/filter}{kind={},state={},priority={},assignee={},category={},owner={},#1}
+      \seq_map_function:NN \g__cw_entity_ids_seq \__cw_list_entity:n
+      \group_end:
+    \fi
+  }
+\cs_new_protected:Npn \__cw_reply_check:nnnn #1#2#3#4
+  {\prop_if_in:NnF \g__cw_entity_kind_prop {#1}{\msg_warning:nnn {coop-writing}{unknown-entity}{#1}}}
+\AtEndDocument
+  {
+    \seq_map_inline:Nn \g__cw_replies_seq {\__cw_reply_check:nnnn #1}
+    \prop_map_inline:Nn \g__cw_entity_priority_prop
+      {\prop_if_in:NnF \g__cw_entity_kind_prop {#1}{\msg_warning:nnn {coop-writing}{unknown-entity}{#1}}}
+  }
+\ExplSyntaxOff
+%    \end{macrocode}
+%
+% \subsection{Personalized commands}
+% The factory retains legacy signatures and constructs labeled
+% suggestions, decisions, replies, tasks, and assignments.
 %    \begin{macrocode}
 \newcommand{\cw@defineauthorcommand}[3]{%
   \expandafter\newcommand\csname#1\endcsname[#2][]{#3}%
@@ -2253,36 +2552,24 @@
   \cw@defineauthorcommand{#1rem}{2}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{}{#2}}%
   \cw@defineauthorcommand{#1troca}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
   \cw@defineauthorcommand{#1swap}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
-  \expandafter\newcommand\csname#1resolve\endcsname[1]{\cwresolve{##1}}%
-  \expandafter\newcommand\csname#1reopen\endcsname[1]{\cwreopen{##1}}%
+  \cw@defineauthorcommand{#1sugr}{3}{\cw@labeledsuggestion[##1]{#2}{#3}{}{##2}{##3}}%
+  \cw@defineauthorcommand{#1remr}{3}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{}{##3}}%
+  \cw@defineauthorcommand{#1swapr}{4}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{##3}{##4}}%
+  \cw@defineauthorcommand{#1trocar}{4}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{##3}{##4}}%
+  \expandafter\newcommand\csname#1resolve\endcsname[1]{\cw@entitydecision{##1}{resolved}{#1}{}}%
+  \expandafter\newcommand\csname#1reopen\endcsname[1]{\cw@entitydecision{##1}{open}{#1}{}}%
+  \expandafter\newcommand\csname#1accept\endcsname[1]{\cw@entitydecision{##1}{accepted}{#1}{}}%
+  \cw@defineauthorcommand{#1reject}{2}{\cw@entitydecision{##2}{rejected}{#1}{##1}}%
+  \expandafter\newcommand\csname#1reply\endcsname[2]{\cw@reply{##1}{#2}{#3}{##2}}%
+  \expandafter\newcommand\csname#1taskr\endcsname[2]{\cw@task{}{#2}{#3}{##1}{##2}}%
+  \expandafter\newcommand\csname#1task\endcsname[1]{\cw@comment[]{Task: ##1}{#2}{#3}}%
+  \expandafter\newcommand\csname#1assign\endcsname[2]{\cwset{##1}{assignee={##2}}}%
 }%
 %    \end{macrocode}
-% \end{macro}
-% \subsection{Extensible Language and Alias Registry}
-% \label{impl:localization}
-% Localization is independent of editorial visibility and contributor
-% identity. A translation changes the representation of an operation,
-% not its semantics. The existing author factory remains responsible
-% for defining canonical operations; the registry adds aliases that
-% refer to those definitions. Consequently, a translated operation
-% inherits the argument signature and mode behavior of its target.
 %
-% The registry distinguishes three kinds of state. The language
-% sequence records registered language identifiers, the translation
-% property list maps language-qualified keys to untranslated tokens,
-% and the author sequence records command prefixes eligible for aliases.
-% The sequence of activated alias languages records commitments that
-% must be honored when the factory creates another contributor.
-% Temporary property lists stage changes before committing them.
-% The validity flag determines whether the complete proposed change
-% may be installed. This avoids partly installed command families.
-%
-% The initial key vocabulary covers the existing public operations.
-% These lists are deliberately separate from the translated values:
-% extending the operation vocabulary must not require rewriting
-% translations. The future operation registry will replace the fixed
-% suffix vocabulary with registered operation descriptors.
-%
+% \subsection{Language and category registries}
+% Translations, categories, and aliases remain separate from canonical
+% state. Registration checks collisions before installing author commands.
 %    \begin{macrocode}
 \ExplSyntaxOn
 \seq_new:N \g__cw_authors_seq
@@ -2295,10 +2582,11 @@
 \tl_new:N \l__cw_value_tl
 \bool_new:N \l__cw_valid_bool
 \clist_new:N \g__cw_suffixes_clist
-\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,resolve,reopen }
+\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,sugr,remr,swapr,resolve,reopen,accept,reject,reply,task,taskr,assign }
 \cs_generate_variant:Nn \clist_map_inline:nn { en }
 \clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
-\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo }
+\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist }
+\clist_const:Nn \c__cw_status_keys_clist { open,resolved,accepted,rejected }
 \msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
 \msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
 \cs_generate_variant:Nn \prop_gput:Nnn { Nen }
@@ -2308,26 +2596,6 @@
 \msg_new:nnn { coop-writing } { unknown-language } { Language~'#1'~is~not~registered. }
 \msg_new:nnn { coop-writing } { invalid-key } { Invalid~translation~key~'#1'. }
 \msg_new:nnn { coop-writing } { frozen-alias } { Aliases~for~'#1'~are~already~active;~register~a~new~language~instead. }
-%    \end{macrocode}
-%
-% \subsubsection{Validating and Registering Translations}
-% A translation declaration is a small transaction. Its parser
-% separates each qualified key into a namespace and a canonical
-% identifier. Presentation values are stored as token lists; command
-% names and suffixes, in contrast, must contain ASCII letters only.
-% Language identifiers may also contain digits and hyphens.
-% The explicit restriction on aliases preserves portability across
-% the three supported engines, rather than depending on category
-% codes assigned to Unicode letters.
-%
-% A malformed key invalidates the entire declaration. Once a language's
-% aliases have been activated, their definitions are immutable:
-% changing them would make earlier and later author families inconsistent.
-% Presentation entries can still be updated. The staging property list
-% is copied to the persistent registry only after validation succeeds.
-% Values are preserved without premature expansion.
-%
-%    \begin{macrocode}
 \cs_new_protected:Npn \__cw_translation_error:n #1
   { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{invalid-key}{#1} }
 \cs_new_protected:Npn \__cw_translation_pair:nn #1#2
@@ -2341,13 +2609,13 @@
           {
             {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {category}{\prop_if_in:NVF \g__cw_comment_types_prop \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {status}{\clist_if_in:NVF \c__cw_status_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {suffix}{\clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
           }
           {\__cw_translation_error:n {#1}}
-        \bool_lazy_and:nnT
-          { ! \str_if_eq_p:Vn \l_tmpa_tl {text} }
-          { ! \str_if_eq_p:Vn \l_tmpa_tl {category} }
+        \bool_if:nT
+          { \str_if_eq_p:Vn \l_tmpa_tl {suffix} || \str_if_eq_p:Vn \l_tmpa_tl {command} }
           {
             \regex_match:nnF {\A [A-Za-z]+ \Z} {#2}
               {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#2}}
@@ -2376,28 +2644,6 @@
       }
     \group_end:
   }
-%    \end{macrocode}
-%
-% \subsubsection{Planning Alias Installation}
-% Alias installation separates planning, validation, and application.
-% Each planned entry maps a new control-sequence name to its canonical
-% target. An entry that names its own target requires no definition.
-% A conflicting pair of planned entries invalidates the transaction.
-% Existing control sequences are accepted only when they have the
-% same meaning as the intended target; unrelated definitions are never
-% silently replaced.
-%
-% The author planner combines the registered prefix with each translated
-% suffix, whereas the generic planner reads full command names.
-% Both planners use the same collision policy.
-% A language is marked active only after the entire alias plan succeeds.
-% Repeated activation of an unchanged language is therefore idempotent.
-% Activation is intended for the document preamble after the package
-% has finished loading, because generic targets are defined throughout
-% the implementation. The resulting aliases use the standard TeX
-% meaning-copy operation rather than a second implementation.
-%
-%    \begin{macrocode}
 \cs_new_protected:Npn \__cw_plan_add:nn #1#2
   {
     \str_if_eq:nnF {#1}{#2}
@@ -2462,60 +2708,21 @@
       }
     \group_end:
   }
-%    \end{macrocode}
-%
-% \subsubsection{Connecting the Registry to the Author Factory}
-% \label{impl:authorregistry}
-% The existing definition of |\cwnamedef| is retained as the canonical
-% operation constructor. Its public signature remains unchanged.
-% Before calling that constructor, the wrapper checks the base command
-% and all seven historical suffixes. It then plans the aliases required
-% by previously activated languages and checks that none conflicts with
-% the canonical names about to be created.
-%
-% Only a valid plan reaches the constructor. Eligible author prefixes
-% enter the author sequence, and their aliases are installed with the
-% same scope as the canonical commands. Internal author names and
-% other prefixes outside the portable ASCII-letter convention retain
-% the historical constructor behavior without entering the translation
-% registry. In particular, the internal TODO contributor is not a
-% public collaborator. This distinction prevents private names from
-% becoming part of a translated public interface.
-%
-%    \begin{macrocode}
-%    \end{macrocode}
-% \subsubsection{Extensible Comment Categories}
-% \label{impl:commenttypes}
-% The category registry extends the existing author factory without
-% introducing an independent rendering path. A category consists of a
-% canonical suffix and a display prefix for its annotation. The author
-% registry also retains the color and display-name tokens required
-% to install categories for contributors that already exist.
-% A declaration first checks every affected command name. Only after
-% all checks succeed does it record the category and extend the
-% vocabulary accepted by the language registry. The generated command
-% accepts the same optional selection and mandatory comment as an
-% ordinary personalized comment. Consequently, passive modes preserve
-% the selection and discard the annotation, just as before.
-% The first increment supports categories at the top level of the
-% preamble. A translated suffix must be registered after the category
-% and before activating the corresponding language. Category display
-% prefixes are currently fixed at declaration; their localization is
-% a separate extension. The canonical suffix cannot be redeclared.
-% The category constructor installs both ordinary and labeled commands.
-% The labeled variant delegates to the existing reference-aware renderer
-% and preserves its optional selection, annotation, and label signature.
-% The active presentation language is scoped by ordinary TeX grouping.
-% A category translation is looked up when its command is expanded;
-% the declaration supplies the fallback. The translation parser accepts
-% category keys only for registered categories, and unlike command aliases,
-% presentation translations can be revised after alias activation.
-%    \begin{macrocode}
 \prop_new:N \g__cw_author_color_prop
 \prop_new:N \g__cw_author_name_prop
 \prop_new:N \g__cw_comment_types_prop
 \tl_new:N \l__cw_presentation_language_tl
 \tl_set:Nn \l__cw_presentation_language_tl {english}
+\cw@iflanguagename{brazil}{\tl_set:Nn \l__cw_presentation_language_tl {portuguese}}{}
+\cw@iflanguagename{brazilian}{\tl_set:Nn \l__cw_presentation_language_tl {portuguese}}{}
+\cw@iflanguagename{portuguese}{\tl_set:Nn \l__cw_presentation_language_tl {portuguese}}{}
+\cs_new:Npn \__cw_status_text:n #1
+  {
+    \prop_if_in:NeTF \g__cw_translations_prop
+      {\l__cw_presentation_language_tl/status/#1}
+      {\prop_item:Ne \g__cw_translations_prop {\l__cw_presentation_language_tl/status/#1}}
+      {\prop_item:Nn \g__cw_translations_prop {english/status/#1}}
+  }
 \cs_new:Npn \__cw_category_text:nn #1#2
   {
     \prop_if_in:NeTF \g__cw_translations_prop
@@ -2531,7 +2738,7 @@
     \cw@defineauthorcommand{#1#2}{2}
       {\cw@comment[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}}
     \cw@defineauthorcommand{#1#2r}{3}
-      {\cw@commentLabeled[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}{##3}}
+      {\cw@commentLabeled[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}{##3}\prop_if_in:NnF \g__cw_entity_category_prop {##3}{\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#2}}}
   }
 \cs_generate_variant:Nn \__cw_define_typed_comment:nnnnn { nnnVV }
 \cs_new_protected:Npn \__cw_install_type_for_author:nnn #1#2#3
@@ -2550,8 +2757,14 @@
         \clist_if_in:NnT \g__cw_suffixes_clist {##1}
           {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
       }
-    \str_if_eq:nnT {#1}{troca}
-      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
+    \clist_map_inline:nn {#1,#1r}
+      {
+        \str_case:nn {##1}
+          {
+            {troca}{\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
+            {trocar}{\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
+          }
+      }
     \seq_map_inline:Nn \g__cw_authors_seq
       {
         \cs_if_exist:cT {##1#1}
@@ -2567,9 +2780,6 @@
           {\__cw_install_type_for_author:nnn {##1}{#1}{#2}}
       }
   }
-%    \end{macrocode}
-% The author wrapper now also installs every registered category for a new contributor.
-%    \begin{macrocode}
 \cs_new_eq:NN \__cw_define_legacy_author:nnn \cwnamedef
 \renewcommand{\cwnamedef}[3]
   {
@@ -2577,7 +2787,7 @@
     \prop_clear:N \l__cw_alias_plan_prop
     \cs_if_exist:cT {#1}
       { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
-    \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca }
+    \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca,trocar }
       {
         \cs_if_exist:cT {#1##1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
@@ -2589,7 +2799,7 @@
       {
         \str_if_eq:nnT {##1}{#1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
-        \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca }
+        \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca,trocar }
           {
             \str_if_eq:eeT {##1}{#1####1}
               { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
@@ -2609,23 +2819,6 @@
         \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} }
       }
   }
-%    \end{macrocode}
-%
-% \subsubsection{Selecting Presentation Strings}
-% Text selection does not activate aliases and does not modify the
-% editorial mode. For each supported presentation key, the selector
-% looks up the requested language and then English. It assigns the
-% resulting token list to the corresponding historical customization
-% macro. This preserves the existing interface for users who redefine
-% individual titles or citation prompts.
-%
-% These assignments follow ordinary TeX grouping, allowing a local
-% change of presentation language. Declaring a new translation does
-% not automatically select it; selecting it again applies updated
-% presentation values. Existing automatic Babel initialization remains
-% unchanged when the new interface is not used.
-%
-%    \begin{macrocode}
 \cs_new_protected:Npn \__cw_set_text:nnn #1#2#3
   {
     \prop_get:NeNTF \g__cw_translations_prop {#1/text/#2} \l_tmpa_tl
@@ -2653,33 +2846,27 @@
     \__cw_set_text:nnn {#1}{citation-margin}{cwpleasecitemarginnote}
     \__cw_set_text:nnn {#1}{attention}{cw@attentiontext}
   }
-%    \end{macrocode}
-%
-% \subsubsection{Built-in Languages}
-% English supplies the complete fallback vocabulary. Portuguese
-% supplies the corresponding presentation strings and optional
-% aliases for all six translatable author suffixes and four generic
-% commands. The historical Portuguese names remain independently
-% available, so selecting the expanded alias family is optional.
-% User-supplied translations use the same registration interface
-% as these built-in declarations.
-%
-%    \begin{macrocode}
 \cwdefinelanguage{english}{
   text/draft-title=Draft,text/comments-title={List~of~Comments},
   text/subjects-title={List~of~Subjects},text/citations-title={List~of~Citation~Needs},
   text/please-cite={Please~cite},text/citation-message={something~to~support~this~information},
-  text/citation-margin=Cite,text/attention=Attention
+  text/citation-margin=Cite,text/attention=Attention,
+  status/open=Open,status/resolved=Resolved,status/accepted=Accepted,status/rejected=Rejected
 }
 \cwdefinelanguage{portuguese}{
   text/draft-title=Rascunho,text/comments-title={Lista~de~Comentários},
   text/subjects-title={Lista~de~Assuntos},text/citations-title={Necessidades~de~Citação},
   text/please-cite={Favor~citar},text/citation-message={alguma~coisa~que~suporte~este~texto},
   text/citation-margin=Citar,text/attention=Atenção,
+  status/open=Aberto,status/resolved=Resolvido,status/accepted=Aceito,status/rejected=Rejeitado,
   suffix/r=rotulo,suffix/x=tachado,suffix/rx=rotulotachado,
   suffix/sug=sugere,suffix/rem=remove,suffix/swap=substitui,
+  suffix/sugr=sugerirrotulo,suffix/remr=removerrotulo,suffix/swapr=substituirrotulo,
+  suffix/resolve=resolver,suffix/reopen=reabrir,suffix/accept=aceitar,suffix/reject=rejeitar,
   command/listofcomments=listadecomentarios,command/listofsubjects=listadeassuntos,
-  command/listofcitationneeds=listadecitacoes,command/cwtodo=cwafazer
+  command/listofcitationneeds=listadecitacoes,command/cwtodo=cwafazer,
+  command/cwresolve=cwresolver,command/cwreopen=cwreabrir,
+  command/cwaccept=cwaceitar,command/cwreject=cwrejeitar
 }
 \ExplSyntaxOff
 %    \end{macrocode}
