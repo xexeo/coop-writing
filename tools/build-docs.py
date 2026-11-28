@@ -73,8 +73,8 @@ def main():
                 log = (out / (stem + '.log')).read_text(errors='replace')
                 forbidden = ['There were undefined references', 'There were undefined citations',
                              'Please (re)run Biber', 'Please (re)run BibTeX', 'Rerun to get cross-references right']
-                if 'Overfull '+chr(92)+'hbox' in log:
-                    raise RuntimeError(stem + ': overfull line; inspect layout before publishing.')
+                if any('Overfull '+chr(92)+kind in log for kind in ['hbox', 'vbox']):
+                    raise RuntimeError(stem + ': overfull box; inspect layout before publishing.')
                 if any(item in log for item in forbidden):
                     raise RuntimeError(stem + ': unresolved final references; inspect its log.')
                 if source.endswith('.dtx') and 'Checksum passed' not in log:

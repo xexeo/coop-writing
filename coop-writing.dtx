@@ -37,6 +37,8 @@
 \RecordChanges
 \setlength\parskip{.35em}
 \setlength\emergencystretch{2em}
+\widowpenalty=10000
+\clubpenalty=10000
 \sloppy
 \setcounter{tocdepth}{2}
 \setlength\LTpre{.5em}
@@ -120,6 +122,67 @@
 % This manual documents the implemented interface and its limits; the implementation follows the user guide in the same documented source.
 % \end{abstract}
 % \tableofcontents
+% \clearpage
+%
+% \section{Introduction}\label{guide:introduction}
+% Scientific papers are developed through a combination of intellectual work, evidence assessment and communication among people with different responsibilities.
+% Even when one person prepares the first draft, the argument usually benefits from readers who question its assumptions, examine its methods and consider whether its conclusions follow from the results.
+% As a manuscript develops, the team must therefore coordinate both the text itself and the conversations that determine how that text should change.
+% A usable cooperative writing process keeps those conversations connected to the relevant passages while making the resulting decisions understandable to everyone involved.
+%
+% This coordination requires more than the ability to replace words in a shared file.
+% Reviewers need to identify a problem, authors need to propose a remedy, and collaborators need to discuss the reasons for accepting, rejecting or postponing a proposed change.
+% For example, a request for stronger evidence may lead to a new analysis, a narrower claim or a justified decision to retain the original wording.
+% Recording only the final sentence loses the relationship between the concern, the supporting work and the editorial decision; retaining an unresolved discussion without a clear disposition makes it difficult to determine whether the manuscript is ready.
+% Consequently, cooperative work needs distinct ways to review, propose, discuss, communicate responsibilities and record completion.
+%
+% \subsection{Cooperation across different working relationships}
+% These needs recur in different organizational arrangements, although responsibility for the manuscript is distributed differently in each one.
+% Alice and Bob illustrate coauthors working on equal terms: either can draft a passage, challenge an interpretation or propose a replacement, and their team agrees how a final wording decision will be reached.
+% Their comments communicate reasons rather than supervisory instructions, while assigned tasks identify who will perform a particular action without establishing a permanent hierarchy.
+% In this arrangement, a contributor's name makes the discussion attributable, but the recorded acceptance of a proposal does not imply that every coauthor has approved the entire paper.
+%
+% Clara and Diego illustrate a supervisee and supervisor preparing a thesis or dissertation.
+% Clara develops the research account and responds to Diego's questions about the argument, methodology and presentation; their exchanges may also reveal work that must be completed before a chapter is ready for another reading.
+% An identified comment can therefore connect a supervisory concern to Clara's explanation, a supporting task and a subsequent revision, preserving the progression across successive meetings.
+% Although Diego may accept a particular wording change in this workflow, that editorial decision remains distinct from approval of a chapter, authorization to submit the thesis or the institution's examination procedures.
+%
+% Elena and Farid illustrate an author and a reviewer, with an important distinction between internal review and external peer review.
+% Farid can act as a named internal reader who works directly in Elena's annotated source, whereas an external journal or conference reviewer may communicate only through a review report.
+% In the latter case, Elena can record the external concern, the response and the associated revision in the working manuscript without implying that the reviewer edited the source or endorsed the response.
+% This arrangement supports preparation of revisions and response documents, while keeping the publication venue's review system and the team's source-level editorial record as separate channels.
+%
+% Grace, Hugo and Ines illustrate an interdisciplinary team in which statistical analysis, domain interpretation and manuscript coordination are distributed among contributors.
+% Grace checks the quantitative claim, Hugo examines whether its interpretation is appropriate for the application domain, and Ines coordinates the outstanding actions and consistency of the document.
+% The same pattern can accommodate an academic author and a language editor, several supervisors, a student writing group or a technical report assembled by multiple specialists.
+% In each case, the useful distinction is between who raised an issue, who undertakes the work and who records its current disposition, rather than an assumption that every participant performs the same kind of review.
+%
+% \subsection{The publication cycle and its different audiences}
+% A manuscript also changes audience as it moves from an internal draft to submission, revision and publication.
+% Collaborators need an annotated working copy in which questions, alternative wording and outstanding tasks remain visible, while editors and reviewers generally need a coherent manuscript prepared according to the venue's instructions.
+% After review, the team may return to annotated discussion, incorporate new evidence and produce another submission copy before preparing an identified publication version.
+% Keeping these outputs connected to one source reduces the need to maintain separate manually synchronized drafts and helps preserve the relationship between a decision and the passage it affects.
+%
+% Anonymous review adds a further presentation requirement when the venue asks authors to withhold identifying information.
+% Names, affiliations, acknowledgments, descriptions of local projects and self-identifying phrases can reveal authorship, so the team needs a deliberate way to mark material that requires an anonymous alternative.
+% The bibliography and the surrounding discussion require the same care: a sentence such as ``in our previous work'' can identify authors even when a citation is otherwise ordinary scholarly attribution.
+% The appropriate treatment follows the venue's instructions; published references should not be concealed indiscriminately merely because a manuscript uses anonymous review.
+%
+% Protected references are therefore a specific part of the workflow rather than a blanket transformation of the bibliography.
+% Where an identifying citation needs a review-time replacement, the source can retain its citation key while an explicit wrapper selects an anonymous form for the submitted text and restores the citation in the identified copy.
+% However, replacing an in-text citation does not independently sanitize bibliography entries, other uses of the same reference, PDF properties or files supplied with the submission.
+% Authors must inspect the complete submission output and its accompanying materials, including any bibliography information still included through other citations or explicit bibliography commands.
+%
+% \subsection{How coop-writing supports this process}
+% \textsf{coop-writing} addresses these needs by keeping editorial annotations and manuscript alternatives in the LaTeX source and selecting their presentation for a particular compilation.
+% Contributor command families attribute comments, proposals and replies, while stable identifiers connect those contributions to decisions, tasks and reports.
+% The \texttt{editing} mode exposes the working discussion; \texttt{submit} produces a clean copy with explicitly protected identities anonymous by default; and the publication modes produce identified copies with different defaults for undecided suggestions.
+% Individual acceptance, rejection and deferral still determine the treatment of identified proposals, so a convenient output policy does not silently replace the team's editorial judgment.
+%
+% The package consequently supplies an editorial layer rather than a definition of the team's social structure.
+% Contributor prefixes and colors record attribution and presentation, but they do not enforce supervisory authority, reviewer permissions, authorship agreements or approval procedures.
+% The following sections first establish the basic workflow, then explain the commands and state diagrams that support it, and finally provide the implementation and validation details.
+% Section~\ref{guide:arrangements} develops the supervisory, author--reviewer and interdisciplinary examples so that the same interface can be understood in more than a two-person coauthor scenario.
 %
 % \section{Reading the manual and choosing a workflow}\label{guide:reading}
 % Collaborative revision involves two related decisions: which passage belongs in the manuscript, and which editorial information a particular reader should see.
@@ -132,7 +195,9 @@
 % Replies and assignments then provide the discussion context, while the reports and submission checks turn those records into a practical review queue.
 % The later reference tables retain the full signatures so that an experienced user can locate an individual command without repeating the tutorial.
 %
-% The examples use Alice as the contributor who proposes changes and Bob as a collaborator who reviews them.
+% The main examples use equal coauthors Alice and Bob, with Alice proposing a change and Bob reviewing it in that particular exchange.
+% The introduction and Section~\ref{guide:arrangements} also use Clara and Diego for supervision, Elena and Farid for author--reviewer interaction, and Grace, Hugo and Ines for an interdisciplinary team.
+% These roles describe the collaboration rather than fixed capabilities of their command families.
 % Their names and colors describe the example project; the prefixes \texttt{alice} and \texttt{bob} are the actual identifiers stored by the package.
 % A complete example includes its document class and document environment, whereas a body fragment explicitly assumes the contributor declarations introduced in the first example.
 % This distinction matters because contributor declarations create commands and should normally be placed in the preamble before those commands are used.
@@ -377,6 +442,196 @@
 % \cwreport[category=evidence,state=open]
 % \end{verbatim}
 %
+% \clearpage
+% \section{Use scenarios}\label{guide:arrangements}
+% The same command family supports different divisions of work because an entity's creator, assignee and decision actor are recorded separately.
+% Alice and Bob's examples in Sections~\ref{guide:start} and~\ref{guide:discussion} represent peer coauthors who alternate between proposing and reviewing.
+% The scenarios below explain how responsibilities and editorial decisions fit together, then provide source examples for supervision, internal and external review, and interdisciplinary coordination.
+% Each scenario distinguishes the collaboration need, the source-level actions and the expected outcome so that the example can be adapted to a real manuscript.
+% Each complete example includes its own contributor declarations and identifiers, so it can be copied without requiring the earlier Alice and Bob preamble.
+% Shorter body and preamble fragments explicitly identify the surrounding setup they require.
+%
+% \subsection{Equal coauthors: reaching agreement on a claim}\label{scenario:peers}
+% Alice and Bob are coauthors with equal responsibility for a paper, and they need to settle the strength of a claim without losing either the original wording or the reason for changing it.
+% Alice enters an identified replacement, Bob asks for a qualification, and Alice explains how the revised phrase reflects the experiment.
+% Bob then records acceptance after the exchange, although the team's agreement could just as well designate Alice or another coauthor to enter that decision.
+% The important sequence is proposal, discussion and an explicit disposition; the contributor who types the last command does not acquire a different authorship status.
+%
+% ^^A CWDocExample:peers
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{alice}{red}{Alice}
+% \cwnamedef{bob}{blue}{Bob}
+% \begin{document}
+% \aliceswapr{The method always improves performance.}
+%   {The method improved performance in the evaluated cases.}
+%   {peer08}
+% \bobreply{peer08}{Does the claim cover unseen datasets?}
+% \alicereply{peer08}{No; the qualification limits it to this study.}
+% \bobaccept{peer08}
+% \cwreport[kind=suggestion]
+% \end{document}
+% \end{verbatim}
+%
+% After the required compilation passes, the accepted wording appears in every principal mode, while the editorial discussion remains available in the editing source.
+% A reply alone would leave the proposal open, so a team that has not reached agreement can defer it rather than entering acceptance prematurely.
+% If another dataset later changes the evidence, reopening the same identified proposal communicates renewed work without inventing a second identifier for the same question.
+% The scenario therefore supports agreement among peers while retaining a clear distinction between discussing a revision and deciding its disposition.
+%
+% \subsection{Supervision: revising a thesis or dissertation}\label{scenario:supervision}
+%
+% In the supervisory example, Diego raises a question about the scope of a dissertation's claim, and Clara proposes a more precise formulation after checking the study design.
+% Diego's acceptance decides the wording of the identified suggestion; his separate resolution closes the original comment.
+% Keeping the two records distinct makes it possible to accept a useful revision while leaving a broader supervisory question open when further work is still required.
+% The final report describes those source-level decisions and does not certify academic approval of the dissertation or thesis.
+%
+% ^^A CWDocExample:supervision
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{clara}{blue}{Clara (supervisee)}
+% \cwnamedef{diego}{red}{Diego (supervisor)}
+% \begin{document}
+% \diegor[The results apply to all organizations.]
+%   {Explain the scope supported by this study.}{scope05}
+% \clarareply{scope05}{The sample contains small organizations.}
+% \claraswapr{all organizations}{the sampled small organizations}
+%   {wording05}
+% \diegoaccept{wording05}
+% \diegoresolve{scope05}
+% \cwreport
+% \end{document}
+% \end{verbatim}
+%
+% The accepted replacement now narrows the claim to the sampled organizations, and the resolved comment records that the particular scope question has been addressed.
+% For a subsequent supervisory meeting, Clara can print an editing copy and review remaining open or deferred items with Diego.
+% Before anonymous submission of a paper derived from the dissertation, or preparation of the final identified thesis copy, they can change the compilation mode without erasing that source-level discussion.
+% The institution's examination and submission requirements remain separate decisions, even when all tracked editorial items are complete.
+%
+% \subsection{Authors and reviewers: organizing a revision}\label{scenario:reviewers}
+%
+% In the review example, Farid is a named internal reader who comments directly in Elena's working source.
+% The external request is instead recorded through Elena's categorized comment, because Elena is the person entering that review into this editorial record.
+% Its text identifies the source as Reviewer 2, while the stored creator remains Elena; this prevents a source entry from being mistaken for an action actually performed by an external reviewer.
+% The discussion can then document the added analysis and response without presuming that the external reviewer has approved either of them.
+%
+% ^^A CWDocExample:reviewers
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{elena}{blue}{Elena (author)}
+% \cwnamedef{farid}{red}{Farid (internal reviewer)}
+% \cwdefinecommenttype{peerreview}{External review}
+% \begin{document}
+% \faridr{Clarify the comparison with the baseline.}{internal06}
+% \elenareply{internal06}{The baseline protocol is now explicit.}
+% \faridresolve{internal06}
+% \elenapeerreviewr{Reviewer 2 requests a sensitivity analysis.}
+%   {external06}
+% \elenareply{external06}{Added the analysis and drafted a response.}
+% \elenaresolve{external06}
+% \cwreport[category=peerreview]
+% \end{document}
+% \end{verbatim}
+%
+% The report isolates the external-review category, which helps Elena organize a response by concern rather than by the order in which source files happen to be read.
+% Resolving the recorded request means that Elena has completed the team's response work; it does not assert that Reviewer 2, the handling editor or the venue has accepted the paper.
+% If the response requires a manuscript replacement, Elena can add an identified suggestion beside that passage and link its discussion to the review concern through meaningful identifier names and reply text.
+% A new review round may reopen a concern or introduce a distinct request, depending on whether the underlying question is the same.
+%
+% \subsection{Interdisciplinary teams: coordinating specialist work}\label{scenario:interdisciplinary}
+%
+% In the interdisciplinary example, Ines creates two tasks whose assignees have different expertise, while Hugo proposes a change to the domain interpretation.
+% Grace and Hugo resolve the tasks they completed, and Ines records acceptance of the manuscript change after their checks.
+% The assignee lists help coordinate the work, but the example's division of responsibility is a team agreement rather than a restriction imposed by the package.
+% The same arrangement can be adapted to a methods specialist, a language editor and a lead author by changing names, task descriptions and the team's decision convention.
+%
+% ^^A CWDocExample:interdisciplinary
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{grace}{blue}{Grace (analyst)}
+% \cwnamedef{hugo}{red}{Hugo (domain specialist)}
+% \cwnamedef{ines}{violet}{Ines (coordinator)}
+% \begin{document}
+% \inestaskr{Check the uncertainty interval.}{analysis07}
+% \inesassign{analysis07}{grace}
+% \inestaskr{Check the domain interpretation.}{domain07}
+% \inesassign{domain07}{hugo}
+% \graceassigned[state=open]
+% \hugoassigned[state=open]
+% \graceresolve{analysis07}
+% \hugoresolve{domain07}
+% \hugoswapr{a causal effect}{an observed association}{claim07}
+% \inesaccept{claim07}
+% \cwreport
+% \end{document}
+% \end{verbatim}
+%
+% Here the two resolved tasks report completed checks, while the accepted suggestion records the resulting wording decision.
+% A task's creator remains Ines even when Grace or Hugo performs and resolves the work, so creator and assignee reports provide complementary views of the collaboration.
+% For a larger consortium, the same pattern can use categories such as analysis, domain, ethics or presentation to prepare focused review queues.
+% Those categories organize the source record; the package does not infer professional qualifications or enforce which specialist is entitled to close a task.
+%
+% \subsection{Writing groups and language editing}\label{scenario:language-editing}
+% A writing group may contribute useful feedback without sharing authorship or responsibility for the underlying research.
+% For example, Farid can act as a language editor for Elena in a separate project, identifying ambiguity and proposing clearer wording while Elena checks whether the revision preserves the intended scientific claim.
+% The example below is a body fragment for that arrangement, assuming their contributor families have already been declared in its preamble.
+% The selected sentence remains manuscript text when a comment is hidden, while the wording proposal has its own identifier and acceptance decision.
+% \begin{verbatim}
+% \faridr[The intervention causes better outcomes.]
+%   {Does the design justify a causal statement?}{language09}
+% \elenareply{language09}{The design supports association only.}
+% \faridswapr{causes better outcomes}
+%   {is associated with better outcomes}{wording09}
+% \elenaaccept{wording09}
+% \elenaresolve{language09}
+% \end{verbatim}
+%
+% The exchange combines language review with a question about meaning, so accepting the clearer sentence remains the author's substantive decision.
+% In a writing group, other participants can likewise raise identified comments and provide replies without being presented as coauthors in the manuscript.
+% Contributor display names can state those project-specific roles, while acknowledgments and authorship are handled according to the team's actual agreements.
+% This separation makes the annotation layer useful beyond teams in which every reader has the same relationship to the final publication.
+%
+% \subsection{From the working copy to anonymous review and publication}\label{scenario:publication}
+% Across these arrangements, the publication cycle changes what the output should communicate while leaving editorial responsibilities with the team.
+% The recommended sequence is to discuss in \texttt{editing}, settle or explicitly defer identified issues, and prepare a \texttt{submit} copy when the venue requires anonymous review.
+% When new feedback arrives, return to \texttt{editing} and revise the source before compiling a further submission or an identified publication copy.
+% Figure~\ref{fig:mode-workflow} shows the output configurations, while the entity diagrams explain why changing a configuration does not itself accept a proposal or resolve a task.
+%
+% The following preamble fragment assumes the manuscript already declares its document class and its own bibliography configuration.
+% The first configuration exposes the team discussion, while the alternative submission line hides annotations and selects anonymous replacements for explicitly protected material.
+% Enable strict submission checking when the identified review queue should be complete before that anonymous copy can be produced.
+% \begin{verbatim}
+% % Preamble: choose one configuration for this compilation.
+% \usepackage[editing]{coop-writing}
+% % For the submission build, replace the line above with:
+% % \usepackage[submit]{coop-writing}
+% % \cwstrictsubmission
+% \cwblind{\researchsite}{Example University}{the study site}
+% % Body:
+% The data were collected at \researchsite.
+% \end{verbatim}
+%
+% For a manuscript using \texttt{biblatex} with \texttt{natbib=true}, an identifying citation can also be protected when the venue's instructions call for an anonymous replacement.
+% The fragment below assumes a real \texttt{team2025} entry in the project's bibliography; it deliberately keeps the canonical key in the source so that the identified version can recover the citation.
+% Its parenthetical and textual forms use the corresponding citation interfaces supplied by the document's bibliography setup.
+% The surrounding prose must also be reviewed, because a protected citation beside an unprotected laboratory name or self-identifying phrase can still disclose authorship.
+% \begin{verbatim}
+% % Preamble, in a document with a references.bib database:
+% \usepackage[backend=biber,natbib=true]{biblatex}
+% \addbibresource{references.bib}
+% % Body: protect a citation only when the review policy requires it.
+% The earlier study~\cwanoncitep{team2025} provides the baseline.
+% \cwanoncitet{team2025} describes the original procedure.
+% \end{verbatim}
+%
+% Before distribution, inspect the rendered reference list as well as the text: another citation, an explicit bibliography inclusion or an auxiliary file may still expose an identifying entry.
+% After review, \texttt{publish} restores explicitly protected identities and preserves the original wording of open suggestions, while \texttt{acceptingpublish} uses their proposed wording by default.
+% Both publication modes continue to respect individual acceptance, rejection and deferral, so an explicitly deferred proposal keeps the original passage in either clean output.
+% The team can therefore choose the appropriate presentation at each stage without confusing a publication preview with a completed editorial decision.
+%
 % \section{Entities, decisions and rendering}\label{guide:states}
 % A tracked entity has a nonempty, unique identifier, a canonical kind, an initial state and optionally a decision.
 % Kinds are \texttt{comment}, \texttt{suggestion} and \texttt{task}; identifiers are shared across kinds, so reusing an identifier is an error.
@@ -457,7 +712,7 @@
 % \caption{Typical suggestion lifecycle. Acceptance selects the proposal, rejection selects the original, and deferral keeps the issue pending.}
 % \label{fig:suggestion-states}
 % \end{figure}
-% \FloatBarrier
+% \clearpage
 %
 % \begin{longtable}{@{}p{.27\linewidth}p{.20\linewidth}p{.22\linewidth}p{.23\linewidth}@{}}
 % \toprule Entity family & Source state & Decision & Destination\\\midrule\endhead
@@ -587,7 +842,7 @@
 % \caption{Discussion and acceptance with separate suggestion and task records. The suggestion remains open until its own acceptance command.}
 % \label{fig:discussion-sequence}
 % \end{figure}
-% \FloatBarrier
+% \clearpage
 %
 % After the example settles, the report contains one accepted suggestion and one resolved task, with no pending item from these two records.
 % The ordinary manuscript text uses the revised sentence, because its identified acceptance overrides the global undecided-suggestion policy.
@@ -3495,7 +3750,7 @@ The DTX remains the unique source for runtime implementation and current documen
 
 ## v2.0-alpha.2 - 2026-11-28
 
-Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
+Added a general-to-specific introduction to cooperative academic writing, publication and anonymous references, with peer, supervisory, author--reviewer and interdisciplinary arrangements. Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
 
 ## v2.0-alpha.1 - 2026-11-28
 
@@ -4939,8 +5194,8 @@ def main():
                 log = (out / (stem + '.log')).read_text(errors='replace')
                 forbidden = ['There were undefined references', 'There were undefined citations',
                              'Please (re)run Biber', 'Please (re)run BibTeX', 'Rerun to get cross-references right']
-                if 'Overfull '+chr(92)+'hbox' in log:
-                    raise RuntimeError(stem + ': overfull line; inspect layout before publishing.')
+                if any('Overfull '+chr(92)+kind in log for kind in ['hbox', 'vbox']):
+                    raise RuntimeError(stem + ': overfull box; inspect layout before publishing.')
                 if any(item in log for item in forbidden):
                     raise RuntimeError(stem + ': unresolved final references; inspect its log.')
                 if source.endswith('.dtx') and 'Checksum passed' not in log:

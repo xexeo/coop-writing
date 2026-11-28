@@ -1,0 +1,534 @@
+{
+  "date": "2026-11-28",
+  "branch": "development/2.0",
+  "parent_commit": "a584765d92f05ffb9c0324acfdc64bb85a9e4b64",
+  "source_sha256": "92fcc2f7a1d2a057dd30989ac719b5ead1b476c41acfdb76c7430deb3d090d3d",
+  "package_sha256": "b1b141f39c488ea355c254d670d59e51c60b33f1ee3ce050e80d042720b507b0",
+  "changes": {
+    "introduction": "General-to-specific account of cooperative scholarly writing, review, proposals, discussion, communication, publication and explicitly protected identities/references.",
+    "scenarios": [
+      "Equal coauthors",
+      "Supervisee/supervisor for theses and dissertations",
+      "Authors, internal readers and recorded external peer review",
+      "Interdisciplinary specialist team",
+      "Writing group and language editor",
+      "Anonymous submission, revision and identified publication"
+    ],
+    "contributors": {
+      "alice": "peer coauthor",
+      "bob": "peer coauthor",
+      "clara": "supervisee",
+      "diego": "supervisor",
+      "elena": "author",
+      "farid": "internal reviewer or language editor in separate arrangements",
+      "grace": "analyst",
+      "hugo": "domain specialist",
+      "ines": "coordinator"
+    },
+    "role_limits": "Contributor attribution does not enforce permissions or certify academic, authorship or publication approval.",
+    "build_quality": "Reject both overfull horizontal and vertical boxes; keep example blocks together and separate float-heavy pages from following long tables."
+  },
+  "build": {
+    "source_sha256": "92fcc2f7a1d2a057dd30989ac719b5ead1b476c41acfdb76c7430deb3d090d3d",
+    "package_sha256": "b1b141f39c488ea355c254d670d59e51c60b33f1ee3ce050e80d042720b507b0",
+    "bibliography_backend": "biber",
+    "commands": [
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "coop-writing.ins"
+        ],
+        "returncode": 0,
+        "log": "00-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "01-lualatex.log"
+      },
+      {
+        "argv": [
+          "biber",
+          "coop-writing"
+        ],
+        "returncode": 0,
+        "log": "02-biber.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gind.ist",
+          "-o",
+          "coop-writing.ind",
+          "coop-writing.idx"
+        ],
+        "returncode": 0,
+        "log": "03-makeindex.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gglo.ist",
+          "-o",
+          "coop-writing.gls",
+          "coop-writing.glo"
+        ],
+        "returncode": 0,
+        "log": "04-makeindex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "05-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "06-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "07-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "08-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "09-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "10-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "11-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "12-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "13-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "14-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "15-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "16-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "17-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "18-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "19-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "20-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "21-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "22-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "23-lualatex.log"
+      }
+    ],
+    "generated_files": [
+      "coop-writing.sty",
+      "tests/coop-writing.sty",
+      "README.md",
+      "README-pt-br.md",
+      "new.md",
+      "changes.md",
+      "docs/v2-roadmap.md",
+      "tests/v2/README.md",
+      "tests/v2/coppetex/README.md",
+      "coop-writing.bib",
+      "quickref-en-us.tex",
+      "quickref-pt-br.tex",
+      "max-example-en-us.tex",
+      "max-exemplo-pt-br.tex",
+      "example-fragments/editing-input.tex",
+      "example-fragments/editing-include.tex",
+      "example-fragments/submit-input.tex",
+      "example-fragments/submit-include.tex",
+      "example-fragments/publish-input.tex",
+      "example-fragments/publish-include.tex",
+      "tools/build-docs.py",
+      "coop-writing.ins"
+    ],
+    "pdfs": [
+      {
+        "file": "coop-writing.pdf",
+        "sha256": "bdd8d79e49310750c080ddcf306d953d182d9f0a8bfff72421764b4886f5bda5"
+      },
+      {
+        "file": "quickref-en-us.pdf",
+        "sha256": "c5f6adc8125f15fd329f1cd4184002d062188c462a53c924fadfe54f9fb86ebb"
+      },
+      {
+        "file": "quickref-pt-br.pdf",
+        "sha256": "f3d769f34450ddc24a087be4c7478af452c74affab3e1cce0257016d1d91b02c"
+      },
+      {
+        "file": "max-example-en-us.pdf",
+        "sha256": "c7c7d559dceaf4ba545d98d058d185e5c996783aad7f215b5fbe33f8a45a5c15"
+      },
+      {
+        "file": "max-exemplo-pt-br.pdf",
+        "sha256": "9d40d622285dbed035273c13c09689751046406299598199794160d01f8624dc"
+      }
+    ],
+    "status": "passed",
+    "generation": "byte-identical"
+  },
+  "manual_examples": {
+    "source_sha256": "92fcc2f7a1d2a057dd30989ac719b5ead1b476c41acfdb76c7430deb3d090d3d",
+    "package_sha256": "b1b141f39c488ea355c254d670d59e51c60b33f1ee3ce050e80d042720b507b0",
+    "counts": {
+      "pass": 27,
+      "fail": 0
+    },
+    "transition_pairs_per_engine": 34,
+    "results": [
+      {
+        "example": "peers",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "peers",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "peers",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "supervision",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "supervision",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "supervision",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "reviewers",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "reviewers",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "reviewers",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "interdisciplinary",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "interdisciplinary",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "interdisciplinary",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "discussion",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "discussion",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "discussion",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "submission",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "submission",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "submission",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "portuguese",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "portuguese",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "portuguese",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "operation",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "operation",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "operation",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": "transitions",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": "transitions",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": "transitions",
+        "engine": "xelatex",
+        "status": "pass"
+      }
+    ]
+  },
+  "pdfs": [
+    {
+      "file": "coop-writing.pdf",
+      "sha256": "bdd8d79e49310750c080ddcf306d953d182d9f0a8bfff72421764b4886f5bda5",
+      "pages": 64
+    },
+    {
+      "file": "quickref-en-us.pdf",
+      "sha256": "c5f6adc8125f15fd329f1cd4184002d062188c462a53c924fadfe54f9fb86ebb",
+      "pages": 4
+    },
+    {
+      "file": "quickref-pt-br.pdf",
+      "sha256": "f3d769f34450ddc24a087be4c7478af452c74affab3e1cce0257016d1d91b02c",
+      "pages": 4
+    },
+    {
+      "file": "max-example-en-us.pdf",
+      "sha256": "c7c7d559dceaf4ba545d98d058d185e5c996783aad7f215b5fbe33f8a45a5c15",
+      "pages": 8
+    },
+    {
+      "file": "max-exemplo-pt-br.pdf",
+      "sha256": "9d40d622285dbed035273c13c09689751046406299598199794160d01f8624dc",
+      "pages": 8
+    }
+  ],
+  "review": {
+    "guide_pages_inspected": "Introduction and all use-scenario pages",
+    "overfull_boxes": 0,
+    "missing_glyphs": 0,
+    "hidden_test_markers_in_pdf": false,
+    "checksum": "passed",
+    "generated_files": "byte-identical"
+  },
+  "previous_runtime_evidence": {
+    "file": "tests/v2/validation/alpha.2-expanded-manual.json",
+    "sha256": "ce90c8f4eea63fc36adc9c651a2f43c1865dd9d5015f00bd5e512e3c6d7becb6",
+    "scope": "Previous 1212 standard, 94 focused and 65616 option-policy checks used identical runtime bytes; not rerun for this documentation-only update."
+  }
+}
