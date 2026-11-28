@@ -13,7 +13,7 @@
 %% This file may be distributed and/or modified under the conditions of
 %% the MIT License
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.14}
+\def\cw@version{v2.0-dev.15}
 \ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %% \DescribeMacro{\cssetdraftcolor}
 
@@ -524,6 +524,213 @@
   \cw@defineauthorcommand{#1troca}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
   \cw@defineauthorcommand{#1swap}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
 }%
+\ExplSyntaxOn
+\seq_new:N \g__cw_authors_seq
+\seq_new:N \g__cw_alias_languages_seq
+\seq_new:N \g__cw_languages_seq
+\prop_new:N \l__cw_language_plan_prop
+\prop_new:N \g__cw_translations_prop
+\prop_new:N \l__cw_alias_plan_prop
+\tl_new:N \l__cw_language_tl
+\tl_new:N \l__cw_value_tl
+\bool_new:N \l__cw_valid_bool
+\clist_const:Nn \c__cw_suffixes_clist { r,x,rx,sug,rem,swap }
+\clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
+\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo }
+\msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
+\msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nen }
+\cs_generate_variant:Nn \prop_get:NnNTF { NeNTF }
+\cs_generate_variant:Nn \clist_if_in:NnF { NVF }
+\cs_generate_variant:Nn \seq_if_in:NnTF { NVTF }
+\msg_new:nnn { coop-writing } { unknown-language } { Language~'#1'~is~not~registered. }
+\msg_new:nnn { coop-writing } { invalid-key } { Invalid~translation~key~'#1'. }
+\msg_new:nnn { coop-writing } { frozen-alias } { Aliases~for~'#1'~are~already~active;~register~a~new~language~instead. }
+\cs_new_protected:Npn \__cw_translation_error:n #1
+  { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{invalid-key}{#1} }
+\cs_new_protected:Npn \__cw_translation_pair:nn #1#2
+  {
+    \seq_set_split:Nnn \l_tmpa_seq {/}{#1}
+    \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} = {2}
+      {
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpa_tl
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpb_tl
+        \str_case:VnF \l_tmpa_tl
+          {
+            {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {suffix}{\clist_if_in:NVF \c__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+          }
+          {\__cw_translation_error:n {#1}}
+        \str_if_eq:VnF \l_tmpa_tl {text}
+          {
+            \regex_match:nnF {\A [A-Za-z]+ \Z} {#2}
+              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#2}}
+            \seq_if_in:NVTF \g__cw_alias_languages_seq \l__cw_language_tl
+              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{frozen-alias}{\l__cw_language_tl}} { }
+          }
+        \prop_put:Nnn \l__cw_language_plan_prop {#1}{#2}
+      }
+      {\__cw_translation_error:n {#1}}
+  }
+\NewDocumentCommand \cwdefinelanguage { m m }
+  {
+    \group_begin:
+    \tl_set:Nn \l__cw_language_tl {#1}
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_language_plan_prop
+    \regex_match:nnF {\A [A-Za-z] [A-Za-z0-9-]* \Z} {#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{unknown-language}{#1}}
+    \keyval_parse:NNn \__cw_translation_error:n \__cw_translation_pair:nn {#2}
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \prop_map_inline:Nn \l__cw_language_plan_prop
+          {\prop_gput:Nen \g__cw_translations_prop {#1/##1}{##2}}
+        \seq_if_in:NnF \g__cw_languages_seq {#1}
+          {\seq_gput_right:Nn \g__cw_languages_seq {#1}}
+      }
+    \group_end:
+  }
+\cs_new_protected:Npn \__cw_plan_add:nn #1#2
+  {
+    \str_if_eq:nnF {#1}{#2}
+      {
+        \regex_match:nnTF { \A [A-Za-z]+ \Z } {#1}
+          {
+            \prop_get:NnNTF \l__cw_alias_plan_prop {#1} \l__cw_value_tl
+              {
+                \str_if_eq:VnF \l__cw_value_tl {#2}
+                  { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
+              }
+              { \prop_put:Nnn \l__cw_alias_plan_prop {#1}{#2} }
+          }
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1} }
+      }
+  }
+\cs_generate_variant:Nn \__cw_plan_add:nn { ee }
+\cs_new_protected:Npn \__cw_plan_author:nn #1#2
+  {
+    \clist_map_inline:Nn \c__cw_suffixes_clist
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {#2/suffix/##1} \l_tmpa_tl
+          { \__cw_plan_add:ee {#1\l_tmpa_tl}{#1##1} } { }
+      }
+  }
+\cs_new_protected:Npn \__cw_plan_validate:
+  {
+    \prop_map_inline:Nn \l__cw_alias_plan_prop
+      {
+        \cs_if_exist:cT {##1}
+          {
+            \cs_if_eq:ccF {##1}{##2}
+              { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__cw_plan_apply:
+  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_gset_eq:cc {##1}{##2} } }
+\NewDocumentCommand \cwloadaliases { m }
+  {
+    \seq_if_in:NnTF \g__cw_languages_seq {#1}
+      {\__cw_load_aliases:n {#1}}
+      {\msg_error:nnn {coop-writing}{unknown-language}{#1}}
+  }
+\cs_new_protected:Npn \__cw_load_aliases:n #1
+  {
+    \group_begin:
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_alias_plan_prop
+    \seq_map_inline:Nn \g__cw_authors_seq { \__cw_plan_author:nn {##1}{#1} }
+    \clist_map_inline:Nn \c__cw_commands_clist
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {#1/command/##1} \l_tmpa_tl
+          { \__cw_plan_add:ee {\l_tmpa_tl}{##1} } { }
+      }
+    \__cw_plan_validate:
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \__cw_plan_apply:
+        \seq_if_in:NnF \g__cw_alias_languages_seq {#1}
+          { \seq_gput_right:Nn \g__cw_alias_languages_seq {#1} }
+      }
+    \group_end:
+  }
+\cs_new_eq:NN \__cw_define_legacy_author:nnn \cwnamedef
+\renewcommand{\cwnamedef}[3]
+  {
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_alias_plan_prop
+    \cs_if_exist:cT {#1}
+      { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
+    \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+      {
+        \cs_if_exist:cT {#1##1}
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
+      }
+    \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
+      { \seq_map_inline:Nn \g__cw_alias_languages_seq { \__cw_plan_author:nn {#1}{##1} } }
+    \__cw_plan_validate:
+    \prop_map_inline:Nn \l__cw_alias_plan_prop
+      {
+        \str_if_eq:nnT {##1}{#1}
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+        \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+          {
+            \str_if_eq:eeT {##1}{#1####1}
+              { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+          }
+      }
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \__cw_define_legacy_author:nnn {#1}{#2}{#3}
+        \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
+          { \seq_put_right:Nn \g__cw_authors_seq {#1} }
+        \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} }
+      }
+  }
+\cs_new_protected:Npn \__cw_set_text:nnn #1#2#3
+  {
+    \prop_get:NeNTF \g__cw_translations_prop {#1/text/#2} \l_tmpa_tl
+      { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} }
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {english/text/#2} \l_tmpa_tl
+          { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} } { }
+      }
+  }
+\NewDocumentCommand \cwsetlanguage { m }
+  {
+    \seq_if_in:NnTF \g__cw_languages_seq {#1}
+      {\__cw_set_language:n {#1}}
+      {\msg_error:nnn {coop-writing}{unknown-language}{#1}}
+  }
+\cs_new_protected:Npn \__cw_set_language:n #1
+  {
+    \__cw_set_text:nnn {#1}{draft-title}{cwdrafttitle}
+    \__cw_set_text:nnn {#1}{comments-title}{cwcommentstitle}
+    \__cw_set_text:nnn {#1}{subjects-title}{cwsubjtitle}
+    \__cw_set_text:nnn {#1}{citations-title}{cwcitationstitle}
+    \__cw_set_text:nnn {#1}{please-cite}{cwpleasecitetext}
+    \__cw_set_text:nnn {#1}{citation-message}{cwpleasecitemessage}
+    \__cw_set_text:nnn {#1}{citation-margin}{cwpleasecitemarginnote}
+    \__cw_set_text:nnn {#1}{attention}{cw@attentiontext}
+  }
+\cwdefinelanguage{english}{
+  text/draft-title=Draft,text/comments-title={List~of~Comments},
+  text/subjects-title={List~of~Subjects},text/citations-title={List~of~Citation~Needs},
+  text/please-cite={Please~cite},text/citation-message={something~to~support~this~information},
+  text/citation-margin=Cite,text/attention=Attention
+}
+\cwdefinelanguage{portuguese}{
+  text/draft-title=Rascunho,text/comments-title={Lista~de~Comentários},
+  text/subjects-title={Lista~de~Assuntos},text/citations-title={Necessidades~de~Citação},
+  text/please-cite={Favor~citar},text/citation-message={alguma~coisa~que~suporte~este~texto},
+  text/citation-margin=Citar,text/attention=Atenção,
+  suffix/r=rotulo,suffix/x=tachado,suffix/rx=rotulotachado,
+  suffix/sug=sugere,suffix/rem=remove,suffix/swap=substitui,
+  command/listofcomments=listadecomentarios,command/listofsubjects=listadeassuntos,
+  command/listofcitationneeds=listadecitacoes,command/cwtodo=cwafazer
+}
+\ExplSyntaxOff
 \cwnamedef{cwauthor}{red}{Author}
 \cwnamedef{cweditor}{blue}{Editor}
 \newcommand{\cw@todobackgroundcolor}{orange}%

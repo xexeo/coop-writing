@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.14}
+%<package>\def\cw@version{v2.0-dev.15}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -907,6 +907,78 @@
 %|\def\cwpleasecitemessage{something to support this information}|%
 %
 %|\def\cwpleasecitemarginnote{Cite}|%
+%
+% \subsection{Defining Additional Languages}
+% \label{guide:localization}
+% The language of editorial messages need not be the language of the
+% document. Three commands configure an additional language without
+% modifying the package file.
+%
+% \DescribeMacro{\cwdefinelanguage}
+% |\cwdefinelanguage|\marg{language}\marg{translations} registers
+% a comma-separated list of qualified keys and values.
+% Partial translations are valid. Missing presentation entries
+% use English; missing aliases leave the canonical command unchanged.
+% Language identifiers use ASCII letters, digits, and hyphens,
+% beginning with a letter. Command aliases use ASCII letters only;
+% displayed text may contain UTF-8 characters.
+%
+% \DescribeMacro{\cwsetlanguage}
+% |\cwsetlanguage|\marg{language} selects the presentation strings.
+% It does not change which commands are defined.
+%
+% \DescribeMacro{\cwloadaliases}
+% |\cwloadaliases|\marg{language} installs the translated command
+% names. Activation is cumulative. Call it in the preamble;
+% authors declared before and after activation receive the aliases.
+% The English commands and historical Portuguese aliases remain
+% available. Name conflicts produce a package error instead of
+% replacing existing commands.
+%
+% For example, the following preamble adds a partial French translation:
+% \begin{verbatim}
+% \cwdefinelanguage{french}{
+%   text/draft-title=Brouillon,
+%   suffix/swap=remplace,
+%   command/listofcomments=listedescommentaires
+% }
+% \cwloadaliases{french}
+% \cwnamedef{alice}{red}{Alice}
+% \cwsetlanguage{french}
+% \end{verbatim}
+% The command |\aliceremplace{old}{new}| then has the same meaning
+% as |\aliceswap{old}{new}|. In this example, the draft title becomes
+% French, whereas the comment-list title falls back to English.
+%
+% The supported presentation keys are |text/draft-title|,
+% |text/comments-title|, |text/subjects-title|,
+% |text/citations-title|, |text/please-cite|,
+% |text/citation-message|, |text/citation-margin|, and
+% |text/attention|. Enclose values containing commas in braces.
+% The suffix namespace accepts |r|, |x|, |rx|, |sug|, |rem|, and
+% |swap|; the command namespace accepts |listofcomments|,
+% |listofsubjects|, |listofcitationneeds|, and |cwtodo|.
+% These keys describe the current release, rather than planned
+% operations. Keys outside these vocabularies are rejected.
+%
+% To activate the additional Portuguese aliases, use:
+% \begin{verbatim}
+% \cwloadaliases{portuguese}
+% \cwsetlanguage{portuguese}
+% \end{verbatim}
+% The additional suffixes are |rotulo|, |tachado|,
+% |rotulotachado|, |sugere|, |remove|, and |substitui|.
+% The additional generic commands are |\listadecomentarios|,
+% |\listadeassuntos|, |\listadecitacoes|, and |\cwafazer|.
+% These aliases are opt-in; historical commands such as
+% |\cwautor| and the |troca| suffix require no activation.
+%
+% Declare or revise alias mappings before activating a language.
+% After activation, only its presentation entries may be revised.
+% Language registration and alias activation should be performed
+% at the top level of the preamble. The implementation and
+% transaction boundaries are described in
+% Section~\ref{impl:localization}.
 %
 %\section{Optional Files (input and include)}
 %
@@ -2058,6 +2130,333 @@
 }%
 %    \end{macrocode}
 % \end{macro}
+% \subsection{Extensible Language and Alias Registry}
+% \label{impl:localization}
+% Localization is independent of editorial visibility and contributor
+% identity. A translation changes the representation of an operation,
+% not its semantics. The existing author factory remains responsible
+% for defining canonical operations; the registry adds aliases that
+% refer to those definitions. Consequently, a translated operation
+% inherits the argument signature and mode behavior of its target.
+%
+% The registry distinguishes three kinds of state. The language
+% sequence records registered language identifiers, the translation
+% property list maps language-qualified keys to untranslated tokens,
+% and the author sequence records command prefixes eligible for aliases.
+% The sequence of activated alias languages records commitments that
+% must be honored when the factory creates another contributor.
+% Temporary property lists stage changes before committing them.
+% The validity flag determines whether the complete proposed change
+% may be installed. This avoids partly installed command families.
+%
+% The initial key vocabulary covers the existing public operations.
+% These lists are deliberately separate from the translated values:
+% extending the operation vocabulary must not require rewriting
+% translations. The future operation registry will replace the fixed
+% suffix vocabulary with registered operation descriptors.
+%
+%    \begin{macrocode}
+\ExplSyntaxOn
+\seq_new:N \g__cw_authors_seq
+\seq_new:N \g__cw_alias_languages_seq
+\seq_new:N \g__cw_languages_seq
+\prop_new:N \l__cw_language_plan_prop
+\prop_new:N \g__cw_translations_prop
+\prop_new:N \l__cw_alias_plan_prop
+\tl_new:N \l__cw_language_tl
+\tl_new:N \l__cw_value_tl
+\bool_new:N \l__cw_valid_bool
+\clist_const:Nn \c__cw_suffixes_clist { r,x,rx,sug,rem,swap }
+\clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
+\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo }
+\msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
+\msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nen }
+\cs_generate_variant:Nn \prop_get:NnNTF { NeNTF }
+\cs_generate_variant:Nn \clist_if_in:NnF { NVF }
+\cs_generate_variant:Nn \seq_if_in:NnTF { NVTF }
+\msg_new:nnn { coop-writing } { unknown-language } { Language~'#1'~is~not~registered. }
+\msg_new:nnn { coop-writing } { invalid-key } { Invalid~translation~key~'#1'. }
+\msg_new:nnn { coop-writing } { frozen-alias } { Aliases~for~'#1'~are~already~active;~register~a~new~language~instead. }
+%    \end{macrocode}
+%
+% \subsubsection{Validating and Registering Translations}
+% A translation declaration is a small transaction. Its parser
+% separates each qualified key into a namespace and a canonical
+% identifier. Presentation values are stored as token lists; command
+% names and suffixes, in contrast, must contain ASCII letters only.
+% Language identifiers may also contain digits and hyphens.
+% The explicit restriction on aliases preserves portability across
+% the three supported engines, rather than depending on category
+% codes assigned to Unicode letters.
+%
+% A malformed key invalidates the entire declaration. Once a language's
+% aliases have been activated, their definitions are immutable:
+% changing them would make earlier and later author families inconsistent.
+% Presentation entries can still be updated. The staging property list
+% is copied to the persistent registry only after validation succeeds.
+% Values are preserved without premature expansion.
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \__cw_translation_error:n #1
+  { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{invalid-key}{#1} }
+\cs_new_protected:Npn \__cw_translation_pair:nn #1#2
+  {
+    \seq_set_split:Nnn \l_tmpa_seq {/}{#1}
+    \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} = {2}
+      {
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpa_tl
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpb_tl
+        \str_case:VnF \l_tmpa_tl
+          {
+            {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {suffix}{\clist_if_in:NVF \c__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+          }
+          {\__cw_translation_error:n {#1}}
+        \str_if_eq:VnF \l_tmpa_tl {text}
+          {
+            \regex_match:nnF {\A [A-Za-z]+ \Z} {#2}
+              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#2}}
+            \seq_if_in:NVTF \g__cw_alias_languages_seq \l__cw_language_tl
+              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{frozen-alias}{\l__cw_language_tl}} { }
+          }
+        \prop_put:Nnn \l__cw_language_plan_prop {#1}{#2}
+      }
+      {\__cw_translation_error:n {#1}}
+  }
+\NewDocumentCommand \cwdefinelanguage { m m }
+  {
+    \group_begin:
+    \tl_set:Nn \l__cw_language_tl {#1}
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_language_plan_prop
+    \regex_match:nnF {\A [A-Za-z] [A-Za-z0-9-]* \Z} {#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{unknown-language}{#1}}
+    \keyval_parse:NNn \__cw_translation_error:n \__cw_translation_pair:nn {#2}
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \prop_map_inline:Nn \l__cw_language_plan_prop
+          {\prop_gput:Nen \g__cw_translations_prop {#1/##1}{##2}}
+        \seq_if_in:NnF \g__cw_languages_seq {#1}
+          {\seq_gput_right:Nn \g__cw_languages_seq {#1}}
+      }
+    \group_end:
+  }
+%    \end{macrocode}
+%
+% \subsubsection{Planning Alias Installation}
+% Alias installation separates planning, validation, and application.
+% Each planned entry maps a new control-sequence name to its canonical
+% target. An entry that names its own target requires no definition.
+% A conflicting pair of planned entries invalidates the transaction.
+% Existing control sequences are accepted only when they have the
+% same meaning as the intended target; unrelated definitions are never
+% silently replaced.
+%
+% The author planner combines the registered prefix with each translated
+% suffix, whereas the generic planner reads full command names.
+% Both planners use the same collision policy.
+% A language is marked active only after the entire alias plan succeeds.
+% Repeated activation of an unchanged language is therefore idempotent.
+% Activation is intended for the document preamble after the package
+% has finished loading, because generic targets are defined throughout
+% the implementation. The resulting aliases use the standard TeX
+% meaning-copy operation rather than a second implementation.
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \__cw_plan_add:nn #1#2
+  {
+    \str_if_eq:nnF {#1}{#2}
+      {
+        \regex_match:nnTF { \A [A-Za-z]+ \Z } {#1}
+          {
+            \prop_get:NnNTF \l__cw_alias_plan_prop {#1} \l__cw_value_tl
+              {
+                \str_if_eq:VnF \l__cw_value_tl {#2}
+                  { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
+              }
+              { \prop_put:Nnn \l__cw_alias_plan_prop {#1}{#2} }
+          }
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1} }
+      }
+  }
+\cs_generate_variant:Nn \__cw_plan_add:nn { ee }
+\cs_new_protected:Npn \__cw_plan_author:nn #1#2
+  {
+    \clist_map_inline:Nn \c__cw_suffixes_clist
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {#2/suffix/##1} \l_tmpa_tl
+          { \__cw_plan_add:ee {#1\l_tmpa_tl}{#1##1} } { }
+      }
+  }
+\cs_new_protected:Npn \__cw_plan_validate:
+  {
+    \prop_map_inline:Nn \l__cw_alias_plan_prop
+      {
+        \cs_if_exist:cT {##1}
+          {
+            \cs_if_eq:ccF {##1}{##2}
+              { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__cw_plan_apply:
+  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_gset_eq:cc {##1}{##2} } }
+\NewDocumentCommand \cwloadaliases { m }
+  {
+    \seq_if_in:NnTF \g__cw_languages_seq {#1}
+      {\__cw_load_aliases:n {#1}}
+      {\msg_error:nnn {coop-writing}{unknown-language}{#1}}
+  }
+\cs_new_protected:Npn \__cw_load_aliases:n #1
+  {
+    \group_begin:
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_alias_plan_prop
+    \seq_map_inline:Nn \g__cw_authors_seq { \__cw_plan_author:nn {##1}{#1} }
+    \clist_map_inline:Nn \c__cw_commands_clist
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {#1/command/##1} \l_tmpa_tl
+          { \__cw_plan_add:ee {\l_tmpa_tl}{##1} } { }
+      }
+    \__cw_plan_validate:
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \__cw_plan_apply:
+        \seq_if_in:NnF \g__cw_alias_languages_seq {#1}
+          { \seq_gput_right:Nn \g__cw_alias_languages_seq {#1} }
+      }
+    \group_end:
+  }
+%    \end{macrocode}
+%
+% \subsubsection{Connecting the Registry to the Author Factory}
+% \label{impl:authorregistry}
+% The existing definition of |\cwnamedef| is retained as the canonical
+% operation constructor. Its public signature remains unchanged.
+% Before calling that constructor, the wrapper checks the base command
+% and all seven historical suffixes. It then plans the aliases required
+% by previously activated languages and checks that none conflicts with
+% the canonical names about to be created.
+%
+% Only a valid plan reaches the constructor. Eligible author prefixes
+% enter the author sequence, and their aliases are installed with the
+% same scope as the canonical commands. Internal author names and
+% other prefixes outside the portable ASCII-letter convention retain
+% the historical constructor behavior without entering the translation
+% registry. In particular, the internal TODO contributor is not a
+% public collaborator. This distinction prevents private names from
+% becoming part of a translated public interface.
+%
+%    \begin{macrocode}
+\cs_new_eq:NN \__cw_define_legacy_author:nnn \cwnamedef
+\renewcommand{\cwnamedef}[3]
+  {
+    \bool_set_true:N \l__cw_valid_bool
+    \prop_clear:N \l__cw_alias_plan_prop
+    \cs_if_exist:cT {#1}
+      { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
+    \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+      {
+        \cs_if_exist:cT {#1##1}
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
+      }
+    \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
+      { \seq_map_inline:Nn \g__cw_alias_languages_seq { \__cw_plan_author:nn {#1}{##1} } }
+    \__cw_plan_validate:
+    \prop_map_inline:Nn \l__cw_alias_plan_prop
+      {
+        \str_if_eq:nnT {##1}{#1}
+          { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+        \clist_map_inline:nn { r,x,rx,sug,rem,swap,troca }
+          {
+            \str_if_eq:eeT {##1}{#1####1}
+              { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
+          }
+      }
+    \bool_if:NT \l__cw_valid_bool
+      {
+        \__cw_define_legacy_author:nnn {#1}{#2}{#3}
+        \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
+          { \seq_put_right:Nn \g__cw_authors_seq {#1} }
+        \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsubsection{Selecting Presentation Strings}
+% Text selection does not activate aliases and does not modify the
+% editorial mode. For each supported presentation key, the selector
+% looks up the requested language and then English. It assigns the
+% resulting token list to the corresponding historical customization
+% macro. This preserves the existing interface for users who redefine
+% individual titles or citation prompts.
+%
+% These assignments follow ordinary TeX grouping, allowing a local
+% change of presentation language. Declaring a new translation does
+% not automatically select it; selecting it again applies updated
+% presentation values. Existing automatic Babel initialization remains
+% unchanged when the new interface is not used.
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \__cw_set_text:nnn #1#2#3
+  {
+    \prop_get:NeNTF \g__cw_translations_prop {#1/text/#2} \l_tmpa_tl
+      { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} }
+      {
+        \prop_get:NeNTF \g__cw_translations_prop {english/text/#2} \l_tmpa_tl
+          { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} } { }
+      }
+  }
+\NewDocumentCommand \cwsetlanguage { m }
+  {
+    \seq_if_in:NnTF \g__cw_languages_seq {#1}
+      {\__cw_set_language:n {#1}}
+      {\msg_error:nnn {coop-writing}{unknown-language}{#1}}
+  }
+\cs_new_protected:Npn \__cw_set_language:n #1
+  {
+    \__cw_set_text:nnn {#1}{draft-title}{cwdrafttitle}
+    \__cw_set_text:nnn {#1}{comments-title}{cwcommentstitle}
+    \__cw_set_text:nnn {#1}{subjects-title}{cwsubjtitle}
+    \__cw_set_text:nnn {#1}{citations-title}{cwcitationstitle}
+    \__cw_set_text:nnn {#1}{please-cite}{cwpleasecitetext}
+    \__cw_set_text:nnn {#1}{citation-message}{cwpleasecitemessage}
+    \__cw_set_text:nnn {#1}{citation-margin}{cwpleasecitemarginnote}
+    \__cw_set_text:nnn {#1}{attention}{cw@attentiontext}
+  }
+%    \end{macrocode}
+%
+% \subsubsection{Built-in Languages}
+% English supplies the complete fallback vocabulary. Portuguese
+% supplies the corresponding presentation strings and optional
+% aliases for all six translatable author suffixes and four generic
+% commands. The historical Portuguese names remain independently
+% available, so selecting the expanded alias family is optional.
+% User-supplied translations use the same registration interface
+% as these built-in declarations.
+%
+%    \begin{macrocode}
+\cwdefinelanguage{english}{
+  text/draft-title=Draft,text/comments-title={List~of~Comments},
+  text/subjects-title={List~of~Subjects},text/citations-title={List~of~Citation~Needs},
+  text/please-cite={Please~cite},text/citation-message={something~to~support~this~information},
+  text/citation-margin=Cite,text/attention=Attention
+}
+\cwdefinelanguage{portuguese}{
+  text/draft-title=Rascunho,text/comments-title={Lista~de~Comentários},
+  text/subjects-title={Lista~de~Assuntos},text/citations-title={Necessidades~de~Citação},
+  text/please-cite={Favor~citar},text/citation-message={alguma~coisa~que~suporte~este~texto},
+  text/citation-margin=Citar,text/attention=Atenção,
+  suffix/r=rotulo,suffix/x=tachado,suffix/rx=rotulotachado,
+  suffix/sug=sugere,suffix/rem=remove,suffix/swap=substitui,
+  command/listofcomments=listadecomentarios,command/listofsubjects=listadeassuntos,
+  command/listofcitationneeds=listadecitacoes,command/cwtodo=cwafazer
+}
+\ExplSyntaxOff
+%    \end{macrocode}
+%
 % \begin{macro}{\cwauthor}
 % \begin{macro}{\cweditor}
 % These are the two standard users.

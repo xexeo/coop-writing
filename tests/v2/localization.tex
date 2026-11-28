@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage[editing]{coop-writing}
+\cwnamedef{alice}{red}{Alice}
+\cwdefinelanguage{french}{
+  text/draft-title=Brouillon,
+  suffix/swap=remplace,
+  command/listofcomments=listedescommentaires
+}
+\cwloadaliases{french}
+\cwloadaliases{french}
+\cwnamedef{bob}{blue}{Bob}
+\cwsetlanguage{french}
+\ExplSyntaxOn
+\cs_if_eq:NNF \aliceremplace \aliceswap
+  {\errmessage{Alias~mismatch}}
+\cs_if_eq:NNF \bobremplace \bobswap
+  {\errmessage{Alias~mismatch}}
+\str_if_eq:eeF {\cwdrafttitle}{Brouillon}
+  {\errmessage{Translation~mismatch}}
+\str_if_eq:eeF {\cwcommentstitle}{List~of~Comments}
+  {\errmessage{Fallback~mismatch}}
+\ExplSyntaxOff
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\aliceremplace{ORIGINALONE}{REPLACEMENTONE}
+\bobremplace{ORIGINALTWO}{REPLACEMENTTWO}
+\begin{cwdraft}FRENCHDRAFT\end{cwdraft}
+\listedescommentaires
+\end{document}

@@ -85,3 +85,12 @@ A seleção de comandos de citação ocorre no momento do uso, e a fábrica de a
 Use a native language-name predicate instead of requiring `iflang`. Preserve language selection at package load time when Babel is already loaded. Load `soul` only for enabled comments, subjects, or drafts; load `ulem` only for enabled comments or suggestions. The compatibility option `cwloadmarkup` loads both even in passive modes. Documents using the external markup commands should declare their own dependencies or select the compatibility option. The candidate passed the integrated and focused suites; see `tests/v2/validation/dev.14.md`.
 
 O pacote usa a comparação nativa do nome do idioma e carrega `soul` e `ulem` somente quando necessários. A opção `cwloadmarkup` recupera o carregamento anterior. A validação integrada está registrada em `tests/v2/validation/dev.14.md`.
+
+
+### Development 2.0-dev.15
+
+The first localization increment implements \cwdefinelanguage, \cwsetlanguage, and \cwloadaliases, with separate registries for translations, active alias languages, and eligible author prefixes. The original author constructor remains canonical; new aliases preserve its signatures and mode semantics. English fallback, optional expanded Portuguese aliases, transactional validation, collision preflight, and declaration-order independence for authors are implemented. Alias mappings cannot be revised after activation; presentation strings can. ASCII command names are required for portable aliases. Existing Babel behavior is preserved; dynamic Babel/Polyglossia integration and a general operation registry remain future work. The DTX contains the user-facing reference and a connected explanation of the implementation.
+
+Em português: este incremento introduz o registro extensível de traduções e aliases, seleção independente dos textos editoriais, fallback para inglês e verificação de conflitos. Os comandos personalizados históricos permanecem disponíveis. Ainda não estão implementados os novos estados, sugestões identificadas, nem o registro geral de operações.
+
+See `validation/dev.15.md` for the local validation record.
