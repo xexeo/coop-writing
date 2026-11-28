@@ -1,21 +1,16 @@
 
-# v2.0-alpha.1
+# v2.0-alpha.2
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
-The frozen 2.0 editorial workflow is implemented and documented for alpha testing. This is not a stable or CTAN release.
+Regression update to alpha.1. The frozen feature scope is unchanged.
 
-- Track comments, insertions/removals/replacements and tasks by unique ID; resolve, reopen, accept, reject or defer valid entity types.
-- Attach replies and metadata, including validated priorities and calendar dates; distinguish canonical creators from assignees.
-- Use generic and contributor-specific filtered lists and reports with matching totals/detail rows.
-- Check submission readiness, including recovered structured-data errors, and opt into strict errors in submission mode.
-- Generate every contributor operation from a declarative suffix/signature/body descriptor; preserve historical signatures and check collisions before family installation.
-- Follow Babel/Polyglossia language changes dynamically, with scoped overrides, English fallback and optional Portuguese command aliases.
-- Export explicit metadata-only CSV snapshots, with separately enabled source text, quoted fields, token-safe serialization and clean-mode suppression.
-- Use a local color stack and explicit dependency opt-ins; `tocloft` is absent and the document owns `hyperref` by default.
-- Localize the generic tracked task heading through the existing label registry.
-- Maintain the complete manual, literate implementation, bilingual quick references, maximal examples, READMEs, history, roadmap, testing guide, bibliography and build script in the unique DTX source.
+- Preserve the surrounding paragraph when inserting inline editorial footnotes.
+- Strip common strike-through/highlight wrappers from editorial PDF bookmarks without changing visible annotation bodies or document-owned hyperref settings.
+- Install a complete `rascunho` draft environment, including its closing command and clean-mode suppression.
+- Keep alias activation scoped with its generated commands, preventing dangling aliases after local operation declarations end.
+- Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
+- Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
+- Add targeted reproductions and a broader candidate compilation/output-contract runner.
 
-Deferred suggestions retain their original passage even in `acceptingpublish`. Individual acceptance/rejection overrides the global undecided-suggestion policy. Auxiliary rendering can need reruns when a decision changes or is removed.
-
-The implementation phase recorded 60 focused checks. Exhaustive regression, exact minimum-kernel validation, complex moving arguments and external CoppeTeX integration remain future validation work. Read `tests/v2/validation/` for environmental limits and actual evidence.
+The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.

@@ -21,7 +21,7 @@ Run and investigate the broader baseline matrix; do not treat candidate differen
 
 ## Known alpha limits
 
-Formatted annotation bodies, including struck-through comments, may fail when converted to editorial PDF bookmarks; select `nopdfbookmarks` for these documents until the regression phase addresses PDF-string handling. The historical `rascunho` name aliases only the opening command; use the complete `cwdraft` environment. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
+Common strike-through and highlight wrappers are stripped safely from editorial bookmarks. Custom formatting can still need PDF-string definitions or `nopdfbookmarks`. The complete `rascunho` draft environment is now tested in all principal modes. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
 
 ## Reproducibility
 

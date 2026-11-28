@@ -1,5 +1,5 @@
 
-# coop-writing v2.0-alpha.1
+# coop-writing v2.0-alpha.2
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 

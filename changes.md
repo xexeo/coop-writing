@@ -3,6 +3,10 @@
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
+## v2.0-alpha.2 - 2026-11-28
+
+Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
+
 ## v2.0-alpha.1 - 2026-11-28
 
 Complete the single-source documentation and local documentation build; localize the generic tracked task heading. Extract current documentation and examples through named DocStrip guards. Publish an alpha for regression testing, while retaining historical releases.

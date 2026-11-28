@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-alpha.1}
+%<package>\def\cw@version{v2.0-alpha.2}
 %<package>\ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass[a4paper]{ltxdoc}
@@ -61,7 +61,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{2564}
+% \CheckSum{2611}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -80,6 +80,7 @@
 %   Right brace   \}     Tilde         \~}
 %
 % \changes{v2.0-alpha.1}{2026/11/28}{Complete identified editorial workflow and single-source user/implementation documentation.}
+% \changes{v2.0-alpha.2}{2026/11/28}{Regression fixes for formatted bookmarks, draft aliases, scoped aliases, duplicate entities and invalid dates.}
 % \changes{v1.0}{2021/05/29}{First version}
 % \changes{v1.1}{2021/05/30}{You can put an additional symbol before the comment superscript number}
 % \changes{v1.1.1}{2021/05/30}{Fix some bugs, anonymization back on manual}
@@ -251,6 +252,7 @@
 % \section{Entities, decisions and rendering}\label{guide:states}
 % A tracked entity has a nonempty, unique identifier, a canonical kind, an initial state and optionally a decision.
 % Kinds are \texttt{comment}, \texttt{suggestion} and \texttt{task}; identifiers are shared across kinds, so reusing an identifier is an error.
+% If a duplicate-identifier error is recovered, the first entity retains its kind, creator, source text and metadata; the rejected declaration adds no registry entry.
 % Choose stable simple identifiers such as \texttt{intro-evidence-01} rather than commands or presentation text.
 % Unidentified historical comments, suggestions and TODOs are displayed but are not added to this lifecycle registry.
 %
@@ -321,7 +323,7 @@
 % \texttt{priority} & \texttt{normal} & One of \texttt{low}, \texttt{normal}, \texttt{high}, \texttt{urgent}.\\
 % \texttt{category} & Empty & User-chosen category token list; not a required enumeration.\\
 % \texttt{assignee} & Empty & Canonical registered contributor prefix, checked by submission verification.\\
-% \texttt{due} & Empty & Empty or a real calendar date in \texttt{YYYY-MM-DD} form, including leap-year validation.\\\bottomrule
+% \texttt{due} & Empty & Empty or a real calendar date in \texttt{YYYY-MM-DD} form, with years 0001--9999 and leap-year validation.\\\bottomrule
 % \end{longtable}
 %
 % \subsection{Complete entity query reference}
@@ -448,6 +450,7 @@
 % \end{longtable}
 % Language identifiers start with an ASCII letter and then use ASCII letters, digits or hyphens.
 % Alias values use ASCII letters only, and suffix/command mappings must be defined before that language is activated.
+% Activation and installed names follow the caller's TeX scope, so aliases of scoped operations do not survive their target commands.
 % After activation, those alias mappings are frozen, but presentation entries can still be revised.
 % Neither selecting a presentation language nor switching the document language activates command aliases.
 %
@@ -506,7 +509,7 @@
 %
 % \subsection{Portuguese compatibility}
 % Historical aliases require no activation: \verb|\cwautor|, \verb|\cwassunto|, \verb|\favorcitar|, \verb|\listofassunto|, and the \texttt{troca}/\texttt{trocar} contributor suffixes.
-% The historical \texttt{rascunho} name aliases the environment's opening command; for a complete draft block use the supported \texttt{cwdraft} environment because no separate \verb|\endrascunho| is installed.
+% The complete \texttt{rascunho} environment is the Portuguese alias of \texttt{cwdraft}, with the same optional title and collected-body behavior.
 % The underlying list names \verb|\listofcomentario|, \verb|\listofcomentarioref| and \verb|\listofsubject| remain callable.
 %
 % After \verb|\cwloadaliases{portuguese}|, the following additional suffixes are available.
@@ -627,7 +630,8 @@
 % Load a document's own dependencies explicitly rather than relying on accidental indirect loading.
 %
 % Place editorial commands in ordinary document text rather than headings, captions, bookmarks or other moving arguments unless a specific minimal example has been verified.
-% Formatted annotation bodies, including struck-through comments, can fail when converted to editorial PDF bookmarks; use \texttt{nopdfbookmarks} for such documents pending regression fixes.
+% Editorial bookmarks discard common highlight and strike-through wrappers while retaining their text.
+% Arbitrary custom formatting commands may still require document-specific PDF-string definitions or the \texttt{nopdfbookmarks} option.
 % Complex highlighted passages remain subject to \texttt{soul}/\texttt{ulem} restrictions, and their successful use cannot be inferred from simple-text examples.
 % Traditional annotation files and editing bookmarks contain editorial content; clean directories are required for anonymous distribution.
 %
@@ -1071,7 +1075,6 @@
 %    \begin{macrocode}
 \newcommand\cw@foot[3]%
 {%
-
 \footnotetext[\arabic{cwnotecounter}]%
 {%
 {\scshape{\textcolor{\cw@currentcolor}{#2}}%
@@ -1125,6 +1128,7 @@
 % It is in this macro that symbol, number and footnote mark
 % end up in the document.
 %
+% The note helpers contain no paragraph tokens outside the inserted footnote body, preserving inline placement in the manuscript.
 % The marker is placed inside a colored text wrapper, while the
 % footnote formatting itself remains under the control of the class.
 % Unlike older versions, this implementation does not redefine
@@ -1136,10 +1140,8 @@
 %
 %    \begin{macrocode}
 \newcommand\cw@footnote[3]{%
-
 \textcolor{\cw@currentcolor}{\cw@beforemarksymbol\cw@mark{\arabic{cwnotecounter}}}%
 \cw@foot{#1}{#2}{#3}%
-
 }%
 %    \end{macrocode}
 % \end{macro}
@@ -1170,7 +1172,18 @@
 \cw@footnote{#1}{#2}{#3}%
 \ifednotebookmarks%
 \@ifundefined{belowpdfbookmark}{}{%
-\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}}%
+\begingroup
+\@ifundefined{pdfstringdefPreHook}{}{%
+  \let\cw@savedPDFHook\pdfstringdefPreHook
+  \def\pdfstringdefPreHook{%
+    \cw@savedPDFHook
+    \let\sout\@firstofone \let\xout\@firstofone
+    \let\hl\@firstofone \let\ul\@firstofone
+    \let\uline\@firstofone \let\uuline\@firstofone
+    \let\uwave\@firstofone}%
+}%
+\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}%
+\endgroup}%
 \fi%
 \fi}%
 %    \end{macrocode}
@@ -1659,12 +1672,14 @@
 % \label{impl:entities}
 % The declaration-order sequence indexes separate state, kind, decision, actor and reason property lists by the original identifier.
 % Existence in the state registry is the uniqueness test; the kind registry supplies the decision compatibility test.
+% A local registration-success flag gates all source-text and creator writes, so recovered duplicate errors cannot overwrite an existing record.
 % The validator admits open/deferred for every built-in kind, resolved only for comments/tasks, and accepted/rejected only for suggestions.
 % Registration installs the initial facts and validates any forward decision before rendering.
 % Current decisions replace prior decisions in memory and remain distinct from the hashed auxiliary rendering snapshot.
 % These global facts survive the grouping introduced by contributor-command execution, whereas localized display values remain scoped.
 %    \begin{macrocode}
 \ExplSyntaxOn
+\bool_new:N \l__cw_entity_registered_bool
 \prop_new:N \g__cw_entity_state_prop
 \prop_new:N \g__cw_entity_kind_prop
 \prop_new:N \g__cw_entity_decision_prop
@@ -1704,12 +1719,14 @@
   }
 \cs_new_protected:Npn \__cw_entity_register:nnn #1#2#3
   {
+    \bool_set_false:N \l__cw_entity_registered_bool
     \tl_if_blank:nTF {#1}
       {\int_gincr:N \g__cw_invalid_data_int \msg_error:nn {coop-writing}{invalid-entity}}
       {
         \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
           {\int_gincr:N \g__cw_invalid_data_int \msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
           {
+            \bool_set_true:N \l__cw_entity_registered_bool
             \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#3}
             \prop_gput:Nnn \g__cw_entity_kind_prop {#1}{#2}
             \seq_gput_right:Nn \g__cw_entity_ids_seq {#1}
@@ -1851,6 +1868,8 @@
 \cs_new_protected:Npn \__cw_render_labeled_comment:nnnnnn #1#2#3#4#5#6
   {
     \__cw_entity_register:nnn {#5}{comment}{#6}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#2}
     \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showcomentario
@@ -1858,6 +1877,7 @@
         {\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}
         {\cw@commentcore{#1}{\__cw_deferred_marker:n {#5}#2}{#3}{#4}{#5}}
     \else #1\fi
+      }{#1}
   }
 \renewcommand{\cw@commentLabeled}[5][]
   {\__cw_render_labeled_comment:nnnnnn {#1}{#2}{#3}{#4}{#5}{open}}
@@ -1900,12 +1920,15 @@
 \newcommand{\cw@labeledsuggestion}[6][]
   {
     \__cw_entity_register:nnn {#6}{suggestion}{open}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#6}{#1}
     \prop_gput:Nnn \g__cw_entity_old_prop {#6}{#4}
     \prop_gput:Nnn \g__cw_entity_new_prop {#6}{#5}
     \prop_gput:NnV \g__cw_entity_owner_prop {#6}\l__cw_creator_tl
     \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
       {\__cw_entity_render_state:n {#6}}
+      }{#4}
   }
 \ExplSyntaxOff
 %    \end{macrocode}
@@ -1993,6 +2016,8 @@
 \cs_new_protected:Npn \__cw_task:nnnnn #1#2#3#4#5
   {
     \__cw_entity_register:nnn {#5}{task}{open}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#4}
     \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showtodo
@@ -2000,6 +2025,7 @@
         {\cw@commentcore{}{\sout{\__cw_text:nn {kind}{task}:~#4}}{#2}{#3}{#5}}
         {\cw@commentcore{}{\__cw_deferred_marker:n {#5}\__cw_text:nn {kind}{task}:~#4}{#2}{#3}{#5}}
     \fi
+      }{}
   }
 \cs_new_eq:NN \cw@task \__cw_task:nnnnn
 \NewDocumentCommand \cwtask {mm}{\__cw_task:nnnnn {}{orange}{\__cw_text:nn {label}{todo}}{#1}{#2}}
@@ -2035,6 +2061,7 @@
 % \subsection{Language and category registries}\label{impl:localization}
 % Translations use qualified language/namespace/key entries, while contributor prefixes, categories and activated alias languages occupy independent registries.
 % A language-definition transaction validates every supplied key before committing global translation data.
+% Alias installation and its active-language registry remain in the caller's scope; the internal planning transaction does not create a shorter artificial scope.
 % Alias activation first constructs a candidate name-to-target plan, checks duplicate mappings and existing control sequences, and only then installs aliases.
 % Contributor registration preflights canonical suffixes and activated aliases as a whole before constructing its family.
 % These top-level preamble declarations preserve canonical signatures and avoid silently overwriting document-owned commands.
@@ -2161,7 +2188,7 @@
       }
   }
 \cs_new_protected:Npn \__cw_plan_apply:
-  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_gset_eq:cc {##1}{##2} } }
+  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} } }
 \NewDocumentCommand \cwloadaliases { m }
   {
     \seq_if_in:NnTF \g__cw_languages_seq {#1}
@@ -2170,7 +2197,6 @@
   }
 \cs_new_protected:Npn \__cw_load_aliases:n #1
   {
-    \group_begin:
     \bool_set_true:N \l__cw_valid_bool
     \prop_clear:N \l__cw_alias_plan_prop
     \seq_map_inline:Nn \g__cw_authors_seq { \__cw_plan_author:nn {##1}{#1} }
@@ -2184,9 +2210,8 @@
       {
         \__cw_plan_apply:
         \seq_if_in:NnF \g__cw_alias_languages_seq {#1}
-          { \seq_gput_right:Nn \g__cw_alias_languages_seq {#1} }
+          { \seq_put_right:Nn \g__cw_alias_languages_seq {#1} }
       }
-    \group_end:
   }
 \prop_new:N \g__cw_author_color_prop
 \prop_new:N \g__cw_author_name_prop
@@ -2444,8 +2469,9 @@
         {\cw@comment[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}}
        \cwdefineoperation{#1r}{O{} m m}
         {\cw@commentLabeled[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}{##3}
-         \prop_if_in:NnF \g__cw_entity_category_prop {##3}
-          {\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#1}}}}
+         \bool_if:NT \l__cw_entity_registered_bool
+          {\prop_if_in:NnF \g__cw_entity_category_prop {##3}
+            {\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#1}}}}}
   }
 \NewDocumentCommand \cwdefer {m}{\__cw_entity_decide:nnnn {#1}{deferred}{}{}}
 %    \end{macrocode}
@@ -2674,7 +2700,7 @@
 % \subsection{Deferred markers and calendar validation}\label{impl:dates}
 % A deferred comment/task marker uses the rendering-state query so that later source decisions can settle across passes.
 % Its status label is translated at use time; deferral never changes the suggestion renderer into an acceptance.
-% The due-date validator checks the fixed numeric shape, month bounds and day count, with the Gregorian divisible-by-four, century and four-century leap-year rules.
+% The due-date validator checks the fixed numeric shape, a positive year, month bounds and day count, with the Gregorian divisible-by-four, century and four-century leap-year rules.
 % Validation sets the metadata transaction's failure flag, so a malformed date cannot commit unrelated values from the same call.
 % The public state and metadata contracts appear in Sections~\ref{guide:states} and~\ref{guide:metadata}.
 %    \begin{macrocode}
@@ -2684,7 +2710,9 @@
 \cs_new_protected:Npn \__cw_validate_date:n #1
   {\tl_if_blank:nF {#1}
     {\regex_extract_once:nnNTF {\A([0-9]{4})-([0-9]{2})-([0-9]{2})\Z}{#1}\l_tmpa_seq
-      {\int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {3}}
+      {\int_compare:nNnT {\seq_item:Nn \l_tmpa_seq {2}} < {1}
+        {\__cw_meta_error:n {#1}}
+       \int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {3}}
        \int_set:Nn \l_tmpb_int {\seq_item:Nn \l_tmpa_seq {4}}
        \int_compare:nNnTF {\l_tmpa_int} < {1}{\__cw_meta_error:n {#1}}
         {\int_compare:nNnTF {\l_tmpa_int}>{12}{\__cw_meta_error:n {#1}}
@@ -2879,7 +2907,8 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
     \renewcommand\Cw@note[3]{}\renewcommand\cw@margin[1]{}
   \fi
 \fi
-\let\rascunho=\cwdraft%
+\NewDocumentEnvironment{rascunho}{O{} +b}
+  {\begin{cwdraft}[#1]#2\end{cwdraft}}{\ignorespacesafterend}
 \let\cwassunto=\cwsubject%
 \let\favorcitar=\pleasecite%
 \let\cwautor=\cwnamedef%
@@ -2910,7 +2939,7 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
 % \iffalse
 %<*readmeen>
 %<<CWREADMEENEND
-# coop-writing v2.0-alpha.1
+# coop-writing v2.0-alpha.2
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -2976,7 +3005,7 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmeen>
 %<*readmept>
 %<<CWREADMEPTEND
-# coop-writing v2.0-alpha.1
+# coop-writing v2.0-alpha.2
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -3042,26 +3071,21 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmept>
 %<*release>
 %<<CWRELEASEEND
-# v2.0-alpha.1
+# v2.0-alpha.2
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
-The frozen 2.0 editorial workflow is implemented and documented for alpha testing. This is not a stable or CTAN release.
+Regression update to alpha.1. The frozen feature scope is unchanged.
 
-- Track comments, insertions/removals/replacements and tasks by unique ID; resolve, reopen, accept, reject or defer valid entity types.
-- Attach replies and metadata, including validated priorities and calendar dates; distinguish canonical creators from assignees.
-- Use generic and contributor-specific filtered lists and reports with matching totals/detail rows.
-- Check submission readiness, including recovered structured-data errors, and opt into strict errors in submission mode.
-- Generate every contributor operation from a declarative suffix/signature/body descriptor; preserve historical signatures and check collisions before family installation.
-- Follow Babel/Polyglossia language changes dynamically, with scoped overrides, English fallback and optional Portuguese command aliases.
-- Export explicit metadata-only CSV snapshots, with separately enabled source text, quoted fields, token-safe serialization and clean-mode suppression.
-- Use a local color stack and explicit dependency opt-ins; `tocloft` is absent and the document owns `hyperref` by default.
-- Localize the generic tracked task heading through the existing label registry.
-- Maintain the complete manual, literate implementation, bilingual quick references, maximal examples, READMEs, history, roadmap, testing guide, bibliography and build script in the unique DTX source.
+- Preserve the surrounding paragraph when inserting inline editorial footnotes.
+- Strip common strike-through/highlight wrappers from editorial PDF bookmarks without changing visible annotation bodies or document-owned hyperref settings.
+- Install a complete `rascunho` draft environment, including its closing command and clean-mode suppression.
+- Keep alias activation scoped with its generated commands, preventing dangling aliases after local operation declarations end.
+- Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
+- Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
+- Add targeted reproductions and a broader candidate compilation/output-contract runner.
 
-Deferred suggestions retain their original passage even in `acceptingpublish`. Individual acceptance/rejection overrides the global undecided-suggestion policy. Auxiliary rendering can need reruns when a decision changes or is removed.
-
-The implementation phase recorded 60 focused checks. Exhaustive regression, exact minimum-kernel validation, complex moving arguments and external CoppeTeX integration remain future validation work. Read `tests/v2/validation/` for environmental limits and actual evidence.
+The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.
 %CWRELEASEEND
 %</release>
 %<*history>
@@ -3069,6 +3093,10 @@ The implementation phase recorded 60 focused checks. Exhaustive regression, exac
 # coop-writing: version history
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
+
+## v2.0-alpha.2 - 2026-11-28
+
+Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
 
 ## v2.0-alpha.1 - 2026-11-28
 
@@ -3276,7 +3304,7 @@ Run and investigate the broader baseline matrix; do not treat candidate differen
 
 ## Known alpha limits
 
-Formatted annotation bodies, including struck-through comments, may fail when converted to editorial PDF bookmarks; select `nopdfbookmarks` for these documents until the regression phase addresses PDF-string handling. The historical `rascunho` name aliases only the opening command; use the complete `cwdraft` environment. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
+Common strike-through and highlight wrappers are stripped safely from editorial bookmarks. Custom formatting can still need PDF-string definitions or `nopdfbookmarks`. The complete `rascunho` draft environment is now tested in all principal modes. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
 
 ## Reproducibility
 
@@ -3308,6 +3336,15 @@ python tools/build-docs.py
 ```
 
 The DTX is the unique source for current documentation and generated examples. The default builder requires LuaLaTeX, Biber and MakeIndex. `--bibtex` explicitly selects biblatex's alternate backend and records it; never describe that execution as a Biber run. The build record stores package/source hashes, commands and failures. Generated PDFs alone are not proof of a clean source-generation check.
+
+## Regression and defect reproductions
+
+```sh
+python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/regression
+python tests/v2/defects.py --output cw-test-runs/defects
+```
+
+The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
 
 ## Baseline characterization
 
@@ -3705,7 +3742,7 @@ Compatibility: \texttt{nopdfbookmarks}, \texttt{cwloadhyperref}, \texttt{cwavoid
 The document owns \texttt{hyperref} by default. \texttt{todonotes} owns \sig{\todo}; prefer \sig{\cwtodo}.
 Title hooks are \sig{\cwdrafttitle}, \sig{\cwcommentstitle}, \sig{\cwsubjtitle}, \sig{\cwcitationstitle}; citation hooks are \sig{\cwpleasecitetext}, \sig{\cwpleasecitemessage}, \sig{\cwpleasecitemarginnote}.
 Redefine \sig{\cwmainemphasis} only with subjects enabled.
-Use the complete \texttt{cwdraft} environment; the historical \texttt{rascunho} alias has no separate closing command.
+The complete \texttt{rascunho} environment aliases \texttt{cwdraft}.
 See the manual for translation keys and low-level note switches.
 \section*{Regeneration and testing}
 \begin{verbatim}
@@ -3925,7 +3962,7 @@ Opções de recurso: \texttt{comments}, \texttt{suggestions}, \texttt{subjects},
 Identidade: \texttt{anonymize}/\texttt{noanonymize}; a primeira prevalece.
 Compatibilidade: \texttt{nopdfbookmarks}, \texttt{cwloadhyperref}, \texttt{cwavoidhyperref}, \texttt{cwloadcsquotes}, \texttt{cwloadmarkup}; \texttt{toclofttitles} não altera nada. \texttt{hyperref} pertence ao documento por padrão. \texttt{todonotes} mantém \sig{\todo}; prefira \sig{\cwtodo}.
 Os hooks de título são \sig{\cwdrafttitle}, \sig{\cwcommentstitle}, \sig{\cwsubjtitle}, \sig{\cwcitationstitle}; os de citação são \sig{\cwpleasecitetext}, \sig{\cwpleasecitemessage} e \sig{\cwpleasecitemarginnote}. \sig{\cwmainemphasis} pode ser redefinido com assuntos habilitados.
-Use \texttt{cwdraft} completo; o alias histórico \texttt{rascunho} não instala um fechamento próprio.
+O ambiente completo \texttt{rascunho} é um alias de \texttt{cwdraft}.
 O manual explica as chaves de tradução e os controles de notas de baixo nível.
 \section*{Regeneração e testes}
 \begin{verbatim}
@@ -3955,7 +3992,8 @@ A versão alpha permite iniciar regressão; os testes focalizados não demonstra
 \usepackage[hidelinks]{hyperref}
 \providecommand\CWMode{editing}
 \expandafter\PassOptionsToPackage\expandafter{\CWMode}{coop-writing}
-\usepackage[nopdfbookmarks]{coop-writing}
+\usepackage{coop-writing}
+\marginsfalse
 \cwdefineoperation{review}{m}{\cwreply{#1}{Reviewed by \cwcontributorname.}}
 \cwnamedef{alice}{red}{Alice Smith}
 \cwdefinecommenttype{evidence}{Evidence needed}
@@ -3984,15 +4022,16 @@ A versão alpha permite iniciar regressão; os testes focalizados não demonstra
 \title{\textsf{coop-writing} \coopwritingversion\\Maximal Working Example (EN-US)}
 \author{Geraldo Xexéo}\date{}
 \begin{document}\selectlanguage{english}\maketitle
-Editorial bookmarks are disabled in this example because formatted note bodies, including struck-through text, are not reliably safe as PDF strings.
 
 \section{Purpose and reproducibility}
 This executable example exercises the public editorial services and legacy interfaces, rather than providing a manuscript for submission.
 It reports \coopwritingversion; the full label is \printcoopwritingversion.
 UTF-8: Xexéo, informação, ação, naïve, façade.
 \section{Legacy comments and suggestions}
+Only the first note uses a margin label in this dense API example; subsequent notes retain their inline marks, footnotes and bookmarks without crowding the page margin.
 
-\cwauthor{Predefined author comment.}
+
+\marginstrue\cwauthor{Predefined author comment.}\marginsfalse
 \cweditor[Selected phrase]{Predefined editor comment.}
 \alice{Ordinary comment.}
 \alice[Selected passage]{Attached ordinary comment.}
@@ -4088,6 +4127,9 @@ Another request uses the Portuguese alias.\favorcitar[Confirm the source.]
 \begin{cwdraft}[Alternative explanation]
 This provisional paragraph appears only with drafts enabled.
 \end{cwdraft}
+\begin{rascunho}[Portuguese draft alias]
+The complete Portuguese alias has the same mode policy.
+\end{rascunho}
 \cwsubject{Motivation}
 \cwassunto{Subject through a historical alias}
 \cwmain{The editorial lifecycle is separate from document content.}
@@ -4153,7 +4195,8 @@ Historical underlying list aliases are documented in the source and shown once m
 \usepackage[hidelinks]{hyperref}
 \providecommand\CWMode{editing}
 \expandafter\PassOptionsToPackage\expandafter{\CWMode}{coop-writing}
-\usepackage[nopdfbookmarks]{coop-writing}
+\usepackage{coop-writing}
+\marginsfalse
 \cwdefineoperation{review}{m}{\cwreply{#1}{Reviewed by \cwcontributorname.}}
 \cwnamedef{alice}{red}{Alice Smith}
 \cwdefinecommenttype{evidence}{Evidence needed}
@@ -4182,15 +4225,16 @@ Historical underlying list aliases are documented in the source and shown once m
 \title{\textsf{coop-writing} \coopwritingversion\\Exemplo Máximo Funcional (PT-BR)}
 \author{Geraldo Xexéo}\date{}
 \begin{document}\selectlanguage{brazilian}\maketitle
-Os bookmarks editoriais estão desabilitados neste exemplo porque notas formatadas, inclusive texto tachado, não são confiavelmente seguras como strings de PDF.
 
 \section{Objetivo e reprodução}
 Este exemplo executável exercita os serviços editoriais públicos e as interfaces históricas, sem constituir um manuscrito para submissão.
 A versão é \coopwritingversion; a identificação completa é \printcoopwritingversion.
 UTF-8: Xexéo, informação, ação, naïve, façade.
 \section{Comentários e sugestões históricos}
+Somente a primeira nota usa rótulo marginal neste exemplo denso de API; as seguintes mantêm suas marcas no texto, notas de rodapé e bookmarks sem sobrecarregar a margem.
 
-\cwauthor{Predefined author comment.}
+
+\marginstrue\cwauthor{Predefined author comment.}\marginsfalse
 \cweditor[Selected phrase]{Predefined editor comment.}
 \alice{Ordinary comment.}
 \alice[Selected passage]{Attached ordinary comment.}
@@ -4286,6 +4330,9 @@ Another request uses the Portuguese alias.\favorcitar[Confirm the source.]
 \begin{cwdraft}[Alternative explanation]
 This provisional paragraph appears only with drafts enabled.
 \end{cwdraft}
+\begin{rascunho}[Portuguese draft alias]
+The complete Portuguese alias has the same mode policy.
+\end{rascunho}
 \cwsubject{Motivation}
 \cwassunto{Subject through a historical alias}
 \cwmain{The editorial lifecycle is separate from document content.}

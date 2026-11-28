@@ -23,6 +23,15 @@ python tools/build-docs.py
 
 The DTX is the unique source for current documentation and generated examples. The default builder requires LuaLaTeX, Biber and MakeIndex. `--bibtex` explicitly selects biblatex's alternate backend and records it; never describe that execution as a Biber run. The build record stores package/source hashes, commands and failures. Generated PDFs alone are not proof of a clean source-generation check.
 
+## Regression and defect reproductions
+
+```sh
+python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/regression
+python tests/v2/defects.py --output cw-test-runs/defects
+```
+
+The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
+
 ## Baseline characterization
 
 ```sh

@@ -9,7 +9,7 @@
 %% Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br).
 %% Distributed under the MIT License.
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-alpha.1}
+\def\cw@version{v2.0-alpha.2}
 \ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
 \newcommand{\coopwritingversion}{\cw@version}%
 \newcommand{\printcoopwritingversion}{coop-writing v. \coopwritingversion}%
@@ -226,7 +226,6 @@
 %% footnote indicador e rótulo
 \newcommand\cw@foot[3]%
 {%
-
 \footnotetext[\arabic{cwnotecounter}]%
 {%
 {\scshape{\textcolor{\cw@currentcolor}{#2}}%
@@ -242,10 +241,8 @@
 \newcommand{\cw@beforemarksymbol}{}%
 \newcommand{\cwsetcommwarn}[1]{\def\cw@beforemarksymbol{#1}}%
 \newcommand\cw@footnote[3]{%
-
 \textcolor{\cw@currentcolor}{\cw@beforemarksymbol\cw@mark{\arabic{cwnotecounter}}}%
 \cw@foot{#1}{#2}{#3}%
-
 }%
 \newcommand\cw@margin[1]{%
 \ifmargins%
@@ -259,7 +256,18 @@
 \cw@footnote{#1}{#2}{#3}%
 \ifednotebookmarks%
 \@ifundefined{belowpdfbookmark}{}{%
-\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}}%
+\begingroup
+\@ifundefined{pdfstringdefPreHook}{}{%
+  \let\cw@savedPDFHook\pdfstringdefPreHook
+  \def\pdfstringdefPreHook{%
+    \cw@savedPDFHook
+    \let\sout\@firstofone \let\xout\@firstofone
+    \let\hl\@firstofone \let\ul\@firstofone
+    \let\uline\@firstofone \let\uuline\@firstofone
+    \let\uwave\@firstofone}%
+}%
+\belowpdfbookmark{#2: #1}{cwnotepdfbm.\thecwnotecounter}%
+\endgroup}%
 \fi%
 \fi}%
 \newcommand\cw@note[4]% text, type, label, margin
@@ -504,6 +512,7 @@
 \fi%
 \newcommand{\cwsetdraftcolor}[1]{\def\cor@hldraft{#1}}
 \ExplSyntaxOn
+\bool_new:N \l__cw_entity_registered_bool
 \prop_new:N \g__cw_entity_state_prop
 \prop_new:N \g__cw_entity_kind_prop
 \prop_new:N \g__cw_entity_decision_prop
@@ -543,12 +552,14 @@
   }
 \cs_new_protected:Npn \__cw_entity_register:nnn #1#2#3
   {
+    \bool_set_false:N \l__cw_entity_registered_bool
     \tl_if_blank:nTF {#1}
       {\int_gincr:N \g__cw_invalid_data_int \msg_error:nn {coop-writing}{invalid-entity}}
       {
         \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
           {\int_gincr:N \g__cw_invalid_data_int \msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
           {
+            \bool_set_true:N \l__cw_entity_registered_bool
             \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#3}
             \prop_gput:Nnn \g__cw_entity_kind_prop {#1}{#2}
             \seq_gput_right:Nn \g__cw_entity_ids_seq {#1}
@@ -673,6 +684,8 @@
 \cs_new_protected:Npn \__cw_render_labeled_comment:nnnnnn #1#2#3#4#5#6
   {
     \__cw_entity_register:nnn {#5}{comment}{#6}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#2}
     \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showcomentario
@@ -680,6 +693,7 @@
         {\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}
         {\cw@commentcore{#1}{\__cw_deferred_marker:n {#5}#2}{#3}{#4}{#5}}
     \else #1\fi
+      }{#1}
   }
 \renewcommand{\cw@commentLabeled}[5][]
   {\__cw_render_labeled_comment:nnnnnn {#1}{#2}{#3}{#4}{#5}{open}}
@@ -722,12 +736,15 @@
 \newcommand{\cw@labeledsuggestion}[6][]
   {
     \__cw_entity_register:nnn {#6}{suggestion}{open}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#6}{#1}
     \prop_gput:Nnn \g__cw_entity_old_prop {#6}{#4}
     \prop_gput:Nnn \g__cw_entity_new_prop {#6}{#5}
     \prop_gput:NnV \g__cw_entity_owner_prop {#6}\l__cw_creator_tl
     \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
       {\__cw_entity_render_state:n {#6}}
+      }{#4}
   }
 \ExplSyntaxOff
 \ExplSyntaxOn
@@ -804,6 +821,8 @@
 \cs_new_protected:Npn \__cw_task:nnnnn #1#2#3#4#5
   {
     \__cw_entity_register:nnn {#5}{task}{open}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {
     \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#4}
     \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showtodo
@@ -811,6 +830,7 @@
         {\cw@commentcore{}{\sout{\__cw_text:nn {kind}{task}:~#4}}{#2}{#3}{#5}}
         {\cw@commentcore{}{\__cw_deferred_marker:n {#5}\__cw_text:nn {kind}{task}:~#4}{#2}{#3}{#5}}
     \fi
+      }{}
   }
 \cs_new_eq:NN \cw@task \__cw_task:nnnnn
 \NewDocumentCommand \cwtask {mm}{\__cw_task:nnnnn {}{orange}{\__cw_text:nn {label}{todo}}{#1}{#2}}
@@ -963,7 +983,7 @@
       }
   }
 \cs_new_protected:Npn \__cw_plan_apply:
-  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_gset_eq:cc {##1}{##2} } }
+  { \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} } }
 \NewDocumentCommand \cwloadaliases { m }
   {
     \seq_if_in:NnTF \g__cw_languages_seq {#1}
@@ -972,7 +992,6 @@
   }
 \cs_new_protected:Npn \__cw_load_aliases:n #1
   {
-    \group_begin:
     \bool_set_true:N \l__cw_valid_bool
     \prop_clear:N \l__cw_alias_plan_prop
     \seq_map_inline:Nn \g__cw_authors_seq { \__cw_plan_author:nn {##1}{#1} }
@@ -986,9 +1005,8 @@
       {
         \__cw_plan_apply:
         \seq_if_in:NnF \g__cw_alias_languages_seq {#1}
-          { \seq_gput_right:Nn \g__cw_alias_languages_seq {#1} }
+          { \seq_put_right:Nn \g__cw_alias_languages_seq {#1} }
       }
-    \group_end:
   }
 \prop_new:N \g__cw_author_color_prop
 \prop_new:N \g__cw_author_name_prop
@@ -1218,8 +1236,9 @@
         {\cw@comment[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}}
        \cwdefineoperation{#1r}{O{} m m}
         {\cw@commentLabeled[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}{##3}
-         \prop_if_in:NnF \g__cw_entity_category_prop {##3}
-          {\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#1}}}}
+         \bool_if:NT \l__cw_entity_registered_bool
+          {\prop_if_in:NnF \g__cw_entity_category_prop {##3}
+            {\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#1}}}}}
   }
 \NewDocumentCommand \cwdefer {m}{\__cw_entity_decide:nnnn {#1}{deferred}{}{}}
 \cs_new_protected:Npn \__cw_entity_matches:n #1
@@ -1409,7 +1428,9 @@
 \cs_new_protected:Npn \__cw_validate_date:n #1
   {\tl_if_blank:nF {#1}
     {\regex_extract_once:nnNTF {\A([0-9]{4})-([0-9]{2})-([0-9]{2})\Z}{#1}\l_tmpa_seq
-      {\int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {3}}
+      {\int_compare:nNnT {\seq_item:Nn \l_tmpa_seq {2}} < {1}
+        {\__cw_meta_error:n {#1}}
+       \int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {3}}
        \int_set:Nn \l_tmpb_int {\seq_item:Nn \l_tmpa_seq {4}}
        \int_compare:nNnTF {\l_tmpa_int} < {1}{\__cw_meta_error:n {#1}}
         {\int_compare:nNnTF {\l_tmpa_int}>{12}{\__cw_meta_error:n {#1}}
@@ -1552,7 +1573,8 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
     \renewcommand\Cw@note[3]{}\renewcommand\cw@margin[1]{}
   \fi
 \fi
-\let\rascunho=\cwdraft%
+\NewDocumentEnvironment{rascunho}{O{} +b}
+  {\begin{cwdraft}[#1]#2\end{cwdraft}}{\ignorespacesafterend}
 \let\cwassunto=\cwsubject%
 \let\favorcitar=\pleasecite%
 \let\cwautor=\cwnamedef%

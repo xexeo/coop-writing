@@ -13,7 +13,8 @@
 \usepackage[hidelinks]{hyperref}
 \providecommand\CWMode{editing}
 \expandafter\PassOptionsToPackage\expandafter{\CWMode}{coop-writing}
-\usepackage[nopdfbookmarks]{coop-writing}
+\usepackage{coop-writing}
+\marginsfalse
 \cwdefineoperation{review}{m}{\cwreply{#1}{Reviewed by \cwcontributorname.}}
 \cwnamedef{alice}{red}{Alice Smith}
 \cwdefinecommenttype{evidence}{Evidence needed}
@@ -42,15 +43,16 @@
 \title{\textsf{coop-writing} \coopwritingversion\\Exemplo Máximo Funcional (PT-BR)}
 \author{Geraldo Xexéo}\date{}
 \begin{document}\selectlanguage{brazilian}\maketitle
-Os bookmarks editoriais estão desabilitados neste exemplo porque notas formatadas, inclusive texto tachado, não são confiavelmente seguras como strings de PDF.
 
 \section{Objetivo e reprodução}
 Este exemplo executável exercita os serviços editoriais públicos e as interfaces históricas, sem constituir um manuscrito para submissão.
 A versão é \coopwritingversion; a identificação completa é \printcoopwritingversion.
 UTF-8: Xexéo, informação, ação, naïve, façade.
 \section{Comentários e sugestões históricos}
+Somente a primeira nota usa rótulo marginal neste exemplo denso de API; as seguintes mantêm suas marcas no texto, notas de rodapé e bookmarks sem sobrecarregar a margem.
 
-\cwauthor{Predefined author comment.}
+
+\marginstrue\cwauthor{Predefined author comment.}\marginsfalse
 \cweditor[Selected phrase]{Predefined editor comment.}
 \alice{Ordinary comment.}
 \alice[Selected passage]{Attached ordinary comment.}
@@ -146,6 +148,9 @@ Another request uses the Portuguese alias.\favorcitar[Confirm the source.]
 \begin{cwdraft}[Alternative explanation]
 This provisional paragraph appears only with drafts enabled.
 \end{cwdraft}
+\begin{rascunho}[Portuguese draft alias]
+The complete Portuguese alias has the same mode policy.
+\end{rascunho}
 \cwsubject{Motivation}
 \cwassunto{Subject through a historical alias}
 \cwmain{The editorial lifecycle is separate from document content.}
