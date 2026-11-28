@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage[editing]{coop-writing}
+\cwnamedef{alice}{red}{Alice}
+\cwdefinecommenttype{evidence}{Evidence needed}
+\cwdefinelanguage{french}{
+  suffix/evidence=preuve,
+  suffix/evidencer=preuver,
+  category/evidence=Preuve requise
+}
+\cwloadaliases{french}
+\cwnamedef{bob}{blue}{Bob}
+\begin{document}
+\typeout{CW-TEST-VERSION: \coopwritingversion}
+\aliceevidencer[CLAIMONE]{EXPLANATIONONE}{evidence-one}
+{\cwsetlanguage{french}
+\bobpreuver[CLAIMTWO]{EXPLANATIONTWO}{evidence-two}}
+\aliceevidence{EXPLANATIONTHREE}
+References: \ref{cw:evidence-one}, \ref{cw:evidence-two}.
+\listofcomments
+\end{document}

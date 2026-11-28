@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.16}
+%<package>\def\cw@version{v2.0-dev.17}
 %<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
@@ -924,7 +924,9 @@
 % Register the category before defining its translated suffix and
 % activating the language. For example, |suffix/evidence=preuve|
 % adds |\alicepreuve| when that language is activated.
-% The category text itself is fixed in this increment.
+% Each category also generates a labeled variant with suffix |r|.
+% To translate its display prefix, register |category/evidence| in
+% the language definition. The declaration supplies the fallback.
 % See Section~\ref{impl:commenttypes} for the registration mechanism.
 %
 % \subsection{Defining Additional Languages}
@@ -2231,11 +2233,14 @@
         \str_case:VnF \l_tmpa_tl
           {
             {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {category}{\prop_if_in:NVF \g__cw_comment_types_prop \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {suffix}{\clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
           }
           {\__cw_translation_error:n {#1}}
-        \str_if_eq:VnF \l_tmpa_tl {text}
+        \bool_lazy_and:nnT
+          { ! \str_if_eq_p:Vn \l_tmpa_tl {text} }
+          { ! \str_if_eq_p:Vn \l_tmpa_tl {category} }
           {
             \regex_match:nnF {\A [A-Za-z]+ \Z} {#2}
               {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#2}}
@@ -2390,14 +2395,36 @@
 % and before activating the corresponding language. Category display
 % prefixes are currently fixed at declaration; their localization is
 % a separate extension. The canonical suffix cannot be redeclared.
+% The category constructor installs both ordinary and labeled commands.
+% The labeled variant delegates to the existing reference-aware renderer
+% and preserves its optional selection, annotation, and label signature.
+% The active presentation language is scoped by ordinary TeX grouping.
+% A category translation is looked up when its command is expanded;
+% the declaration supplies the fallback. The translation parser accepts
+% category keys only for registered categories, and unlike command aliases,
+% presentation translations can be revised after alias activation.
 %    \begin{macrocode}
 \prop_new:N \g__cw_author_color_prop
 \prop_new:N \g__cw_author_name_prop
 \prop_new:N \g__cw_comment_types_prop
+\tl_new:N \l__cw_presentation_language_tl
+\tl_set:Nn \l__cw_presentation_language_tl {english}
+\cs_new:Npn \__cw_category_text:nn #1#2
+  {
+    \prop_if_in:NeTF \g__cw_translations_prop
+      {\l__cw_presentation_language_tl/category/#1}
+      {\prop_item:Ne \g__cw_translations_prop
+        {\l__cw_presentation_language_tl/category/#1}}
+      {#2}
+  }
+\cs_generate_variant:Nn \prop_if_in:NnTF { NeTF }
+\cs_generate_variant:Nn \prop_item:Nn { Ne }
 \cs_new_protected:Npn \__cw_define_typed_comment:nnnnn #1#2#3#4#5
   {
     \cw@defineauthorcommand{#1#2}{2}
-      {\cw@comment[##1]{#3:~##2}{#4}{#5}}
+      {\cw@comment[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}}
+    \cw@defineauthorcommand{#1#2r}{3}
+      {\cw@commentLabeled[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}{##3}}
   }
 \cs_generate_variant:Nn \__cw_define_typed_comment:nnnnn { nnnVV }
 \cs_new_protected:Npn \__cw_install_type_for_author:nnn #1#2#3
@@ -2411,19 +2438,24 @@
     \bool_set_true:N \l__cw_valid_bool
     \regex_match:nnF {\A [A-Za-z]+ \Z} {#1}
       {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1}}
-    \clist_if_in:NnT \g__cw_suffixes_clist {#1}
-      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
+    \clist_map_inline:nn {#1,#1r}
+      {
+        \clist_if_in:NnT \g__cw_suffixes_clist {##1}
+          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
+      }
     \str_if_eq:nnT {#1}{troca}
       {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
     \seq_map_inline:Nn \g__cw_authors_seq
       {
         \cs_if_exist:cT {##1#1}
           {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1}}
+        \cs_if_exist:cT {##1#1r}
+          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1r}}
       }
     \bool_if:NT \l__cw_valid_bool
       {
         \prop_put:Nnn \g__cw_comment_types_prop {#1}{#2}
-        \clist_put_right:Nn \g__cw_suffixes_clist {#1}
+        \clist_put_right:Nn \g__cw_suffixes_clist {#1,#1r}
         \seq_map_inline:Nn \g__cw_authors_seq
           {\__cw_install_type_for_author:nnn {##1}{#1}{#2}}
       }
@@ -2504,6 +2536,7 @@
   }
 \cs_new_protected:Npn \__cw_set_language:n #1
   {
+    \tl_set:Nn \l__cw_presentation_language_tl {#1}
     \__cw_set_text:nnn {#1}{draft-title}{cwdrafttitle}
     \__cw_set_text:nnn {#1}{comments-title}{cwcommentstitle}
     \__cw_set_text:nnn {#1}{subjects-title}{cwsubjtitle}

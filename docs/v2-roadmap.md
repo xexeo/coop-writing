@@ -83,3 +83,7 @@ Em português: este incremento introduz o registro extensível de traduções e 
 ### Development 2.0-dev.16
 
 Introduce `\cwdefinecommenttype{suffix}{display-prefix}` for personalized comment categories. Register categories before declaring their translated suffixes; both existing and subsequent public authors receive the canonical operation. Category display prefixes are fixed for now. The implementation extends the existing author registry and renderer; it does not yet provide a general operation registry, labeled category commands, or persistent entities. The new fixture is `tests/v2/comment-types.tex`. Integrated compilation remains pending; this commit is an unvalidated development increment.
+
+### Development 2.0-dev.17
+
+Categories now generate ordinary and labeled personalized commands (`evidence` and `evidencer`). Their suffixes are independently translatable, and `category/evidence` translates the displayed prefix with the declaration as fallback. Explicit presentation-language selection controls category lookup; automatic Babel category selection is not yet implemented. Category names must be registered before translations. Added `tests/v2/comment-types-localized.tex`. Compilation and regression are pending; implementation-first increment.
