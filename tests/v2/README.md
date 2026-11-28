@@ -28,9 +28,19 @@ The DTX is the unique source for current documentation and generated examples. T
 ```sh
 python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/regression
 python tests/v2/defects.py --output cw-test-runs/defects
+python tests/v2/options.py --output cw-test-runs/options
+python tests/v2/manual.py --output cw-test-runs/manual-examples
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
+
+## Exhaustive policy and tutorial checks
+
+`options.py` extracts the actual option-processing section from the generated style. It executes all 32,768 canonical sets plus 40 explicit loading-option cases in forward and reverse order, comparing the resulting Boolean state with the documented precedence contract. It isolates each execution and resets the kernel option list and package-end hook as the real package loader does. These 65,616 policy executions do not load the full package or render separate manuscript PDFs; they complement the 1,212 standard rendering configurations.
+
+`manual.py` reads the marked complete verbatim examples directly from the DTX, then compiles them with all three engines and checks their resulting entity states. It also compiles the extension example and checks all 34 source/destination state pairs per engine, including replies that preserve state. The transition-contract fixture uses clean rendering to avoid creating dozens of irrelevant margin floats; the tutorial examples retain their documented modes.
+
+The PDF-text analyzer removes only synthetic contributor margin labels and line-end hyphenation when recognizing API sentinel words. This prevents genuine manuscript text from being misclassified when PDF extraction interleaves margin marks with a broken word; transparency comparisons retain the original extraction.
 
 ## Baseline characterization
 
@@ -47,4 +57,4 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 
 ## Remaining validation
 
-Test real BibLaTeX/Biber databases, current OpenType LuaLaTeX, minimum-kernel behavior, complex selections/moving arguments, full class interoperability, decision-cache changes/removal, clean-mode PDF/auxiliary privacy and alias collisions. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.
+Extend real bibliography and publisher-class scenarios beyond the passed native LuaLaTeX/Biber manual build and standard matrix. Validate the exact minimum kernel, more complex selections/moving arguments, per-set full-PDF coverage and additional privacy cases. External CoppeTeX remains blocked by its unchanged maximal example; do not report those failed controls as a candidate defect. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.

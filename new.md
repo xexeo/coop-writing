@@ -12,5 +12,7 @@ Regression update to alpha.1. The frozen feature scope is unchanged.
 - Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
 - Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
 - Add targeted reproductions and a broader candidate compilation/output-contract runner.
+- Expand the manual into a guided narrative with verbatim examples, four workflow/state diagrams and executable tutorial/state-contract checks.
+- Validate native LuaLaTeX/Biber documentation, all 1,212 standard configurations and 65,616 option-policy cases; distinguish upstream CoppeTeX control failure from candidate regression.
 
 The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.

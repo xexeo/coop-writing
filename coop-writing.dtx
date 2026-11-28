@@ -21,6 +21,8 @@
 \selectlanguage{english}
 \usepackage[a4paper,left=29mm,right=20mm,top=23mm,bottom=24mm]{geometry}
 \usepackage{longtable,booktabs,array,tabularx}
+\usepackage{tikz,placeins}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage{csquotes}
 \ifdefined\CWDocBibTeX
   \usepackage[backend=bibtex,style=alphabetic,natbib=true]{biblatex}
@@ -40,6 +42,9 @@
 \setlength\LTpre{.5em}
 \setlength\LTpost{.8em}
 \renewcommand\MacroFont{\ttfamily\fontsize{6.8}{8}\selectfont}
+\AddToHook{env/verbatim/begin}{%
+  \samepage
+  \renewcommand\MacroFont{\ttfamily\small}}
 \makeatletter
 \def\verbatim@font{\normalfont\ttfamily\footnotesize}
 \makeatother
@@ -116,6 +121,22 @@
 % \end{abstract}
 % \tableofcontents
 %
+% \section{Reading the manual and choosing a workflow}\label{guide:reading}
+% Collaborative revision involves two related decisions: which passage belongs in the manuscript, and which editorial information a particular reader should see.
+% The package keeps these decisions separate so that collaborators can discuss a proposal in an annotated copy and subsequently produce a submission copy from the same source.
+% An editorial mode chooses the presentation for a compilation, whereas an identified entity records the disposition of a particular comment, suggestion or task.
+% Consequently, changing the mode does not, by itself, resolve comments or record acceptance of proposals.
+%
+% For a first project, follow the complete example in Section~\ref{guide:start}, then use the mode descriptions in Section~\ref{guide:modes} to choose the intended output.
+% Once the team needs decisions that can be inspected or checked before submission, introduce stable identifiers and follow the state diagrams in Section~\ref{guide:states}.
+% Replies and assignments then provide the discussion context, while the reports and submission checks turn those records into a practical review queue.
+% The later reference tables retain the full signatures so that an experienced user can locate an individual command without repeating the tutorial.
+%
+% The examples use Alice as the contributor who proposes changes and Bob as a collaborator who reviews them.
+% Their names and colors describe the example project; the prefixes \texttt{alice} and \texttt{bob} are the actual identifiers stored by the package.
+% A complete example includes its document class and document environment, whereas a body fragment explicitly assumes the contributor declarations introduced in the first example.
+% This distinction matters because contributor declarations create commands and should normally be placed in the preamble before those commands are used.
+%
 % \section{Installation and first use}\label{guide:start}
 % The package runs from the single generated file \texttt{coop-writing.sty}.
 % Place it beside the main document or in a directory searched by TeX, and keep the selected version with the project for reproducibility.
@@ -140,6 +161,20 @@
 % Compile again when the package requests another pass.
 % A decision written after an entity can affect its earlier rendering through the auxiliary decision snapshot, so a clean build can need three passes to settle decisions and ordinary references.
 % The source remains an editorial record even when the resulting PDF hides annotations.
+%
+% The example starts by creating a comment on a selected sentence, then proposes a replacement and records Bob's acceptance.
+% As a result, the accepted replacement uses the new wording even if the global mode would ordinarily preserve undecided text.
+% The task is a separate record: its assignee and deadline organize the work, but neither metadata field marks it as completed.
+% Since that task remains open, a strict submission compilation would still report pending work until a collaborator resolves it.
+%
+% A minimal compile command is shown below for LuaLaTeX; the same document can instead be compiled with pdfLaTeX or XeLaTeX.
+% Repeat the selected command until rerun diagnostics disappear, especially after adding, changing or removing a decision below its target.
+% The additional passes reconcile earlier rendering with later decisions; they do not constitute additional editorial decisions.
+% \begin{verbatim}
+% lualatex -interaction=nonstopmode -halt-on-error manuscript.tex
+% lualatex -interaction=nonstopmode -halt-on-error manuscript.tex
+% lualatex -interaction=nonstopmode -halt-on-error manuscript.tex
+% \end{verbatim}
 %
 % \subsection{The documented source and generated files}\label{guide:generation}
 % \texttt{coop-writing.dtx} is the unique editable source for the package and its current documentation.
@@ -176,6 +211,59 @@
 % An insertion has an empty original passage and a removal has an empty proposed passage.
 % See Section~\ref{guide:states} for the complete state contract.
 %
+% \subsection{From an annotated draft to a submission copy}\label{guide:modeflow}
+% Figure~\ref{fig:mode-workflow} presents a typical production workflow rather than a runtime state machine.
+% Each box denotes a separate compilation configuration selected in the preamble; the arrows describe the team's decision to build another kind of copy.
+% For example, an author can return from submission preparation to editing to address a new review, because no principal mode is an irreversible terminal state.
+% The package also permits direct compilation in any mode, so the route through \texttt{submit} is a useful working practice rather than a required intermediate step.
+%
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  mode/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=1.1cm,fill=blue!5},
+%  edge/.style={->,thick},every edge/.append style={align=center},
+%  note/.style={font=\footnotesize,align=center,fill=white,inner sep=2pt}]
+% \node[mode] (edit) at (0,0) {\texttt{editing}\\Discuss and revise};
+% \node[mode] (submit) at (0,-2.6) {\texttt{submit}\\Prepare protected copy};
+% \node[mode] (publish) at (-3,-5.1) {\texttt{publish}\\Keep undecided original};
+% \node[mode] (accepting) at (3,-5.1) {\texttt{acceptingpublish}\\Use undecided proposal};
+% \draw[edge] (edit) to[bend right=20] node[note,left]{Prepare\\submission} (submit);
+% \draw[edge] (submit) to[bend right=20] node[note,right]{Further\\revision} (edit);
+% \draw[edge] (submit) -- node[note,above left]{Choose conservative\\publication policy} (publish);
+% \draw[edge] (submit) -- node[note,above right]{Choose proposal-based\\publication policy} (accepting);
+% \end{tikzpicture}
+% \caption{Typical changes of compilation mode. Explicit entity decisions apply in every box; deferred suggestions keep the original text in every clean output.}
+% \label{fig:mode-workflow}
+% \end{figure}
+% \FloatBarrier
+%
+% To produce the next copy, replace the package option in the main source and compile again.
+% Only one of the following package-loading lines belongs in a given document; the block presents alternatives rather than four successive loads.
+% In particular, \texttt{acceptingpublish} supplies a rendering default for open suggestions and does not create an acceptance record for each of them.
+% An open suggestion therefore remains pending for submission verification even when its proposed passage appears in that publication copy.
+% \begin{verbatim}
+% % Choose exactly one line for the current compilation:
+% \usepackage[editing]{coop-writing}
+% % \usepackage[submit]{coop-writing}
+% % \usepackage[publish]{coop-writing}
+% % \usepackage[acceptingpublish]{coop-writing}
+% \end{verbatim}
+%
+% A short replacement makes the distinction observable.
+% Assuming Alice has already been declared, the following body fragment shows both passages in editing mode, the original in ordinary publication, and the proposal in accepting publication.
+% If Bob subsequently accepts \texttt{estimate01}, the proposal is selected in every mode; if he defers it instead, all clean modes keep the original.
+% Thus the team can choose a convenient preview policy without losing the explicit record of which proposals are actually settled.
+% \begin{verbatim}
+% \aliceswapr[Align the wording with the measured result]
+%   {The method always improves accuracy.}
+%   {The method improved accuracy in this experiment.}
+%   {estimate01}
+% % Choose a decision when the discussion is complete:
+% % \bobaccept{estimate01}
+% % \bobreject[The original wording is supported.]{estimate01}
+% % \bobdefer{estimate01}
+% \end{verbatim}
+%
 % \subsection{Complete option reference}
 % \begin{longtable}{@{}p{.30\linewidth}p{.62\linewidth}@{}}
 % \toprule Option & Effect\\\midrule\endhead
@@ -204,12 +292,39 @@
 % These different precedences are retained for compatibility, so new documents should select one mode.
 % Section~\ref{impl:policy} describes the centralized visibility policy.
 %
+% Feature switches are useful when a project needs a limited annotation layer rather than a complete editorial mode.
+% For example, the first configuration below displays comments without enabling every editing aid, while the second keeps full editing behavior but suppresses editorial bookmarks.
+% In contrast, combining \texttt{publish} with \texttt{comments} does not reopen editorial output, because the clean-mode visibility policy takes precedence over feature switches.
+% This precedence allows the submission configuration to suppress annotations consistently even when legacy sources carry additional options.
+% \begin{verbatim}
+% % Alternative configurations for separate compilations:
+% \usepackage[comments]{coop-writing}
+% % \usepackage[editing,nopdfbookmarks]{coop-writing}
+% % \usepackage[publish,comments]{coop-writing} % comments hidden
+% \end{verbatim}
+%
 % \section{Contributors and comments}\label{sec:edcom}\label{sec:create}
 % \DescribeMacro{\cwnamedef}
 % Declare a contributor with \verb|\cwnamedef{prefix}{color}{display name}|.
 % The prefix identifies the contributor in filters, decisions and CSV data; a display name such as ``Alice Smith'' is presentation content rather than an identifier.
 % Use ASCII letters for public contributor prefixes, and declare families at the top level of the preamble.
 % The predefined families are \verb|\cwauthor| and \verb|\cweditor|.
+%
+% The declaration creates a family of related commands rather than a single comment macro.
+% For instance, Alice's ordinary comment command is \texttt{\string\alice}, and her identified comment command is \texttt{\string\alicer}; the final \texttt{r} introduces the identifier argument without changing the optional selected passage.
+% Use the ordinary form for a temporary margin observation, and use the identified form when the team needs replies, decisions, reports or submission verification.
+% Because the selected passage belongs to the manuscript, it remains visible when a comment is hidden; the editorial explanation itself disappears in clean output.
+% \begin{verbatim}
+% % Preamble:
+% \cwnamedef{alice}{red}{Alice Smith}
+% \cwnamedef{bob}{blue}{Bob Jones}
+% % Document body:
+% \alice[The model uses a fixed threshold.]{Check this assumption.}
+% \alicer[The model uses a fixed threshold.]
+%   {Provide the calibration procedure.}{threshold01}
+% \bobreply{threshold01}{The procedure is now in Section 3.}
+% \bobresolve{threshold01}
+% \end{verbatim}
 %
 % The following table uses \texttt{alice} as the declared prefix.
 % Bracketed arguments are optional and default to empty; argument order is preserved from the historical API.
@@ -249,6 +364,19 @@
 % The category declaration is the final display fallback after the selected and English translations.
 % Section~\ref{impl:commenttypes} explains category installation through the operation registry.
 %
+% A category is especially useful when similar review requests recur throughout a long manuscript.
+% Defining an evidence category once gives the team a recognizable command and makes identified evidence requests available to a category-filtered report.
+% The following example separates that reusable preamble declaration from the actual body request; the final report then lists evidence work without collecting unrelated comments.
+% The category names remain canonical values even when their displayed prefixes are translated.
+% \begin{verbatim}
+% % Preamble, before the document body:
+% \cwdefinecommenttype{evidence}{Evidence needed}
+% % Body, after declaring the contributor families:
+% \aliceevidencer[The effect generalizes to other tasks.]
+%   {Add an independent replication.}{replication01}
+% \cwreport[category=evidence,state=open]
+% \end{verbatim}
+%
 % \section{Entities, decisions and rendering}\label{guide:states}
 % A tracked entity has a nonempty, unique identifier, a canonical kind, an initial state and optionally a decision.
 % Kinds are \texttt{comment}, \texttt{suggestion} and \texttt{task}; identifiers are shared across kinds, so reusing an identifier is an error.
@@ -281,6 +409,72 @@
 % A valid later decision replaces an earlier one, so a resolved comment can be reopened and an accepted suggestion can subsequently be rejected.
 % Generic decisions record an empty actor, whereas personalized decisions record the canonical contributor prefix.
 %
+% \subsection{State diagrams and decision rules}\label{guide:state-diagrams}
+% Figures~\ref{fig:comment-states} and~\ref{fig:suggestion-states} show common paths through the two lifecycle families.
+% The word ``discussion'' is deliberately placed on a self-loop: adding a reply records information while preserving the current state.
+% Likewise, assigning a task or changing its priority does not resolve it, because organizational metadata and editorial completion answer different questions.
+% The transition table following the figures gives the complete rule, including valid replacements of earlier decisions that are omitted from the diagrams to keep the usual paths readable.
+%
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  state/.style={draw,ellipse,align=center,minimum width=2.1cm,minimum height=.9cm,fill=blue!5},
+%  label/.style={font=\footnotesize,fill=white,inner sep=2pt},every path/.style={thick}]
+% \node[state] (open) at (0,0) {\texttt{open}};
+% \node[state] (resolved) at (5,0) {\texttt{resolved}};
+% \node[state] (deferred) at (2.5,-2.7) {\texttt{deferred}};
+% \draw[->] (open) to[bend left=16] node[label,above]{\texttt{resolve}} (resolved);
+% \draw[->] (resolved) to[bend left=16] node[label,below]{\texttt{reopen}} (open);
+% \draw[->] (open) to[bend right=16] node[label,left]{\texttt{defer}} (deferred);
+% \draw[->] (deferred) to[bend right=16] node[label,right]{\texttt{reopen}} (open);
+% \draw[->] (deferred) -- node[label,right]{\texttt{resolve}} (resolved);
+% \draw[->] (open) to[loop above] node[label,above]{reply: discussion} (open);
+% \end{tikzpicture}
+% \caption{Typical comment and task lifecycle. Replies leave the state unchanged, and resolved items can be reopened when further work is needed.}
+% \label{fig:comment-states}
+% \end{figure}
+% \FloatBarrier
+%
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  state/.style={draw,ellipse,align=center,minimum width=2.2cm,minimum height=.9cm,fill=blue!5},
+%  label/.style={font=\footnotesize,fill=white,inner sep=2pt},every path/.style={thick}]
+% \node[state] (open) at (0,0) {\texttt{open}};
+% \node[state] (deferred) at (0,-2.3) {\texttt{deferred}};
+% \node[state] (accepted) at (-3,-4.5) {\texttt{accepted}};
+% \node[state] (rejected) at (3,-4.5) {\texttt{rejected}};
+% \draw[->] (open) to[bend right=15] node[label,left]{\texttt{defer}} (deferred);
+% \draw[->] (deferred) to[bend right=15] node[label,right]{\texttt{reopen}} (open);
+% \draw[->] (open) to[bend right=40] node[label,left]{\texttt{accept}} (accepted);
+% \draw[->] (open) to[bend left=40] node[label,right]{\texttt{reject}} (rejected);
+% \draw[->] (deferred) -- node[label,above left]{\texttt{accept}} (accepted);
+% \draw[->] (deferred) -- node[label,above right]{\texttt{reject}} (rejected);
+% \draw[->] (accepted.west) -- (-5,-4.5) -- node[label,left]{\texttt{reopen}} (-5,0) -- (open.west);
+% \draw[->] (rejected.east) -- (5,-4.5) -- node[label,right]{\texttt{reopen}} (5,0) -- (open.east);
+% \draw[->] (open) to[loop above] node[label,above]{reply: discussion} (open);
+% \end{tikzpicture}
+% \caption{Typical suggestion lifecycle. Acceptance selects the proposal, rejection selects the original, and deferral keeps the issue pending.}
+% \label{fig:suggestion-states}
+% \end{figure}
+% \FloatBarrier
+%
+% \begin{longtable}{@{}p{.27\linewidth}p{.20\linewidth}p{.22\linewidth}p{.23\linewidth}@{}}
+% \toprule Entity family & Source state & Decision & Destination\\\midrule\endhead
+% Comment or task & Any valid state & \texttt{resolve} & \texttt{resolved}\\
+% Comment or task & Any valid state & \texttt{reopen} & \texttt{open}\\
+% Comment or task & Any valid state & \texttt{defer} & \texttt{deferred}\\
+% Suggestion & Any valid state & \texttt{accept} & \texttt{accepted}\\
+% Suggestion & Any valid state & \texttt{reject} & \texttt{rejected}\\
+% Suggestion & Any valid state & \texttt{reopen} & \texttt{open}\\
+% Suggestion & Any valid state & \texttt{defer} & \texttt{deferred}\\
+% Any entity & Any valid state & Reply or metadata & Unchanged\\\bottomrule
+% \end{longtable}
+% An accepted suggestion can therefore be rejected directly when new evidence changes the judgment; reopening is helpful for communication but is not a mandatory intermediate state.
+% Similarly, a resolved task can be deferred if the team decides to postpone renewed work.
+% These commands describe the current disposition rather than an immutable audit trail: a later valid decision replaces the stored state, actor and reason as appropriate.
+% If an immutable record of the discussion is needed, retain the source history in the project's version-control system.
+%
 % \begin{verbatim}
 % \alicedefer{discussion01} % a forward decision
 % \alicer{Discuss this interpretation.}{discussion01}
@@ -308,6 +502,18 @@
 % The renderer never silently accepts a deferred suggestion: it selects the original passage in \texttt{submit}, \texttt{publish} and \texttt{acceptingpublish}.
 % Sections~\ref{impl:entities} and \ref{impl:persistence} describe the registries and snapshot algorithm.
 %
+% The following fragment illustrates why the two state queries serve different purposes.
+% On a fresh run, the replacement is encountered before Bob's decision, so its initial rendering may still show an open proposal even though the later query reports \texttt{accepted}.
+% On subsequent runs, the auxiliary snapshot makes that earlier rendering consistent with the saved acceptance.
+% Moving the decision before the declaration avoids this positional delay, while deleting the decision requires recompilation so that the obsolete snapshot is removed.
+% \begin{verbatim}
+% \aliceswapr{the original explanation}{the revised explanation}
+%   {explanation01}
+% \bobaccept{explanation01}
+% Current decision: \cwentitystate{explanation01}.
+% Rendering at this position: \cwentityrenderstate{explanation01}.
+% \end{verbatim}
+%
 % \section{Replies, tasks and metadata}\label{guide:metadata}
 % \DescribeMacro{\cwreply}\DescribeMacro{\cwtask}\DescribeMacro{\cwset}
 % \verb|\cwreply{id}{text}| adds a generic reply to an entity, and \verb|\cwtask{text}{id}| declares a generic tracked task.
@@ -325,6 +531,68 @@
 % \texttt{assignee} & Empty & Canonical registered contributor prefix, checked by submission verification.\\
 % \texttt{due} & Empty & Empty or a real calendar date in \texttt{YYYY-MM-DD} form, with years 0001--9999 and leap-year validation.\\\bottomrule
 % \end{longtable}
+%
+% \subsection{A discussion that leads to a verified change}\label{guide:discussion}
+% A productive review sequence connects a proposal to its justification and to any work required before acceptance.
+% In the complete example below, Alice proposes a more precise sentence, Bob requests the uncertainty interval, and Alice records a task for that supporting work.
+% The reply preserves the suggestion's \texttt{open} state; resolving the task then records completion of the analysis, while Bob's separate acceptance selects the revised manuscript passage.
+% Keeping the task and suggestion under different identifiers makes these two judgments explicit instead of treating a completed calculation as implicit approval of wording.
+%
+% ^^A CWDocExample:discussion
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{alice}{red}{Alice Smith}
+% \cwnamedef{bob}{blue}{Bob Jones}
+% \begin{document}
+% \aliceswapr[Use a claim supported by this experiment]
+%   {The method is universally superior.}
+%   {The method improved accuracy in the evaluated sample.}
+%   {claim02}
+% \bobreply{claim02}{Report the uncertainty interval first.}
+% \alicetaskr{Calculate and report the interval.}{interval02}
+% \cwset{interval02}{assignee=alice,priority=high,
+%   category=analysis,due=2026-12-15}
+% \alicereply{interval02}{The interval is now in the results table.}
+% \aliceresolve{interval02}
+% \alicereply{claim02}{The supporting interval has been added.}
+% \bobaccept{claim02}
+% \cwreport
+% \cwchecksubmission
+% \end{document}
+% \end{verbatim}
+%
+% Figure~\ref{fig:discussion-sequence} follows the same example as a sequence of source-level actions.
+% The registry column shows the state resulting from each action, so the diagram makes clear that a reply does not accept a suggestion and task resolution does not decide the associated wording.
+% The arrows denote commands recorded in the document rather than network messages or permissions enforced by the package.
+% Contributor prefixes identify the recorded actors, but any declared collaborator can issue a valid decision.
+%
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  actor/.style={draw,rounded corners,align=center,text width=2.3cm,minimum height=.7cm,fill=blue!5},
+%  event/.style={font=\footnotesize,align=center,fill=white,inner sep=2pt}]
+% \node[actor] (alice) at (0,0) {Alice\\Proposer};
+% \node[actor] (bob) at (4,0) {Bob\\Reviewer};
+% \node[actor] (registry) at (9,0) {Registry\\Current state};
+% \draw[dashed] (alice.south) -- (0,-5.8);
+% \draw[dashed] (bob.south) -- (4,-5.8);
+% \draw[dashed] (registry.south) -- (9,-5.8);
+% \draw[->,thick] (0,-1.1) -- node[event,above]{Propose replacement: \texttt{claim02 = open}} (9,-1.1);
+% \draw[->,thick] (4,-2.1) -- node[event,above]{Reply: \texttt{claim02} stays \texttt{open}} (9,-2.1);
+% \draw[->,thick] (0,-3.1) -- node[event,above]{Create supporting task: \texttt{interval02 = open}} (9,-3.1);
+% \draw[->,thick] (0,-4.1) -- node[event,above]{Record completed analysis: \texttt{interval02 = resolved}} (9,-4.1);
+% \draw[->,thick] (4,-5.1) -- node[event,above]{Accept: \texttt{claim02 = accepted}} (9,-5.1);
+% \end{tikzpicture}
+% \caption{Discussion and acceptance with separate suggestion and task records. The suggestion remains open until its own acceptance command.}
+% \label{fig:discussion-sequence}
+% \end{figure}
+% \FloatBarrier
+%
+% After the example settles, the report contains one accepted suggestion and one resolved task, with no pending item from these two records.
+% The ordinary manuscript text uses the revised sentence, because its identified acceptance overrides the global undecided-suggestion policy.
+% If the evidence is not ready, replace Bob's acceptance with \texttt{\string\bobdefer\{claim02\}} and leave the analysis task open or deferred as appropriate.
+% The report and submission check will then keep those items visible as pending work rather than presenting postponement as completion.
 %
 % \subsection{Complete entity query reference}
 % These queries are expandable and output their values even in clean modes when explicitly inserted into document text.
@@ -365,6 +633,21 @@
 % Reports and structured lists are suppressed in submission and both publication modes, even if feature options are also supplied.
 % Section~\ref{impl:filters} explains filtering and counting.
 %
+% A practical review meeting usually needs two views of the same registry: a queue of unresolved work and a summary of who created or owns that work.
+% Start with a report after all source decisions, then narrow the list to a contributor or state when discussing individual actions.
+% The following body fragment assumes the declared Alice and Bob families; it shows that Bob can be the assignee of a task created by Alice, so creator and assignee filters answer different questions.
+% The high-priority filter does not include urgent items automatically, because priorities are compared by exact canonical value rather than by an ordered threshold.
+% \begin{verbatim}
+% \alicetaskr{Check the replication data.}{replication-task}
+% \aliceassign{replication-task}{bob}
+% \cwset{replication-task}{priority=high,category=analysis}
+% \alicelist[kind=task]       % created by Alice
+% \bobassigned[state=open]   % assigned to Bob and still open
+% \cwreport[priority=high]   % high only; not urgent
+% \bobresolve{replication-task}
+% \cwlist[state=open]        % this task is no longer included
+% \end{verbatim}
+%
 % \subsection{Historical auxiliary lists}
 % \verb|\listofcomments|, \verb|\listofcitationneeds| and \verb|\listofsubjects| are the traditional numbered lists of rendered annotations.
 % They read \texttt{.ccc}, \texttt{.ccr} and \texttt{.aaa} files, normally need another compilation, and do not apply lifecycle filters.
@@ -391,6 +674,29 @@
 % It does not inspect ordinary prose, PDF metadata, external files, embedded images or unprotected author information.
 % It is an editorial completeness check, not an anonymity certification or a replacement for source and PDF review.
 % Section~\ref{impl:submission} describes the checking pass.
+%
+% A useful preparation sequence is to inspect the annotated report, settle each identified item, and then compile the submission configuration with strict verification enabled.
+% Hiding annotations alone is insufficient, since the package intentionally preserves their registry records in clean modes for this check.
+% The complete example below passes because its comment is resolved and its suggestion is explicitly accepted; commenting out either decision creates pending work and makes a strict submission compilation fail.
+% By placing decisions before their declarations, the example also demonstrates the supported forward-reference form without depending on an earlier rendering snapshot.
+%
+% ^^A CWDocExample:submission
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[submit]{coop-writing}
+% \cwnamedef{alice}{red}{Alice Smith}
+% \cwnamedef{bob}{blue}{Bob Jones}
+% \cwstrictsubmission
+% \begin{document}
+% \bobresolve{source03}
+% \bobaccept{wording03}
+% \alicer[The experiment used 40 participants.]
+%   {Check this count against the dataset.}{source03}
+% \aliceswapr{proves the hypothesis}{supports the hypothesis}
+%   {wording03}
+% \cwchecksubmission
+% \end{document}
+% \end{verbatim}
 %
 % \section{Explicit structured export}\label{guide:export}
 % \DescribeMacro{\cwenableexport}\DescribeMacro{\cwdisableexport}\DescribeMacro{\cwexport}
@@ -433,6 +739,20 @@
 % Files from an earlier editing compilation remain on disk after a later passive compilation; the package does not delete them.
 % Prepare anonymous submissions in a clean output directory and inspect the files actually being distributed.
 % Section~\ref{impl:export} documents serialization and the visibility gate.
+%
+% Place an export after the decisions it should capture, just as a report should follow the records it summarizes.
+% For example, an editing build can produce a metadata snapshot for a review meeting and subsequently produce another snapshot after the meeting's decisions are entered.
+% Because the second call overwrites the same file, retain a copy outside the build directory when separate historical snapshots are required.
+% Choosing \texttt{text=true} adds manuscript and discussion material deliberately; the metadata-only form is usually sufficient for tracking counts, assignments and completion.
+% \begin{verbatim}
+% % Editing-mode body, after declarations and decisions:
+% \cwenableexport
+% \cwexport
+% % Output: manuscript.cw.csv when the job name is manuscript.
+% % To include passages and discussion in that same output file:
+% % \cwexport[text=true]
+% \cwdisableexport
+% \end{verbatim}
 %
 % \section{Languages and translated commands}\label{guide:localization}
 % Document language, editorial presentation language, and command vocabulary are separate settings.
@@ -539,6 +859,28 @@
 % The Brazilian Portuguese quick reference contains the complete generic-name mapping.
 % Sections~\ref{impl:localization} and \ref{impl:dynamiclanguage} explain fallback and activation.
 %
+% For a Portuguese-speaking team, the following complete example combines Portuguese document text, automatic Portuguese presentation and explicitly activated Portuguese command aliases.
+% The metadata keys remain English so that reports and exported data use the same schema across languages.
+% Switching only the presentation to English changes the package's labels and status words, while the contributor name and authored request remain exactly as written.
+% This separation lets a multilingual team standardize commands and data without translating its actual discussion automatically.
+%
+% ^^A CWDocExample:portuguese
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[brazilian]{babel}
+% \usepackage[editing]{coop-writing}
+% \cwloadaliases{portuguese}
+% \cwnamedef{alice}{red}{Alice}
+% \begin{document}
+% \alicerotulo[O experimento utilizou uma amostra local.]
+%   {Explicar o critério de seleção.}{amostra04}
+% \aliceadiar{amostra04}
+% \cwset{amostra04}{priority=high,category=method}
+% \cwreport[state=deferred]
+% {\cwsetlanguage{english}\cwreport[state=deferred]}
+% \end{document}
+% \end{verbatim}
+%
 % \section{Declarative extension operations}\label{guide:operations}
 % \DescribeMacro{\cwdefineoperation}
 % \verb|\cwdefineoperation{suffix}{signature}{implementation}| registers a contributor operation using a standard LaTeX document-command signature.
@@ -560,6 +902,18 @@
 % Declare reusable operations at the top level; declarations inside a group and the commands they install are local to that group.
 % Section~\ref{impl:operations} describes the single factory used for built-in operations and categories.
 %
+% When an extension represents an editorial action, delegation to an existing public service gives it the same lifecycle and visibility rules as the built-in interface.
+% For example, the operation below attaches a contributor-attributed reply instead of writing colored text unconditionally into the manuscript.
+% It therefore preserves the target state and follows the package's reply rendering policy, which makes it more suitable for a submission-aware review action than an arbitrary text macro.
+% Register it in the preamble after contributor declarations, then use its generated command in the body.
+% \begin{verbatim}
+% % Preamble:
+% \cwdefineoperation{reviewreply}{m m}{%
+%   \csname\cwcontributor reply\endcsname{#1}{#2}}
+% % Body; claim02 must be declared in this document:
+% \alicereviewreply{claim02}{The reasoning has been checked.}
+% \end{verbatim}
+%
 % \section{Writing aids and legacy interfaces}\label{guide:legacy}
 % These interfaces remain useful beside the identified workflow, but their output does not imply a tracked editorial lifecycle.
 % The following reference covers the remaining supported commands, environments and presentation hooks.
@@ -573,6 +927,19 @@
 % \verb|\pleasecite[request]| adds an untracked citation-needed note, using the configured default message if the optional request is omitted.
 % \verb|\begin{cwdraft}[title]...\end{cwdraft}| displays a draft block when enabled and discards its body in clean modes.
 % \verb|\cwsetdraftcolor{color}| changes draft highlighting; draft bodies are collected as command arguments and are not suitable for arbitrary verbatim content.
+%
+% Choose a draft block when material should be available to collaborators but should disappear entirely from the submission copy.
+% By contrast, use \texttt{\string\cwmain} for manuscript prose that should remain after its editing emphasis is removed.
+% The fragment below makes that distinction concrete: the exploratory interpretation disappears in a clean mode, whereas the eventual claim remains ordinary manuscript text.
+% The TODO and citation request are convenient writing reminders, but a project that requires completion checks should replace them with identified tasks or comments.
+% \begin{verbatim}
+% \cwtodo{Verify the sample count.}
+% The result differs from earlier estimates.\pleasecite[Add the source.]
+% \begin{cwdraft}[Alternative interpretation]
+% This paragraph explores a possible explanation for the difference.
+% \end{cwdraft}
+% \cwmain{The observed difference depends on the sample.}
+% \end{verbatim}
 %
 % \subsection{Subjects and main ideas}
 % \verb|\cwsubject[color]{text}| displays a subject marker and records it in the subject list when enabled; otherwise it disappears.
@@ -599,6 +966,19 @@
 % Anonymization only acts on explicitly protected material; authors, affiliations, acknowledgments, file names and PDF properties require separate review.
 % The wrapper does not automatically identify personal information elsewhere in a document.
 %
+% Protected text is most useful when the source must support both identified and anonymous copies.
+% The following preamble defines a reusable laboratory name and a readable replacement, while the body explicitly protects a self-identifying phrase.
+% In submission mode the protected forms select their anonymous alternatives; in ordinary publication they retain the identified text.
+% This explicit marking gives authors control over the replacement, while still requiring a separate review of unmarked affiliations, acknowledgments and PDF properties.
+% \begin{verbatim}
+% % Preamble:
+% \cwblind{\projectlab}{Example University Laboratory}{our laboratory}
+% \cwdefanontext{[withheld for review]}
+% % Body:
+% The study was conducted at \projectlab.
+% The data extend \cwanon{our previous project at Example University}.
+% \end{verbatim}
+%
 % \subsection{Conditional files and colors}
 % \verb|\cwinput{editing file}{submit file}{publish file}| selects an input file by mode, and \verb|\cwinclude| has the same three arguments with LaTeX include semantics.
 % \verb|\cwinputediting{file}|, \verb|\cwinputsubmit{file}| and \verb|\cwinputpublish{file}| include only their respective branch; \verb|\cwincludeediting|, \verb|\cwincludesubmit| and \verb|\cwincludepublish| are their include equivalents.
@@ -609,6 +989,16 @@
 % The stack is local to TeX groups, supports nesting, and warns without changing color when empty.
 % These helpers are no-ops when color changes are disabled.
 % The historical \verb|\corleve{color}| expands to an \texttt{xcolor} mixture using the package's lightening factor; prefer the public color setters for document configuration.
+%
+% Conditional files are appropriate when entire passages differ between editorial, review and publication copies.
+% Create the three files named below as ordinary LaTeX fragments, then let the selected principal mode choose one of them.
+% The accepting-publication mode uses the publication branch, so a team that needs separate accepting-publication material must manage that distinction in its own source organization.
+% Using one principal mode avoids the historical mixed-mode precedence differences described in Section~\ref{guide:modes}.
+% \begin{verbatim}
+% % Body; these files must exist in the project:
+% \cwinput{notes-editing.tex}{text-review.tex}{text-publication.tex}
+% \cwinputediting{review-meeting-notes.tex}
+% \end{verbatim}
 %
 % \subsection{Low-level notes and presentation hooks}
 % \verb|\Cwnote[label]{text}| creates an untracked note with the current note label, and \verb|\cwnote[label]{text}{color}| additionally selects its color locally.
@@ -635,11 +1025,18 @@
 % Complex highlighted passages remain subject to \texttt{soul}/\texttt{ulem} restrictions, and their successful use cannot be inferred from simple-text examples.
 % Traditional annotation files and editing bookmarks contain editorial content; clean directories are required for anonymous distribution.
 %
-% The implementation phase recorded 60 focused checks: 43 lifecycle/service cases and 17 selected compatibility cases.
-% They cover the three engines, four modes, language changes and overrides, command collisions, state transitions, CSV fields, strict submission and removal of cached decisions, plus selected older fixtures and package-loading orders.
-% LuaLaTeX used the installed OT1 fallback without \texttt{luaotfload}, and Portuguese language-selection checks did not test hyphenation patterns.
-% Bibliography package-order checks did not run Biber or render a complete bibliography; the documentation build is a separate verification step.
-% The complete combinatorial matrix, exact minimum-kernel compatibility and external CoppeTeX integration remain regression work.
+% Alpha.2 validation passed all 1,212 standard configurations on the same package bytes, covering seven classes, three engines, editorial policies, package orders and no-package transparency controls.
+% A separate policy test exercised all 32,768 canonical option sets and 40 explicit dependency-loading cases in both option orders, for 65,616 successful executions of the actual option-processing code.
+% That count measures option-policy coverage rather than a separate rendered PDF for every set; the standard matrix provides the broader rendering checks.
+% In addition, 94 focused checks cover lifecycle services, selected compatibility contracts and reproductions of the corrected alpha defects.
+%
+% The refreshed documentation build uses native OpenType LuaLaTeX, installed Portuguese hyphenation patterns and the default Biber backend, and regenerates all five manuals and example PDFs.
+% The new complete tutorial examples are compiled directly from this documented source, and the transition rules shown in the diagrams have executable state checks.
+% These results supersede the earlier fallback-only environment described in historical validation records; package-order probes by themselves still do not constitute a complete bibliography test.
+%
+% External CoppeTeX integration is blocked by an error in its unchanged pinned maximal example: uppercasing a section title changes the requested logo to the unsupported name \texttt{LATEX}.
+% Both engine controls fail before candidate comparisons, so the suite stops and records a blocked integration rather than attributing that error to this package.
+% Exact minimum-kernel compatibility, arbitrary complex selections and moving arguments, and the full per-set PDF matrix remain outside the verified coverage.
 %
 % The package originated in Brazilian academic supervision and collaborative writing, with related editorial interfaces described by the manuals for \texttt{ed}, \texttt{todonotes}, and \texttt{color-edits}~\citep{ed,todonotes,color-edits}.
 % These references establish historical context; their current feature sets are not used to claim comparative superiority.
@@ -2990,7 +3387,7 @@ Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` s
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. The implementation phase recorded 60 focused checks; exhaustive regression, the exact minimum kernel and external CoppeTeX integration remain pending. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Exact minimum-kernel compatibility remains unverified; external CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -3056,7 +3453,7 @@ A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A fase de implementação registrou 60 verificações focalizadas; a regressão exaustiva, o kernel mínimo exato e a integração externa com CoppeTeX continuam pendentes. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Versão alpha para testes, sem declaração de estabilidade. A alpha.2 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. O kernel mínimo exato permanece sem validação; a integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -3084,6 +3481,8 @@ Regression update to alpha.1. The frozen feature scope is unchanged.
 - Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
 - Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
 - Add targeted reproductions and a broader candidate compilation/output-contract runner.
+- Expand the manual into a guided narrative with verbatim examples, four workflow/state diagrams and executable tutorial/state-contract checks.
+- Validate native LuaLaTeX/Biber documentation, all 1,212 standard configurations and 65,616 option-policy cases; distinguish upstream CoppeTeX control failure from candidate regression.
 
 The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.
 %CWRELEASEEND
@@ -3096,7 +3495,7 @@ The DTX remains the unique source for runtime implementation and current documen
 
 ## v2.0-alpha.2 - 2026-11-28
 
-Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
+Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
 
 ## v2.0-alpha.1 - 2026-11-28
 
@@ -3293,14 +3692,14 @@ The identified lifecycle, operation registry, localized presentation and aliases
 ## Current release gates
 
 - Implementation: delivered on `development/2.0`.
-- Focused validation: 60 implementation checks recorded; later documentation checks have their own build records.
+- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.2; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
 ## Next regression work
 
-Run and investigate the broader baseline matrix; do not treat candidate differences as automatically acceptable. Validate standard, KOMA-Script, memoir and publisher classes; external read-only CoppeTeX; package orders and real bibliography rendering; moving arguments and complex markup; minimum-kernel compatibility; mixed-mode precedence; nofiles and removed decisions; optional aliases and scoped declarations; PDF and auxiliary-file privacy. Extend tests around any defect found without expanding the frozen feature scope.
+Investigate the unchanged pinned CoppeTeX maximal-example failure before interpreting package integration. Validate exact minimum-kernel compatibility, additional complex markup and moving arguments, wider publisher classes, and PDF/auxiliary privacy scenarios. The standard matrix, exhaustive Boolean option policy and native LuaLaTeX/Biber documentation build have passed; a separate rendered PDF for every canonical option set remains unverified. Extend tests around defects without expanding the frozen feature scope.
 
 ## Known alpha limits
 
@@ -3342,9 +3741,19 @@ The DTX is the unique source for current documentation and generated examples. T
 ```sh
 python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/regression
 python tests/v2/defects.py --output cw-test-runs/defects
+python tests/v2/options.py --output cw-test-runs/options
+python tests/v2/manual.py --output cw-test-runs/manual-examples
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
+
+## Exhaustive policy and tutorial checks
+
+`options.py` extracts the actual option-processing section from the generated style. It executes all 32,768 canonical sets plus 40 explicit loading-option cases in forward and reverse order, comparing the resulting Boolean state with the documented precedence contract. It isolates each execution and resets the kernel option list and package-end hook as the real package loader does. These 65,616 policy executions do not load the full package or render separate manuscript PDFs; they complement the 1,212 standard rendering configurations.
+
+`manual.py` reads the marked complete verbatim examples directly from the DTX, then compiles them with all three engines and checks their resulting entity states. It also compiles the extension example and checks all 34 source/destination state pairs per engine, including replies that preserve state. The transition-contract fixture uses clean rendering to avoid creating dozens of irrelevant margin floats; the tutorial examples retain their documented modes.
+
+The PDF-text analyzer removes only synthetic contributor margin labels and line-end hyphenation when recognizing API sentinel words. This prevents genuine manuscript text from being misclassified when PDF extraction interleaves margin marks with a broken word; transparency comparisons retain the original extraction.
 
 ## Baseline characterization
 
@@ -3361,7 +3770,7 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 
 ## Remaining validation
 
-Test real BibLaTeX/Biber databases, current OpenType LuaLaTeX, minimum-kernel behavior, complex selections/moving arguments, full class interoperability, decision-cache changes/removal, clean-mode PDF/auxiliary privacy and alias collisions. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.
+Extend real bibliography and publisher-class scenarios beyond the passed native LuaLaTeX/Biber manual build and standard matrix. Validate the exact minimum kernel, more complex selections/moving arguments, per-set full-PDF coverage and additional privacy cases. External CoppeTeX remains blocked by its unchanged maximal example; do not report those failed controls as a candidate defect. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.
 %CWTESTGUIDEEND
 %</testguide>
 %<*bibliography>
@@ -4448,6 +4857,8 @@ Each latexmk invocation performs the necessary repeated engine, biber and index 
 Passive cases preserve the entire upstream document, adding only the package load. Compare against a no-package control and pinned coop-writing v1.9.1.
 Annotated cases inject a dedicated set of annotations in the introduction and conclusion and print the three editorial lists before the bibliography. Compare against the same annotated baseline, not the unannotated control. Page shifts in annotated editing are legitimate.
 The complete example exercises the institutional cover, abstract, TOC, lists, custom floats, math, bibliography, index, glossary, appendices, annexes and final page. Comparisons cover PDF layout text, page count, selected institutional auxiliary files, editorial files and marker presence. Optional raster checks compare every rendered page at 96 dpi; optional veraPDF checks conformance independently. Results and PDFs remain in the output directory.
+
+The runner first compiles the unchanged upstream example with each selected engine. If any control fails, it records `status=blocked`, retains the original logs, exits with code 2 and does not run candidate comparisons. This separates an upstream or environment problem from package regression. At the pinned revision, both controls encounter `Package hologo Error: Unknown logo LATEX` in an uppercased section title, even without coop-writing. Upstream sources remain unchanged.
 
 Differences, failures and intentional improvements require review. Exact auxiliary-file hashes can differ for benign reasons (for example hyperlink destinations); do not treat every difference as a confirmed defect. A match is evidence, not proof of general compatibility. The suite does not test every CoppeTeX class option or bibliography combination. Use --list to inspect cases; --engine pdflatex or --engine lualatex to restrict them. The opt-in --allow-other-revision permits testing a newer upstream version, but it still requires a clean checkout and the same insertion anchors. See issue #74.
 %CWCOPPETESTGUIDEEND

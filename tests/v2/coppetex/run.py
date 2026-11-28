@@ -155,6 +155,15 @@ def main():
         control=compile_case(dist,source,output/(engine+"-control"),engine,None,args.timeout,args.raster,args.verapdf)
         controls[engine]=control
         record({"id":engine+"-control",**control})
+    # A failing unchanged upstream document cannot establish package regressions.
+    # Keep the original logs and stop before producing misleading variant failures.
+    if any(c["status"] != "ok" for c in controls.values()):
+        results["status"] = "blocked"
+        results["reason"] = "Unchanged CoppeTeX control failed; candidate integration was not evaluated."
+        results["review_required"] = [e+"-control" for e,c in controls.items() if c["status"] != "ok"]
+        (output/"results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf8")
+        print(results["reason"],flush=True)
+        return 2
     for engine,mode,position,annotated in configurations:
         name="-".join([engine,mode or "default",position,"annotated" if annotated else "passive"])
         modified=variant(source,mode,position,annotated)

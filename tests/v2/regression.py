@@ -31,7 +31,13 @@ def main():
     return dict(row,status='fail',detail='Transparency differs from no-package control')
    row['transparency']='match'
   else:
-   text=re.sub(r'\s+','',result['text'].replace('-\n',''))
+   # Layout extraction can interleave margin markers with a hyphenated word.
+   # API sentinel words are uppercase; remove only a line-end hyphen plus
+   # whitespace/numeric note markers before an uppercase continuation.
+   # Tester is the contributor in api.tex; its margin labels are not body text.
+   extracted=re.sub(r'\bTester:\d+\b', '', result['text'])
+   extracted=re.sub(r'(?<=[A-Z])-\s+(?:\d+\s*)?(?=[A-Z])', '', extracted)
+   text=re.sub(r'\s+','',extracted)
    state=dict(re.findall(r'CWSTATE:([^=]+)=(\d)', '\n'.join(result['state'])))
    checks={'MAINTEXT':True,'REALIDENTITY':state['@beanonymous']=='0','BLINDIDENTITY':state['@beanonymous']=='1',
            'COMMENTTEXT':state['@showcomentario']=='1','INSERTTEXT':state['@showsugestao']=='1' or state['@modopublicaraceitando']=='1',

@@ -10,14 +10,14 @@ The identified lifecycle, operation registry, localized presentation and aliases
 ## Current release gates
 
 - Implementation: delivered on `development/2.0`.
-- Focused validation: 60 implementation checks recorded; later documentation checks have their own build records.
+- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.2; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
 ## Next regression work
 
-Run and investigate the broader baseline matrix; do not treat candidate differences as automatically acceptable. Validate standard, KOMA-Script, memoir and publisher classes; external read-only CoppeTeX; package orders and real bibliography rendering; moving arguments and complex markup; minimum-kernel compatibility; mixed-mode precedence; nofiles and removed decisions; optional aliases and scoped declarations; PDF and auxiliary-file privacy. Extend tests around any defect found without expanding the frozen feature scope.
+Investigate the unchanged pinned CoppeTeX maximal-example failure before interpreting package integration. Validate exact minimum-kernel compatibility, additional complex markup and moving arguments, wider publisher classes, and PDF/auxiliary privacy scenarios. The standard matrix, exhaustive Boolean option policy and native LuaLaTeX/Biber documentation build have passed; a separate rendered PDF for every canonical option set remains unverified. Extend tests around defects without expanding the frozen feature scope.
 
 ## Known alpha limits
 
