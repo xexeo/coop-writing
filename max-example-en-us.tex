@@ -1,292 +1,195 @@
-% !TeX program = pdflatex
-% UTF-8
-%
-% coop-writing maximal example, EN-US.
-% This file intentionally exercises the public/documented API of v1.8.
-% It is primarily an EDITING-mode example.
-%
-% Main modes:
-%   editing | submit | publish | acceptingpublish
-% Portuguese aliases:
-%   edicao  | submeter | publicar | publicaraceitando
-%
-% Feature/behavior options currently available include:
-% comments, anonymize, noanonymize, suggestions, subjects, drafts,
-% todos, changecolor, nopdfbookmarks, cwavoidhyperref, toclofttitles.
-%
-\documentclass[11pt]{article}
 
+% Generated from coop-writing.dtx. Edit the DTX source.
+% !TeX program = lualatex
+\documentclass[11pt,a4paper]{article}
 \usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-  \newcommand{\CWEngine}{pdfLaTeX}
-\else
-  \ifLuaTeX
-    \newcommand{\CWEngine}{LuaLaTeX}
-  \else
-    \newcommand{\CWEngine}{another TeX engine}
-  \fi
-\fi
-
-\usepackage[english]{babel}
+\ifPDFTeX\usepackage[T1]{fontenc}\fi
+\usepackage{lmodern}
+\usepackage[english,brazilian]{babel}
 \usepackage[a4paper,margin=28mm]{geometry}
-\usepackage{lipsum}
-\usepackage{hyperref}
-\usepackage[editing]{coop-writing}
-
-% Collaborator families. cwautor is the Portuguese alias of cwnamedef.
-\cwnamedef{alice}{blue}{Alice}
-\cwautor{bruno}{teal}{Bruno}
-
-% A reusable mode-dependent command for blind review.
-\cwblind{\projectname}
-  {Open Editorial Project at Example University}
-  {Anonymous project}
-
-% User-facing color configuration available in v1.8.
+\setlength\marginparwidth{22mm}
+\setlength\marginparsep{3mm}
+\usepackage{longtable,booktabs}
+\usepackage[hidelinks]{hyperref}
+\providecommand\CWMode{editing}
+\expandafter\PassOptionsToPackage\expandafter{\CWMode}{coop-writing}
+\usepackage[nopdfbookmarks]{coop-writing}
+\cwdefineoperation{review}{m}{\cwreply{#1}{Reviewed by \cwcontributorname.}}
+\cwnamedef{alice}{red}{Alice Smith}
+\cwdefinecommenttype{evidence}{Evidence needed}
+\cwdefineoperation{check}{m}{\cwreply{#1}{Checked by \cwcontributorname.}}
+\cwdefinelanguage{french}{status/deferred=Différé,
+  category/evidence=Preuve requise,
+  suffix/evidence=preuve,suffix/evidencer=preuver,
+  suffix/review=revue,command/cwreport=cwrapport}
+\cwloadaliases{french}
+\cwloadaliases{portuguese}
+\cwautor{bob}{blue}{Bob Jones}
 \cwsetanoncolor{violet}
 \cwsetsubjectcolor{cyan}
 \cwsetmaincolor{yellow}
 \cwsetdraftcolor{green}
 \cwdefinetodocolor{yellow}
-
-% User-facing replacement strings for anonymous output.
 \cwdefanontext{Anonymous institution}
 \cwdefanoncitetext{(Anonymous, Year)}
 \cwdefanonciteptext{(Anonymous, Year)}
 \cwdefanoncitettext{Anonymous (Year)}
-
-% Text used when a suggestion has no explicit comment.
 \cwdefattentiontext{Proposed change}
+\cwblind{\projectname}{Editorial Project at Example University}{Anonymous project}
+\setlength\emergencystretch{2em}
+\newcommand\query[1]{\texttt{\detokenize{#1}}}
+\selectlanguage{english}
+\title{\textsf{coop-writing} \coopwritingversion\\Maximal Working Example (EN-US)}
+\author{Geraldo Xexéo}\date{}
+\begin{document}\selectlanguage{english}\maketitle
+Editorial bookmarks are disabled in this example because formatted note bodies, including struck-through text, are not reliably safe as PDF strings.
 
-\title{coop-writing maximal example\\EN-US}
-\author{Example Author}
-\date{\today}
+\section{Purpose and reproducibility}
+This executable example exercises the public editorial services and legacy interfaces, rather than providing a manuscript for submission.
+It reports \coopwritingversion; the full label is \printcoopwritingversion.
+UTF-8: Xexéo, informação, ação, naïve, façade.
+\section{Legacy comments and suggestions}
 
-\begin{document}
-\maketitle
+\cwauthor{Predefined author comment.}
+\cweditor[Selected phrase]{Predefined editor comment.}
+\alice{Ordinary comment.}
+\alice[Selected passage]{Attached ordinary comment.}
+\alicex{Historical struck-through comment.}
+\alicerx[Selected resolved passage]{Initially resolved comment.}{legacy-resolved}
+\cwsetcommwarn{!}\alice{Custom comment marker.}\cwsetcommwarn{}
+An insertion: \alicesug[Reason]{inserted words}.
+A removal: \alicerem[Reason]{removed words}.
+A replacement: \aliceswap[Reason]{old words}{new words}.
+A historical synonym: \alicetroca[Reason]{old phrase}{new phrase}.
+\alicetask{Untracked task comment.}
+\aliceevidence[An ordinary claim]{An untracked category comment.}
+\section{Identified lifecycle and forward references}
+Identifiers share one namespace across comments, tasks and suggestions. Decisions and metadata can precede declarations; later source decisions update the current registry immediately and settle earlier rendering across passes.
 
-\section{Version, encoding, and engine}
 
-This source file is UTF-8 and is being compiled with \CWEngine.
-The package reports version \coopwritingversion, while
-\printcoopwritingversion\ prints its name and version together.
+\bobdefer{claim01}
+\alicer[The claim under review]{Check the evidence.}{claim01}
+\alicereply{claim01}{A source is being checked.}
+\cwreply{claim01}{A generic reply is attached to the same entity.}
+\alicereview{claim01}\bobcheck{claim01}
+\bobresolve{forward01}
+\alicer{Resolved by a forward decision.}{forward01}
+\alicesugr[Insertion reason]{accepted insertion}{insert01}
+\bobaccept{insert01}
+\aliceremr[Removal reason]{rejected removal}{remove01}
+\bobreject[Retain the original evidence.]{remove01}
+\aliceswapr[Replacement reason]{old assertion}{new assertion}{swap01}
+\cwaccept{swap01}
+\alicetrocar[Historical identified synonym]{old expression}{new expression}{swap02}
+\cwreject[The old expression remains appropriate.]{swap02}
+\aliceswapr{deferred original}{deferred proposal}{deferred01}
+\cwdefer{deferred01}
+\alicetaskr{Update the analysis.}{task01}
+\aliceassign{task01}{bob}
+\cwset{task01}{priority=high,category=analysis,due=2026-12-15}
+\cwset{generic01}{priority=urgent,assignee=alice,due=2028-02-29}
+\cwtask{A generic task with forward metadata.}{generic01}
+\bobtaskr{A completed task.}{task02}\cwresolve{task02}
+\bobevidencer[Additional claim]{Provide a reference.}{category01}
+\bobdefer{category01}
+\section{Queries, lists and reports}
+The following values are explicit inspection output; such queries are not hidden by publication modes.
+\begin{longtable}{@{}ll@{}}\toprule Query & Value\\\midrule\endhead
+\query{\cwentitykind{claim01}} & \cwentitykind{claim01}\\
+\query{\cwentitystate{claim01}} & \cwentitystate{claim01}\\
+\query{\cwentityrenderstate{claim01}} & \cwentityrenderstate{claim01}\\
+\query{\cwentityowner{task01}} & \cwentityowner{task01}\\
+\query{\cwentityactor{insert01}} & \cwentityactor{insert01}\\
+\query{\cwentityreason{remove01}} & \cwentityreason{remove01}\\
+\query{\cwentitypriority{task01}} & \cwentitypriority{task01}\\
+\query{\cwentitycategory{task01}} & \cwentitycategory{task01}\\
+\query{\cwentityassignee{task01}} & \cwentityassignee{task01}\\
+\query{\cwentitydue{task01}} & \cwentitydue{task01}\\\bottomrule
+\end{longtable}
+\cwlist[state=deferred]
+\cwreport[kind=task,assignee=bob]
+\alicelist[kind=suggestion]
+\bobassigned[state=open]
+\cwlista[kind=comment]
+\bobatribuidas[priority=high]
+\section{Languages and aliases}
+The next group follows the Portuguese document language; its explicit editorial override remains local.
 
-The example contains direct UTF-8 text: Xexéo, naïve, façade, São Paulo,
-revisão, informação, ação, and não. These Latin-script examples are part of
-the required pdfLaTeX/LuaLaTeX regression coverage proposed in issues \#34
-and \#42.
+{\selectlanguage{brazilian}
+ \bobpreuver[Localized category]{The user content is not translated.}{french01}
+ {\cwsetlanguage{french}\cwrapport[state=deferred]}
+ \cwsetlanguage{portuguese}
+ \bobadiar{french01}\cwrelatorio[kind=comment,state=deferred]
+ \cwautolanguage}
+\alicerevue{claim01}
+\section{Export and submission readiness}
+The first export is metadata-only; the second explicitly includes source text and replaces the first snapshot.
+Both are suppressed in clean modes.
 
-\section{Current localized strings}
+The first check deliberately reports pending items. Strict submission is enabled only after the sample decisions close those items, so this same source can also compile in submission mode.
+\cwenableexport\cwexport\cwexport[text=true]\cwdisableexport
+\cwchecksubmission
+\bobreopen{claim01}\bobresolve{claim01}
+\cwreopen{deferred01}\cwreject{deferred01}
+\cwresolve{task01}\cwresolve{generic01}
+\bobresolver{category01}\cwresolve{french01}
+\cwstrictsubmission
+\cwchecksubmission
+\section{TODOs, drafts and writing aids}
 
-The following user-configurable strings are part of the current package surface:
-
-\begin{itemize}
-  \item Draft title: \cwdrafttitle.
-  \item Comment-list title: \cwcommentstitle.
-  \item Subject-list title: \cwsubjtitle.
-  \item Citation-needs title: \cwcitationstitle.
-  \item Citation request text: \cwpleasecitetext.
-  \item Default citation request message: \cwpleasecitemessage.
-  \item Citation margin label: \cwpleasecitemarginnote.
-\end{itemize}
-
-\section{Basic comments}
-
-The predefined author family creates a comment here
-\cwauthor{A comment from the predefined Author collaborator}.
-The predefined editor family creates another one
-\cweditor[the selected phrase]{A comment from the predefined Editor collaborator}.
-
-The custom Alice family is generated by \texttt{\string\cwnamedef}. First,
-a simple comment appears here\alice{Simple Alice comment}. A selected
-passage can be annotated as
-\alice[this text is selected]{Comment attached to selected text}.
-
-A labeled comment is
-\alicer[labeled selected text]{This comment has a stable LaTeX label}{alice-labelled}.
-The current reference mechanism produces Comment~\ref{cw:alice-labelled};
-issues \#19, \#20, and \#38 discuss a better semantic-ID design.
-
-A struck-through comment is kept for historical context
-\alicex{This old comment is visibly resolved}.
-The labeled form is also available
-\alicerx[old highlighted text]{Resolved labeled comment}{alice-resolved}.
-
-\cwsetcommwarn{!}
-This comment has an extra warning mark\alice{The exclamation mark is configured globally}.
-\cwsetcommwarn{}
-
-\section{Suggestions, removals, and replacements}
-
-The complete generated family is exercised below.
-
-Alice proposes an insertion: \alicesug{newly proposed text}.
-
-Alice proposes a removal:
-\alicerem[This phrase is redundant]{redundant old wording}.
-
-Alice proposes a replacement:
-\aliceswap[Improve precision]{an imprecise statement}{a more precise statement}.
-
-The Portuguese synonym generated for every collaborator is also exercised:
-\alicetroca[Same operation, Portuguese command name]
-{old phrasing}{new phrasing}.
-
-Bruno was defined through \texttt{\string\cwautor}; his generated commands
-work in the same way. For example,
-\brunosug[Bruno's suggestion]{a suggestion from Bruno}.
-
-\section{Low-level note compatibility API}
-
-The commands in this section have no \texttt{@} in their names and therefore
-are technically callable, but normal users should prefer collaborator commands.
-
-\cwnotelabel{Reviewer}
-\cwnotemargin{Rv}
-A raw note follows\Cwnote{Low-level note created with \string\Cwnote}.
-
-A color-explicit raw note follows
-\cwnote[raw-note]{Low-level note created with \string\cwnote}{brown}.
-
-\section{TODO behavior}
-
-The default TODO is intentionally the compact editorial-comment form:
-\todo{This TODO must not become an inline box by default.}
-
-The inline form is explicit:
-\todo[inline]{This is the intentionally large inline TODO box.}
-
-Issue \#45 records this behavior as a regression requirement.
-
-\section{Citation-needed annotations}
-
-This factual claim needs support.\pleasecite
-
-This second claim asks for a specific kind of source.
-\pleasecite[Prefer a recent peer-reviewed systematic review.]
-
-The Portuguese alias works too.\favorcitar[The alias should create the same semantic item.]
-
-\section{Draft material}
-
-\begin{cwdraft}[Alternative argument]
-This block is provisional. It is visible in editing mode and should disappear
-from clean modes.
+\cwtodo{Compact canonical TODO.}
+\cwtodo[inline]{An explicitly framed inline TODO.}
+\todo{Historical alias when todonotes does not own it.}
+This claim needs a source.\pleasecite
+Another claim needs a specific source.\pleasecite[Prefer reviewed evidence.]
+Another request uses the Portuguese alias.\favorcitar[Confirm the source.]
+\begin{cwdraft}[Alternative explanation]
+This provisional paragraph appears only with drafts enabled.
 \end{cwdraft}
+\cwsubject{Motivation}
+\cwassunto{Subject through a historical alias}
+\cwmain{The editorial lifecycle is separate from document content.}
+An ordinary paragraph supports that main idea.
+\makeatletter
+\if@showsubjects
+ \cwmainemphasis{Direct use of the visible emphasis hook.}
+ \renewcommand\cwmainemphasis[1]{\textbf{#1}}
+\fi
+\makeatother
+\cwmain{A customized main idea still retains its text when hidden.}
+\section{Protected identity, citations and raw notes}
 
-The Portuguese environment alias is demonstrated directly:
+Protected institution: \cwanon{Example University}.
+Reusable protected project: \projectname.
+Generic citation: \cwanoncite{demo}.
+Parenthetical wrapper: \cwanoncitep[p.~4]{demo}.
+Textual wrapper: \cwanoncitet{demo}.
+\cwnotelabel{Reviewer}\cwnotemargin{Rv}
+A raw note follows\Cwnote{Untracked low-level note.}.
+A colored raw note follows\cwnote[raw-note]{A colored raw note.}{brown}.
+\section{Conditional files and color stack}
 
-\begin{rascunho}[Portuguese alias]
-This is the same draft mechanism reached through the Portuguese alias.
-\end{rascunho}
-
-\section{Anonymization}
-
-The institution is wrapped directly as
-\cwanon{Example University}.
-
-A reusable blind-review macro expands here as \projectname.
-
-The generic citation wrapper gives \cwanoncite{demo-ref}.
-The parenthetical-compatible wrapper gives \cwanoncitep[p.~42]{demo-ref}.
-The textual-compatible wrapper gives \cwanoncitet{demo-ref}.
-
-In editing mode these items are shown in the configured anonymization color;
-in submit mode they use the replacement strings configured in the preamble.
-
-\section{Subjects and paragraph main ideas}
-
-\cwsubject{First subject}
-This paragraph begins with a subject marker.
-
-\cwassunto{Subject through the Portuguese alias}
-This paragraph demonstrates \texttt{\string\cwassunto}.
-
-\cwmain{This sentence states the main idea of the paragraph.}
-The remainder of the paragraph explains and supports it.
-
-The emphasis macro can be used directly:
-\cwmainemphasis{direct use of the current main-emphasis renderer}.
-
-It can also be reconfigured with ordinary LaTeX:
-\renewcommand{\cwmainemphasis}[1]{\textbf{#1}}
-\cwmain{This main idea is rendered in bold after redefining the emphasis hook.}
-
-\section{Mode-dependent files}
-
-The three-way input selector follows. In this editing build, the first file is used:
-
-\cwinput
-  {example-fragments/editing-input}
-  {example-fragments/submit-input}
-  {example-fragments/publish-input}
-
-The mode-specific input commands are all present in the source:
-
+\cwinput{example-fragments/editing-input}{example-fragments/submit-input}{example-fragments/publish-input}
 \cwinputediting{example-fragments/editing-input}
 \cwinputsubmit{example-fragments/submit-input}
 \cwinputpublish{example-fragments/publish-input}
+\cwinclude{example-fragments/editing-include}{example-fragments/submit-include}{example-fragments/publish-include}
+\cwincludeediting{example-fragments/editing-include}
+\cwincludesubmit{example-fragments/submit-include}
+\cwincludepublish{example-fragments/publish-include}
+\textcolor{\corleve{blue}}{A light color mixture.}
+Normal. \cwcolor{blue}Blue. \cwcolor{red}Red.\cwrestorecolor
+Blue again.\cwrestorecolor Normal again.
+\cwsavecolor{\color{magenta}Scoped direct color.}\cwrestorecolor
+\section{Traditional lists and title hooks}
 
-The three-way include selector follows:
+\cwdrafttitle; \cwcommentstitle; \cwsubjtitle; \cwcitationstitle.
+\cwpleasecitetext; \cwpleasecitemessage; \cwpleasecitemarginnote.
+\listofcomments\listofcitationneeds\listofsubjects
+Historical underlying list aliases are documented in the source and shown once more below.
 
-\cwinclude
-  {example-fragments/editing-include}
-  {example-fragments/submit-include}
-  {example-fragments/publish-include}
-
-The mode-specific include commands are all present in the source. Only the
-editing one executes in this build:
-
-\cwincludeediting{example-fragments/editing-input}
-\cwincludesubmit{example-fragments/submit-input}
-\cwincludepublish{example-fragments/publish-input}
-
-\section{Text-color helpers}
-
-Normal color. \cwcolor{blue}This text is changed with
-\texttt{\string\cwcolor}.\cwrestorecolor\ Normal color again.
-
-The lower-level save helper can be used separately:
-\cwsavecolor
-\color{magenta}magenta after an explicit \texttt{\string\color};
-\cwrestorecolor
-the saved color is restored.
-
-\section{A little ordinary document content}
-
-The package is intended to coexist with ordinary LaTeX structures, equations,
-floats, citations, and long prose. For example,
-\[
-  f(x)=x^2+1
-\]
-is ordinary mathematics and should not be affected by the editorial layer.
-
-\lipsum[2]
-
+\listofcomentario\listofcomentarioref\listofsubject\listofassunto
 \begin{thebibliography}{1}
-\bibitem{demo-ref}
-A. Author.
-\newblock A demonstration reference.
-\newblock \emph{Journal of Examples}, 1(1):1--10, 2026.
+\bibitem{demo} Demonstration Author. \emph{A synthetic reference for this executable example}. 2026.
 \end{thebibliography}
-
-\clearpage
-\section*{Editorial lists: canonical commands}
-
-\listofcomments
-\listofcitationneeds
-\listofsubjects
-
-\clearpage
-\section*{Editorial lists: compatibility aliases}
-
-The following intentionally duplicate the lists above so that the maximal
-example exercises the legacy/underlying public aliases as well.
-
-\listofcomentario
-\listofcomentarioref
-\listofsubject
-\listofassunto
-
 \end{document}

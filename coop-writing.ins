@@ -1,36 +1,37 @@
-%%
-%% Copyright (C) 2021--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br)
-%%
-%% This file may be distributed and/or modified under the conditions of
-%% the MIT License.
-%%
+
+% Generated from coop-writing.dtx. Edit the DTX installer block.
 \input docstrip.tex
 \keepsilent
 \askforoverwritefalse
 \preamble
-
-This is a generated file.
-
-Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br)
-
-This file may be distributed and/or modified under the conditions of
-the MIT License
+This is a generated file. Edit coop-writing.dtx, not this file.
+Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br).
+Distributed under the MIT License.
 \endpreamble
-\generate{\file{coop-writing.sty}{\from{coop-writing.dtx}{package}}}
-
-\obeyspaces
-\Msg{*************************************************************}
-\Msg{*                                                           *}
-\Msg{* To finish the installation you have to move the following *}
-\Msg{* file into a directory searched by TeX:                    *}
-\Msg{*                                                           *}
-\Msg{*     coop-writing.sty                                      *}
-\Msg{*                                                           *}
-\Msg{* To produce the documentation run the file coop-writing.dtx*}
-\Msg{* through LaTeX.                                            *}
-\Msg{*                                                           *}
-\Msg{* Happy TeXing!                                             *}
-\Msg{*                                                           *}
-\Msg{*************************************************************}
-
+\generate{\file{coop-writing.sty}{\from{coop-writing.dtx}{package}}
+  \file{tests/coop-writing.sty}{\from{coop-writing.dtx}{package}}}
+\nopreamble
+\nopostamble
+\generate{
+  \file{README.md}{\from{coop-writing.dtx}{readmeen}}
+  \file{README-pt-br.md}{\from{coop-writing.dtx}{readmept}}
+  \file{new.md}{\from{coop-writing.dtx}{release}}
+  \file{changes.md}{\from{coop-writing.dtx}{history}}
+  \file{docs/v2-roadmap.md}{\from{coop-writing.dtx}{roadmap}}
+  \file{tests/v2/README.md}{\from{coop-writing.dtx}{testguide}}
+  \file{tests/v2/coppetex/README.md}{\from{coop-writing.dtx}{coppetestguide}}
+  \file{coop-writing.bib}{\from{coop-writing.dtx}{bibliography}}
+  \file{quickref-en-us.tex}{\from{coop-writing.dtx}{quicken}}
+  \file{quickref-pt-br.tex}{\from{coop-writing.dtx}{quickpt}}
+  \file{max-example-en-us.tex}{\from{coop-writing.dtx}{maxen}}
+  \file{max-exemplo-pt-br.tex}{\from{coop-writing.dtx}{maxpt}}
+  \file{example-fragments/editing-input.tex}{\from{coop-writing.dtx}{examplefragmentseditinginputtex}}
+  \file{example-fragments/editing-include.tex}{\from{coop-writing.dtx}{examplefragmentseditingincludetex}}
+  \file{example-fragments/submit-input.tex}{\from{coop-writing.dtx}{examplefragmentssubmitinputtex}}
+  \file{example-fragments/submit-include.tex}{\from{coop-writing.dtx}{examplefragmentssubmitincludetex}}
+  \file{example-fragments/publish-input.tex}{\from{coop-writing.dtx}{examplefragmentspublishinputtex}}
+  \file{example-fragments/publish-include.tex}{\from{coop-writing.dtx}{examplefragmentspublishincludetex}}
+  \file{tools/build-docs.py}{\from{coop-writing.dtx}{docbuilder}}
+  \file{coop-writing.ins}{\from{coop-writing.dtx}{installer}}
+}
 \endbatchfile

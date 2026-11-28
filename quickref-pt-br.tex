@@ -1,236 +1,217 @@
-% !TeX program = pdflatex
-% UTF-8
-\documentclass[11pt]{article}
 
+% Generated from coop-writing.dtx. Edit the DTX source.
+% !TeX program = lualatex
+\documentclass[10pt,a4paper]{article}
 \usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-\fi
-\usepackage[brazilian]{babel}
-\usepackage[a4paper,margin=24mm]{geometry}
-\usepackage{array}
-\usepackage{longtable}
-\usepackage[publicar]{coop-writing}
-
-\newcommand{\pkg}{\texttt{coop-writing}}
-\newcommand{\cmd}[1]{\texttt{\textbackslash#1}}
-\newcommand{\opt}[1]{\texttt{#1}}
-
-\title{\pkg\ \coopwritingversion\\Referência Rápida (PT-BR)}
-\author{Geraldo Xexéo}
-\date{}
-
-\begin{document}
-\maketitle
-
-\section*{Finalidade}
-
-O \pkg\ é uma camada LaTeX para tratar o ciclo editorial de um documento. A informação editorial fica no código-fonte, em vez de depender da interface de edição usada. Assim, o mesmo projeto pode ser editado no Overleaf, localmente ou por Git, enquanto comentários, alterações propostas, rascunhos, anonimização, TODOs e comportamento de publicação permanecem controlados pelo LaTeX.
-
-\section*{UTF-8 e engines}
-
-Todos os fontes do projeto devem ser UTF-8. O LaTeX atual usa UTF-8 como codificação de entrada padrão, portanto este exemplo não carrega \texttt{inputenc}. Com pdfLaTeX ele seleciona a codificação de fonte T1; LuaLaTeX usa seu modelo Unicode nativo.
-
-A detecção explícita de engine e a cobertura regressiva de pdfLaTeX e LuaLaTeX estão propostas na issue \#34.
-
-\section*{Começo rápido}
-
-Para escrita colaborativa normal:
-
+\ifPDFTeX\usepackage[T1]{fontenc}\fi
+\usepackage{lmodern}
+\usepackage[english,brazilian]{babel}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage[publish]{coop-writing}
+\usepackage[hidelinks]{hyperref}
+\setlength\parskip{.35em}
+\setlength\emergencystretch{2em}
+\sloppy
+\makeatletter\def\verbatim@font{\normalfont\ttfamily\small}\makeatother
+\newcommand\sig[1]{\texttt{\detokenize{#1}}}
+\selectlanguage{brazilian}
+\title{\textsf{coop-writing} \coopwritingversion\\Referência rápida (PT-BR)}
+\author{Geraldo Xexéo}\date{}
+\begin{document}\selectlanguage{brazilian}\maketitle
+\section*{Primeiro uso}
+O pacote mantém o trabalho editorial no fonte LaTeX.
+Use uma única opção principal por compilação e prefixos ASCII estáveis para os colaboradores.
 \begin{verbatim}
-\usepackage[edicao]{coop-writing}
-\cwautor{alice}{blue}{Alice}
-\cwautor{bruno}{red}{Bruno}
+\usepackage[editing]{coop-writing}
+\cwnamedef{alice}{red}{Alice Smith}
+\cwnamedef{bob}{blue}{Bob Jones}
+% In the document:
+\alicer[Selected text]{Check evidence.}{c1}
+\aliceswapr{old}{new}{s1}
+\bobaccept{s1}
+\alicetaskr{Update analysis.}{t1}
+\cwset{t1}{priority=high,assignee=bob,due=2026-12-15}
+\cwreport[kind=task]
 \end{verbatim}
-
-Depois, por exemplo:
-
-\begin{verbatim}
-Esta afirmação \alice{Verifique a evidência.} precisa de revisão.
-
-\alice[Esta frase]{Simplifique a redação.}
-
-\brunosug{Esta frase é uma inserção proposta.}
-
-\brunoswap{redação antiga}{redação nova}
-\end{verbatim}
-
-\section*{Modos editoriais}
-
-Use um modo principal por compilação.
-
-\begin{longtable}{>{\ttfamily}p{0.28\linewidth}p{0.64\linewidth}}
-edicao &
-Modo de trabalho. Mostra comentários, sugestões, TODOs, assuntos e rascunhos. Material que seria anonimizado é marcado, e não ocultado.\\
-submeter &
-Modo de submissão. Oculta as marcações editoriais e, por padrão, anonimiza o material protegido.\\
-publicar &
-Modo limpo de publicação. Oculta marcações, não anonimiza e mantém o lado antigo de sugestões pendentes.\\
-publicaraceitando &
-Modo limpo de publicação que aceita globalmente sugestões e substituições.\\
+\section*{Modos e estados}
+\begin{longtable}{@{}p{.27\linewidth}p{.66\linewidth}@{}}
+\toprule Modo & Resultado\\\midrule\endhead
+\texttt{editing} & Marcas, notas, sugestões, tarefas e rascunhos visíveis.\\
+\texttt{submit} & Marcas ocultas; conteúdo protegido anonimizado.\\
+\texttt{publish} & Marcas ocultas; conserva a proposta original sem decisão.\\
+\texttt{acceptingpublish} & Marcas ocultas; usa o texto proposto quando não há decisão.\\\bottomrule
 \end{longtable}
-
-Use \opt{naoanonimizar} junto com \opt{submeter} quando a submissão não for cega. Também existem opções de nível mais baixo: \opt{comentarios}, \opt{sugestoes}, \opt{assuntos}, \opt{rascunhos}, \opt{todos}, \opt{anonimizar} e \opt{changecolor}. Para projetos normais, prefira um modo editorial principal.
-
-Uma futura interface \texttt{chave=valor} está proposta nas issues \#32, \#33 e \#46.
-
-\section*{Colaboradores}
-
+Decisões individuais prevalecem: \texttt{accepted} usa o novo texto e \texttt{rejected} conserva o antigo. \texttt{deferred} conserva o antigo nos três modos limpos, inclusive \texttt{acceptingpublish}.
+Comentários/tarefas aceitam \texttt{open}, \texttt{resolved} e \texttt{deferred}; sugestões aceitam \texttt{open}, \texttt{accepted}, \texttt{rejected} e \texttt{deferred}.
+Adiamento permanece pendente.
+Recompile quando solicitado.
+\section*{Família de comandos do colaborador}
+\begin{longtable}{@{}p{.55\linewidth}p{.38\linewidth}@{}}
+\toprule Assinatura & Função\\\midrule\endhead
+\sig{\alice[selection]{comment}} & Comentário sem ID.\\
+\sig{\alicer[selection]{comment}{id}} & Comentário identificado.\\
+\sig{\alicex[selection]{comment}} & Comentário histórico tachado.\\
+\sig{\alicerx[selection]{comment}{id}} & Comentário identificado resolvido.\\
+\sig{\alicesug[reason]{new}} & Inserção sem ID.\\
+\sig{\alicerem[reason]{old}} & Remoção sem ID.\\
+\sig{\aliceswap[reason]{old}{new}} & Substituição sem ID.\\
+\sig{\alicetroca[reason]{old}{new}} & Sinônimo histórico de swap.\\
+\sig{\alicesugr[reason]{new}{id}} & Inserção identificada.\\
+\sig{\aliceremr[reason]{old}{id}} & Remoção identificada.\\
+\sig{\aliceswapr[reason]{old}{new}{id}} & Substituição identificada.\\
+\sig{\alicetrocar[reason]{old}{new}{id}} & Sinônimo histórico de swapr.\\
+\sig{\alicetask{text}} & Tarefa sem ID.\\
+\sig{\alicetaskr{text}{id}} & Tarefa identificada.\\
+\sig{\alicereply{id}{text}} & Resposta atribuída ao colaborador.\\
+\sig{\aliceassign{id}{prefix}} & Atribuição pelo prefixo canônico.\\
+\sig{\alicelist[filters]} & Filtra pelo criador alice.\\
+\sig{\aliceassigned[filters]} & Filtra pelo responsável alice.\\
+\bottomrule\end{longtable}
+As famílias \sig{\cwauthor} e \sig{\cweditor} já existem.
+As formas opcionais usam colchetes; \texttt{troca}/\texttt{trocar} são aliases históricos.
+\section*{Decisões, respostas e metadados}
 \begin{verbatim}
-\cwautor{alice}{blue}{Alice}
+\cwresolve{id}       \cwreopen{id}      \cwdefer{id}
+\cwaccept{id}        \cwreject[reason]{id}
+\cwreply{id}{text}   \cwtask{text}{id}
+\cwset{id}{priority=urgent,assignee=alice,
+           category=review,due=2026-12-15}
 \end{verbatim}
-
-Para cada base \texttt{nome}, o \pkg\ cria:
-
-\begin{longtable}{>{\ttfamily\raggedright\arraybackslash}p{0.40\linewidth}p{0.52\linewidth}}
-\textbackslash nome\{comentário\} & Comentário sem trecho selecionado.\\
-\textbackslash nome[trecho]\{comentário\} & Comentário associado a trecho destacado.\\
-\textbackslash nome r[trecho]\{comentário\}\{rótulo\} & Comentário rotulado.\\
-\textbackslash nome x[...] & Comentário riscado.\\
-\textbackslash nome rx[...] & Comentário rotulado e riscado.\\
-\textbackslash nome sug[comentário]\{novo\} & Inserção proposta.\\
-\textbackslash nome rem[comentário]\{antigo\} & Remoção proposta.\\
-\textbackslash nome swap[comentário]\{antigo\}\{novo\} & Substituição proposta.\\
-\textbackslash nome troca[comentário]\{antigo\}\{novo\} & Sinônimo em português de \texttt{swap}.\\
-\end{longtable}
-
-Duas famílias já existem: \cmd{cwauthor} e \cmd{cweditor}.
-
-Use \cmd{cwsetcommwarn}\{símbolo\} para colocar um símbolo antes das marcas de comentário.
-
-\section*{TODOs}
-
-O default desejado é o comentário editorial curto:
-
+As cinco decisões também têm formas personalizadas, como \sig{\alicedefer{id}}.
+Resolver sugestões ou aceitar comentários/tarefas é erro.
+Prioridades: \texttt{low}, \texttt{normal} (padrão), \texttt{high}, \texttt{urgent}.
+A data pode ser vazia ou uma data real \texttt{YYYY-MM-DD}.
+Categorias são valores livres. \texttt{owner} é o criador e \texttt{assignee} é o responsável, ambos identificados por prefixos.
+Respostas e metadados podem preceder a entidade.
+\section*{Consultas, listas e relatórios}
 \begin{verbatim}
-\todo{Verificar este argumento.}
+\cwlist[state=deferred]
+\cwreport[kind=task,priority=high,assignee=bob]
+\alicelist[kind=suggestion] \bobassigned[state=open]
 \end{verbatim}
-
-A caixa grande é explicitamente opt-in:
-
+Filtros disponíveis: \texttt{kind}, \texttt{state}, \texttt{owner}, \texttt{priority}, \texttt{category}, \texttt{assignee}.
+Comparação exata e canônica; valor vazio não restringe.
+Os filtros afetam os totais e os detalhes do relatório.
+As listas personalizadas impõem seu criador ou responsável.
+Listas estruturadas e relatórios são suprimidos nos modos limpos.
 \begin{verbatim}
-\todo[inline]{Reescrever este parágrafo antes da submissão.}
+\cwentitykind{id}       \cwentitystate{id}
+\cwentityrenderstate{id}\cwentityowner{id}
+\cwentityactor{id}      \cwentityreason{id}
+\cwentitypriority{id}   \cwentitycategory{id}
+\cwentityassignee{id}   \cwentitydue{id}
 \end{verbatim}
-
-A cor de fundo pode ser alterada com \cmd{cwdefinetodocolor}. A issue \#45 acompanha o teste regressivo e a limpeza da implementação dessa distinção.
-
-\section*{Citação necessária}
-
+Consultas imprimem seus valores mesmo em modos limpos.
+O estado de renderização pode usar a decisão da compilação anterior; o estado corrente não usa essa cache.
+Listas históricas \sig{\listofcomments}, \sig{\listofcitationneeds} e \sig{\listofsubjects} leem arquivos auxiliares e não aplicam filtros de ciclo editorial.
+\section*{Verificação e exportação}
 \begin{verbatim}
-Esta afirmação quantitativa precisa de fonte.\favorcitar
-
-Outra afirmação.\favorcitar[preferir uma revisão sistemática recente]
+\cwchecksubmission   % check the current registry
+\cwstrictsubmission  % automatic error in submit mode
+\cwenableexport      % required explicit opt-in
+\cwexport            % metadata-only snapshot
+\cwexport[text=true] % source text explicitly included
+\cwdisableexport
 \end{verbatim}
-
-\section*{Blocos de rascunho}
-
-Na v1.8, use o nome canônico do ambiente:
-
+A verificação cobre entidades abertas/adiadas, alvos inexistentes, responsáveis desconhecidos e erros estruturados registrados.
+Comentários históricos sem ID, rascunhos e conteúdo não protegido exigem revisão própria.
+A exportação grava \texttt{jobname.cw.csv} somente com comentários habilitados e fora dos modos limpos.
+Colunas padrão: \texttt{id, kind, state, owner, actor, priority, category, assignee, due, replies}.
+Com \texttt{text=true}: acrescenta \texttt{text, old, new, reason, reply\_text}.
+Os campos são delimitados por aspas e as aspas internas são duplicadas.
+O texto é fonte LaTeX não expandido.
+Use UTF-8 e saída de 8 bits no pdfLaTeX.
+Arquivos de edições anteriores permanecem no diretório: use uma pasta limpa na submissão anônima.
+\section*{Idiomas, categorias e operações}
 \begin{verbatim}
-\begin{cwdraft}[Explicação alternativa]
-Este parágrafo é deliberadamente provisório.
-\end{cwdraft}
-
-\cwsetdraftcolor{cyan}
+\cwdefinecommenttype{evidence}{Evidence needed}
+\cwdefineoperation{review}{m}{%
+  \textcolor{\cwcontributorcolor}{\cwcontributorname: #1}}
+\cwdefinelanguage{french}{status/deferred=Différé,
+  category/evidence=Preuve requise,
+  suffix/evidence=preuve,suffix/evidencer=preuver}
+\cwloadaliases{french}
+\cwsetlanguage{french}
+\cwautolanguage
 \end{verbatim}
-
-O material de rascunho aparece durante a edição e é suprimido nos modos limpos.
-
-\section*{Anonimização}
-
+A apresentação acompanha \sig{\languagename} de Babel/Polyglossia nas duas ordens de carregamento.
+A seleção explícita prevalece no escopo corrente.
+Idiomas desconhecidos usam inglês; traduções parciais usam fallback inglês.
+Aliases são ativados separadamente e suas definições ficam congeladas após a ativação.
+Namespaces: \texttt{text/}, \texttt{status/}, \texttt{category/}, \texttt{kind/}, \texttt{priority/}, \texttt{label/}, \texttt{message/}, \texttt{suffix/}, \texttt{command/}.
+Consulte o manual para o vocabulário completo.
+Operações recebem assinatura LaTeX e usam \sig{\cwcontributor}, \sig{\cwcontributorcolor} e \sig{\cwcontributorname}; devem definir sua política de visibilidade e rastreamento.
+Categorias e operações alcançam colaboradores anteriores e posteriores.
+Declare configurações reutilizáveis no preâmbulo.
+\section*{Aliases genéricos adicionais em português}
+\verb|\cwloadaliases{portuguese}|
+\begin{longtable}{@{}p{.46\linewidth}p{.46\linewidth}@{}}\toprule Canonical & Português\\\midrule\endhead
+\sig{\cwreport} & \sig{\cwrelatorio}\\
+\sig{\listofcomments} & \sig{\listadecomentarios}\\
+\sig{\listofsubjects} & \sig{\listadeassuntos}\\
+\sig{\listofcitationneeds} & \sig{\listadecitacoes}\\
+\sig{\cwtodo} & \sig{\cwafazer}\\
+\sig{\cwresolve} & \sig{\cwresolver}\\
+\sig{\cwreopen} & \sig{\cwreabrir}\\
+\sig{\cwaccept} & \sig{\cwaceitar}\\
+\sig{\cwreject} & \sig{\cwrejeitar}\\
+\sig{\cwdefer} & \sig{\cwadiar}\\
+\sig{\cwautolanguage} & \sig{\cwidiomaautomatico}\\
+\sig{\cwchecksubmission} & \sig{\cwverificarsubmissao}\\
+\sig{\cwstrictsubmission} & \sig{\cwsubmissaoestrita}\\
+\sig{\cwexport} & \sig{\cwexportar}\\
+\sig{\cwenableexport} & \sig{\cwativarexportacao}\\
+\sig{\cwdisableexport} & \sig{\cwdesativarexportacao}\\
+\sig{\cwreply} & \sig{\cwresponder}\\
+\sig{\cwtask} & \sig{\cwtarefa}\\
+\sig{\cwset} & \sig{\cwconfigurar}\\
+\sig{\cwlist} & \sig{\cwlista}\\
+\sig{\cwdefineoperation} & \sig{\cwdefiniroperacao}\\
+\sig{\cwdefinecommenttype} & \sig{\cwdefinirtipocomentario}\\
+\sig{\cwdefinelanguage} & \sig{\cwdefiniridioma}\\
+\sig{\cwsetlanguage} & \sig{\cwselecionaridioma}\\
+\sig{\cwloadaliases} & \sig{\cwcarregaraliases}\\
+\bottomrule\end{longtable}
+\section*{Demais interfaces e opções}
 \begin{verbatim}
-\cwanon{Universidade Federal de Exemplo}
-\cwanoncite{chave}
-\cwanoncitep[cap.~2]{chave}
-\cwanoncitet{chave}
+\cwtodo{text}          \cwtodo[inline]{text}
+\pleasecite[request]   \cwdefinetodocolor{yellow}
+\begin{cwdraft}[Title] ... \end{cwdraft}
+\cwsubject[color]{text} \cwmain[color]{text}
+\cwsetsubjectcolor{cyan} \cwsetmaincolor{yellow}
+\cwsetdraftcolor{green} \cwsetcommwarn{!}
+\cwanon{identity}      \cwsetanoncolor{violet}
+\cwblind{\name}{identified text}{anonymous text}
+\cwanoncite[note]{key} \cwanoncitep[note]{key}
+\cwanoncitet[note]{key}
+\cwdefanontext{text}   \cwdefanoncitetext{text}
+\cwdefanonciteptext{text} \cwdefanoncitettext{text}
+\cwdefattentiontext{text}
+\cwinput{editing-file}{submit-file}{publish-file}
+\cwinclude{editing-file}{submit-file}{publish-file}
+\cwinputediting{file}  \cwincludeediting{file}
+\cwinputsubmit{file}   \cwincludesubmit{file}
+\cwinputpublish{file}  \cwincludepublish{file}
+\cwcolor{blue} ... \cwrestorecolor
+\cwsavecolor ... \cwrestorecolor
+\Cwnote[label]{text}   \cwnote[label]{text}{red}
+\cwnotelabel{Reviewer} \cwnotemargin{Rv}
+\coopwritingversion   \printcoopwritingversion
 \end{verbatim}
-
-Personalize as substituições com:
-
+Opções de recurso: \texttt{comments}, \texttt{suggestions}, \texttt{subjects}, \texttt{drafts}, \texttt{todos}, \texttt{changecolor}.
+Identidade: \texttt{anonymize}/\texttt{noanonymize}; a primeira prevalece.
+Compatibilidade: \texttt{nopdfbookmarks}, \texttt{cwloadhyperref}, \texttt{cwavoidhyperref}, \texttt{cwloadcsquotes}, \texttt{cwloadmarkup}; \texttt{toclofttitles} não altera nada. \texttt{hyperref} pertence ao documento por padrão. \texttt{todonotes} mantém \sig{\todo}; prefira \sig{\cwtodo}.
+Os hooks de título são \sig{\cwdrafttitle}, \sig{\cwcommentstitle}, \sig{\cwsubjtitle}, \sig{\cwcitationstitle}; os de citação são \sig{\cwpleasecitetext}, \sig{\cwpleasecitemessage} e \sig{\cwpleasecitemarginnote}. \sig{\cwmainemphasis} pode ser redefinido com assuntos habilitados.
+Use \texttt{cwdraft} completo; o alias histórico \texttt{rascunho} não instala um fechamento próprio.
+O manual explica as chaves de tradução e os controles de notas de baixo nível.
+\section*{Regeneração e testes}
 \begin{verbatim}
-\cwsetanoncolor{violet}
-\cwdefanontext{Instituição anônima}
-\cwdefanoncitetext{(Anônimo, Ano)}
-\cwdefanonciteptext{(Anônimo, Ano)}
-\cwdefanoncitettext{Anônimo (Ano)}
+lualatex coop-writing.ins
+python tools/build-docs.py --check-generated
+python tools/build-docs.py
+python tests/v2/focused.py --output cw-test-runs/check
 \end{verbatim}
-
-Para material nominal repetido:
-
-\begin{verbatim}
-\cwblind{\minhainstituicao}
-        {Universidade Federal de Exemplo}
-        {Instituição anônima}
-\end{verbatim}
-
-\section*{Assuntos e ideias principais}
-
-\begin{verbatim}
-\cwassunto{Motivação}
-Este parágrafo explica por que o trabalho é necessário.
-
-\cwmain{O pacote separa estado editorial do conteúdo do documento.}
-O restante do parágrafo sustenta essa ideia principal.
-
-\cwsetsubjectcolor{cyan}
-\cwsetmaincolor{yellow}
-\end{verbatim}
-
-A apresentação de \cmd{cwmain} pode ser personalizada redefinindo \cmd{cwmainemphasis}.
-
-\section*{Arquivos dependentes do modo}
-
-\begin{verbatim}
-\cwinput{versao-edicao}{versao-submissao}{versao-publicacao}
-\cwinclude{capitulo-edicao}{capitulo-submissao}{capitulo-publicacao}
-
-\cwinputediting{somente-edicao}
-\cwinputsubmit{somente-submissao}
-\cwinputpublish{somente-publicacao}
-
-\cwincludeediting{capitulo-somente-edicao}
-\cwincludesubmit{capitulo-somente-submissao}
-\cwincludepublish{capitulo-somente-publicacao}
-\end{verbatim}
-
-\section*{Listas}
-
-\begin{verbatim}
-\listofcomments
-\listofcitationneeds
-\listofsubjects
-\end{verbatim}
-
-O relatório editorial unificado planejado está descrito na issue \#49.
-
-\section*{Auxiliares de cor}
-
-No modo de edição:
-
-\begin{verbatim}
-\cwcolor{blue}
-Este texto fica azul.
-\cwrestorecolor
-\end{verbatim}
-
-O auxiliar de baixo nível \cmd{cwsavecolor} também existe. A issue \#54 propõe tornar todas as cores do pacote configuráveis por uma única interface de usuário.
-
-\section*{Aliases em português}
-
-Os aliases de compatibilidade incluem \cmd{cwautor}, \cmd{cwassunto}, \cmd{favorcitar} e \cmd{listofassunto}, além das opções em português. O ambiente \texttt{rascunho} é mantido como alias de compatibilidade; a issue \#40 trata da modernização mais ampla da internacionalização.
-
-\section*{Limitações conhecidas da v1.8}
-
-\begin{itemize}
-\item \texttt{tocloft} é hoje um risco importante de compatibilidade; sua remoção está proposta na \#36.
-\item \texttt{hyperref} ainda é carregado automaticamente em configurações normais; torná-lo opcional e sanitizar strings de PDF está proposto na \#37.
-\item Títulos e outros argumentos móveis precisam de comportamento seguro explícito; veja \#26.
-\item Cópias geradas do pacote divergiram historicamente; veja \#43.
-\item A matriz formal de compatibilidade com classes padrão, editoriais, UFRJ, COPPE e Poli está proposta na \#55.
-\end{itemize}
-
-\section*{Fluxo recomendado}
-
-Use \opt{edicao} durante a escrita e \opt{submeter} para submissão cega quando necessário. Depois das decisões editoriais, use \opt{publicar}; use \opt{publicaraceitando} quando todas as alterações propostas devam ser aceitas. Mantenha o fonte como registro autoritativo do processo editorial.
-
+O DTX é a fonte única.
+A versão alpha permite iniciar regressão; os testes focalizados não demonstram compatibilidade universal com classes, argumentos móveis ou o kernel mínimo.
 \end{document}

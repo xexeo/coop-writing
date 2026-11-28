@@ -1,3 +1,6 @@
+
+<!-- Generated from coop-writing.dtx; edit the DTX source. -->
+
 # CoppeTeX maximal-example integration suite
 
 All test code belongs to coop-writing. CoppeTeX is a read-only external dependency.

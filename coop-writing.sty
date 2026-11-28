@@ -5,19 +5,12 @@
 %% The original source files were:
 %%
 %% coop-writing.dtx  (with options: `package')
-%% 
-%% This is a generated file.
-%% 
-%% Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br)
-%% 
-%% This file may be distributed and/or modified under the conditions of
-%% the MIT License
+%% This is a generated file. Edit coop-writing.dtx, not this file.
+%% Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br).
+%% Distributed under the MIT License.
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-dev.25}
+\def\cw@version{v2.0-alpha.1}
 \ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
-%% \DescribeMacro{\cwsetdraftcolor}
-
-%% To use other language, or to use other texts instead of the standard ones, you should define these macros, as in:
 \newcommand{\coopwritingversion}{\cw@version}%
 \newcommand{\printcoopwritingversion}{coop-writing v. \coopwritingversion}%
 %%
@@ -510,7 +503,6 @@
 \NewDocumentEnvironment{cwdraft}{O{} +b}{}{\ignorespacesafterend}%
 \fi%
 \newcommand{\cwsetdraftcolor}[1]{\def\cor@hldraft{#1}}
-%% nome do autor, cor, identificador
 \ExplSyntaxOn
 \prop_new:N \g__cw_entity_state_prop
 \prop_new:N \g__cw_entity_kind_prop
@@ -564,7 +556,8 @@
               {
                 \__cw_entity_state_valid:nnF {#2}{\l_tmpa_tl}
                   {
-                    \int_gincr:N \g__cw_invalid_data_int \msg_error:nnnn {coop-writing}{invalid-decision}{#1}{\l_tmpa_tl}
+                    \int_gincr:N \g__cw_invalid_data_int \msg_error:nnnn {coop-writing}{invalid-decision}
+  {#1}{\l_tmpa_tl}
                     \prop_gremove:Nn \g__cw_entity_decision_prop {#1}
                     \prop_gremove:Nn \g__cw_entity_actor_prop {#1}
                     \prop_gremove:Nn \g__cw_entity_reason_prop {#1}
@@ -820,7 +813,7 @@
     \fi
   }
 \cs_new_eq:NN \cw@task \__cw_task:nnnnn
-\NewDocumentCommand \cwtask {mm}{\__cw_task:nnnnn {}{orange}{To~do}{#1}{#2}}
+\NewDocumentCommand \cwtask {mm}{\__cw_task:nnnnn {}{orange}{\__cw_text:nn {label}{todo}}{#1}{#2}}
 \tl_new:N \l__cw_filter_kind_tl
 \tl_new:N \l__cw_filter_state_tl
 \tl_new:N \l__cw_filter_priority_tl
@@ -860,10 +853,16 @@
 \tl_new:N \l__cw_value_tl
 \bool_new:N \l__cw_valid_bool
 \clist_new:N \g__cw_suffixes_clist
-\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,sugr,remr,swapr,resolve,reopen,accept,reject,reply,task,taskr,assign }
+\clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,sugr,remr,swapr,resolve,reopen,accept,reject,
+  reply,task,taskr,assign }
 \cs_generate_variant:Nn \clist_map_inline:nn { en }
-\clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
-\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist,cwdefineoperation,cwdefinecommenttype,cwdefinelanguage,cwsetlanguage,cwloadaliases,cwdefer,cwautolanguage,cwreport,cwchecksubmission,cwstrictsubmission,cwexport,cwenableexport,cwdisableexport }
+\clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,
+  please-cite,citation-message,citation-margin,attention }
+\clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,
+  cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist,
+ cwdefineoperation,cwdefinecommenttype,cwdefinelanguage,cwsetlanguage,cwloadaliases,
+ cwdefer,cwautolanguage,cwreport,cwchecksubmission,cwstrictsubmission,
+ cwexport,cwenableexport,cwdisableexport }
 \clist_const:Nn \c__cw_status_keys_clist { open,resolved,accepted,rejected,deferred }
 \msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
 \msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
@@ -902,7 +901,8 @@
             \regex_match:nnF {\A [A-Za-z]+ \Z} {#2}
               {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#2}}
             \seq_if_in:NVTF \g__cw_alias_languages_seq \l__cw_language_tl
-              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{frozen-alias}{\l__cw_language_tl}} { }
+              {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{frozen-alias}
+  {\l__cw_language_tl}} { }
           }
         \prop_put:Nnn \l__cw_language_plan_prop {#1}{#2}
       }
@@ -1173,12 +1173,18 @@
 \__cw_operation_store:nnn {r}{O{} m m}{\cw@commentLabeled[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}{#3}}
 \__cw_operation_store:nnn {x}{O{} m}{\cw@xcomment[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}}
 \__cw_operation_store:nnn {rx}{O{} m m}{\cw@xcommentLabeled[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}{#3}}
-\__cw_operation_store:nnn {sug}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{}{\cwcontributorcolor}{#2}{\cwcontributorcolor}}
-\__cw_operation_store:nnn {rem}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{}{\cwcontributorcolor}}
-\__cw_operation_store:nnn {swap}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{#3}{\cwcontributorcolor}}
-\__cw_operation_store:nnn {sugr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{}{#2}{#3}}
-\__cw_operation_store:nnn {remr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{}{#3}}
-\__cw_operation_store:nnn {swapr}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{#3}{#4}}
+\__cw_operation_store:nnn {sug}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{}
+  {\cwcontributorcolor}{#2}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {rem}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}
+  {\cwcontributorcolor}{}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {swap}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}
+  {\cwcontributorcolor}{#3}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {sugr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}
+  {\cwcontributorname}{}{#2}{#3}}
+\__cw_operation_store:nnn {remr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}
+  {\cwcontributorname}{#2}{}{#3}}
+\__cw_operation_store:nnn {swapr}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}
+  {\cwcontributorname}{#2}{#3}{#4}}
 \__cw_operation_store:nnn {resolve}{m}{\cw@entitydecision{#1}{resolved}{\cwcontributor}{}}
 \__cw_operation_store:nnn {reopen}{m}{\cw@entitydecision{#1}{open}{\cwcontributor}{}}
 \__cw_operation_store:nnn {defer}{m}{\cw@entitydecision{#1}{deferred}{\cwcontributor}{}}
@@ -1186,12 +1192,15 @@
 \__cw_operation_store:nnn {reject}{O{} m}{\cw@entitydecision{#2}{rejected}{\cwcontributor}{#1}}
 \__cw_operation_store:nnn {reply}{m m}{\cw@reply{#1}{\cwcontributorcolor}{\cwcontributorname}{#2}}
 \__cw_operation_store:nnn {taskr}{m m}{\cw@task{}{\cwcontributorcolor}{\cwcontributorname}{#1}{#2}}
-\__cw_operation_store:nnn {task}{m}{\cw@comment[]{\__cw_text:nn {kind}{task}:~#1}{\cwcontributorcolor}{\cwcontributorname}}
+\__cw_operation_store:nnn {task}{m}{\cw@comment[]{\__cw_text:nn {kind}{task}:~#1}{\cwcontributorcolor}
+  {\cwcontributorname}}
 \__cw_operation_store:nnn {assign}{m m}{\cwset{#1}{assignee={#2}}}
 \__cw_operation_store:nnn {list}{O{}}{\cwlist[#1,owner=\cwcontributor]}
 \__cw_operation_store:nnn {assigned}{O{}}{\cwlist[#1,assignee=\cwcontributor]}
-\__cw_operation_store:nnn {troca}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{#3}{\cwcontributorcolor}}
-\__cw_operation_store:nnn {trocar}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{#3}{#4}}
+\__cw_operation_store:nnn {troca}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}
+  {\cwcontributorcolor}{#3}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {trocar}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}
+  {\cwcontributorname}{#2}{#3}{#4}}
 \NewDocumentCommand \cwdefinecommenttype {mm}
   {
     \bool_set_true:N \l__cw_valid_bool
@@ -1338,7 +1347,8 @@
          \bool_set_false:N \l__cw_export_text_bool \keys_set:nn {cw/export}{#1}
          \iow_open:Nn \g__cw_export_iow {\jobname.cw.csv}
          \tl_set:Nn \l__cw_export_row_tl {id,kind,state,owner,actor,priority,category,assignee,due,replies}
-         \bool_if:NT \l__cw_export_text_bool {\tl_put_right:Nn \l__cw_export_row_tl {,text,old,new,reason,reply_text}}
+         \bool_if:NT \l__cw_export_text_bool {\tl_put_right:Nn \l__cw_export_row_tl {,text,old,new,
+  reason,reply_text}}
          \iow_now:NV \g__cw_export_iow \l__cw_export_row_tl
          \seq_map_inline:Nn \g__cw_entity_ids_seq
           {\tl_clear:N \l__cw_export_row_tl
@@ -1389,7 +1399,8 @@
 \cwdefinelanguage{portuguese}{command/cwdefer=cwadiar,
  command/cwautolanguage=cwidiomaautomatico,command/cwreport=cwrelatorio,
  command/cwchecksubmission=cwverificarsubmissao,command/cwstrictsubmission=cwsubmissaoestrita,
- command/cwexport=cwexportar,command/cwenableexport=cwativarexportacao,command/cwdisableexport=cwdesativarexportacao,
+ command/cwexport=cwexportar,command/cwenableexport=cwativarexportacao,
+  command/cwdisableexport=cwdesativarexportacao,
  command/cwreply=cwresponder,command/cwtask=cwtarefa,command/cwset=cwconfigurar,command/cwlist=cwlista}
 
 \cs_new:Npn \__cw_deferred_marker:n #1
@@ -1549,6 +1560,7 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
 \let\listofcitationneeds=\listofcomentarioref%
 \let\listofassunto=\listofsubject%
 \let\listofsubjects=\listofsubject%
+
 \endinput
 %%
 %% End of file `coop-writing.sty'.

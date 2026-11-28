@@ -1,78 +1,63 @@
-# pacote LaTeX coop-writing v2.0-dev.3
 
-Copyright (c) 2024–2026 Geraldo Xexéo
+# coop-writing v2.0-alpha.1
 
-**coop-writing** é um pacote LaTeX para administrar o ciclo editorial de um documento de forma independente da interface de edição. Comentários, inserções/remoções/substituições propostas, TODOs, material de rascunho, anonimização e conteúdo dependente do modo permanecem no fonte LaTeX; assim, o mesmo fluxo pode ser usado no Overleaf, em um editor local ou em colaboração por Git.
+<!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
-O pacote se organiza em torno de modos editoriais como `edicao`, `submeter`, `publicar` e `publicaraceitando`. O fonte permanece como registro autoritativo, enquanto o documento gerado muda de acordo com a etapa do processo editorial.
+Pacote LaTeX para escrita colaborativa e acompanhamento editorial. Comentários, sugestões e tarefas identificados permanecem no fonte, enquanto os modos `editing`, `submit`, `publish` e `acceptingpublish` controlam sua apresentação.
 
-## Documentação
-
-Para começar, use:
-
-- [Referência Rápida — Português do Brasil (PT-BR)](quickref-pt-br.tex)
-- [Exemplo Máximo — Português do Brasil (PT-BR)](max-exemplo-pt-br.tex)
-
-Documentação em inglês:
-
-- [Quick Reference — English (EN-US)](quickref-en-us.tex)
-- [Maximal Example — English (EN-US)](max-example-en-us.tex)
-
-O manual completo está em [coop-writing.pdf](coop-writing.pdf), gerado a partir de [coop-writing.dtx](coop-writing.dtx).
-
-Informações de versão:
-
-- [Novidades da v2.0-dev.3](new.md)
-- [Histórico completo de versões](changes.md)
-
-## Uso mínimo
+## Começar
 
 ```latex
-\usepackage[edicao]{coop-writing}
-
-\cwautor{alice}{blue}{Alice}
-
-Esta frase \alice{Verifique esta afirmação.} está sendo revisada.
-
-\aliceswap[Melhorar a precisão]
-  {redação antiga}
-  {redação nova}
+\usepackage[editing]{coop-writing}
+\cwnamedef{alice}{red}{Alice Smith}
+\cwnamedef{bob}{blue}{Bob Jones}
+% In the document:
+\alicer[Selected text]{Check the evidence.}{claim01}
+\aliceswapr{old wording}{new wording}{change01}
+\bobaccept{change01}
+\alicetaskr{Update the analysis.}{task01}
+\cwset{task01}{priority=high,assignee=bob,due=2026-12-15}
+\cwreport[kind=task]
 ```
 
-Para gerar uma versão limpa de submissão ou publicação, altere o modo principal do pacote em vez de apagar comandos editoriais do fonte.
+## Documentação e fonte única
 
-## UTF-8 e engines
+O arquivo [coop-writing.dtx](coop-writing.dtx) é a única fonte editável da implementação e da documentação corrente. O [manual completo](coop-writing.pdf) inclui a referência de comandos e a documentação literária da implementação. Os arquivos abaixo são gerados pelo DTX e não devem ser editados diretamente:
 
-Os fontes do projeto devem ser UTF-8. O LaTeX atual usa UTF-8 como codificação de entrada padrão. O projeto está sendo organizado para testar explicitamente **pdfLaTeX** e **LuaLaTeX** e para evitar interfaces deprecadas quando o LaTeX atual oferece uma alternativa mantida.
+- [English quick reference](quickref-en-us.pdf) and [source](quickref-en-us.tex).
+- [Referência rápida em português](quickref-pt-br.pdf) e [fonte](quickref-pt-br.tex).
+- [English maximal example](max-example-en-us.pdf) and [source](max-example-en-us.tex).
+- [Exemplo máximo em português](max-exemplo-pt-br.pdf) e [fonte](max-exemplo-pt-br.tex).
+- [Release notes](new.md), [history](changes.md), [roadmap](docs/v2-roadmap.md), and [testing guide](tests/v2/README.md).
 
-## Organização do repositório
+## Instalação e geração
 
-A raiz contém o fonte de desenvolvimento atual. Historicamente, `dist/`, `CTAN/` e `tests/` também mantiveram arquivos gerados ou cópias do pacote. O projeto está migrando para uma única fonte canônica e artefatos reproduzíveis; as propostas correspondentes estão registradas nos issues.
+Coloque `coop-writing.sty` junto ao documento para testar esta versão alpha. A versão instalada pela distribuição TeX pode ser uma release estável anterior. Para extrair novamente todos os arquivos correntes:
 
-## Desenvolvimento e compatibilidade
+```sh
+lualatex -interaction=nonstopmode -halt-on-error coop-writing.ins
+python tools/build-docs.py
+python tools/build-docs.py --check-generated
+```
 
-Compatibilidade com classes LaTeX é um requisito central. A matriz de testes proposta cobre as classes padrão do LaTeX, `memoir`, KOMA-Script, templates editoriais importantes e as classes UFRJ/COPPE/Poli mantidas no GitHub.
+O build padrão usa LuaLaTeX, `biblatex`/Biber e MakeIndex. O modo explícito `--bibtex` usa o backend BibTeX do `biblatex` quando Biber não está disponível; essa substituição fica registrada no resultado do build.
 
-Ao relatar uma incompatibilidade, inclua um exemplo mínimo e informe:
+## Contratos importantes
 
-- versão do coop-writing;
-- engine e distribuição TeX;
-- classe do documento e versão;
-- modo do pacote;
-- menor fonte capaz de reproduzir o problema.
+Os estados e metadados usam identificadores canônicos em inglês. `deferred` permanece pendente e conserva o texto original de sugestões nos três modos limpos. `owner` identifica o criador pelo prefixo; `assignee` identifica a atribuição. `\cwstrictsubmission` verifica entidades identificadas no modo `submit`, sem inferir resolução de comentários históricos sem ID. A exportação requer `\cwenableexport` e `\cwexport`, é suprimida nos modos limpos e não apaga arquivos de compilações anteriores.
 
-## Issues, sugestões e discussões
+A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage` força um idioma de apresentação, `\cwautolanguage` restaura a seleção automática e `\cwloadaliases{portuguese}` ativa aliases adicionais sem traduzir os dados dos usuários.
 
-Repositório: https://github.com/xexeo/coop-writing
+## Estado e compatibilidade
 
-Issues: https://github.com/xexeo/coop-writing/issues
+Versão alpha para testes, sem declaração de estabilidade. A fase de implementação registrou 60 verificações focalizadas; a regressão exaustiva, o kernel mínimo exato e a integração externa com CoppeTeX continuam pendentes. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
-Discussões: https://github.com/xexeo/coop-writing/discussions
+Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
-## Licença
+## Support and license
 
-Este pacote é distribuído sob a licença MIT.
+Maintainer: Geraldo Xexéo, `xexeo at cos.ufrj.br`.
 
-Desde a v2.0-dev.3, coop-writing não carrega `tocloft`. A opção legada `toclofttitles` é aceita, mas não tem efeito. Veja a [issue #71](https://github.com/xexeo/coop-writing/issues/71).
+[Repository](https://github.com/xexeo/coop-writing) | [Issues](https://github.com/xexeo/coop-writing/issues) | [Discussions](https://github.com/xexeo/coop-writing/discussions)
 
-Versão de desenvolvimento, ainda não validada. Veja [plano](docs/v2-roadmap.md) e [testes](tests/v2/README.md).
+MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
