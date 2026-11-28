@@ -263,3 +263,8 @@ tests/Bug Tadeu/testebugpagezero.zip
 coop-writing.hd
 *.bak1
 *.bak0
+
+# Local characterization and focused test outputs
+cw-test-runs/
+*.cw.csv
+__pycache__/

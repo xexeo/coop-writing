@@ -10,8 +10,8 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-dev.24}
-%<package>\ProvidesPackage{coop-writing}[2026/11/27 \cw@version dtx version of coop-writing]
+%<package>\def\cw@version{v2.0-dev.25}
+%<package>\ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass{ltxdoc} % Sets the document class
 \usepackage{iftex} % Detects the TeX engine
@@ -150,7 +150,7 @@
 %The original goal was to combine useful features of existing editorial packages, particularly |ed| and |todonotes|. The scope expanded as conflicts between their command names became apparent.
 %
 % The package draws on ideas from |ed|\citep{ed}, |color-edits|\citep{color-edits}, and |todonotes|\citep{todonotes}.
-% 
+%
 %
 % \subsection{The Brazilian origin}
 %
@@ -1946,7 +1946,7 @@
 \newcommand{\cw@comentar}[4][]{%
 \cw@ifempty{#4}{%
 % rótulo texto cor indicador
-\cw@cwnote[#1]{#2}{#3}{Comentário}% faz a nota de rodapé do ed
+\cw@cwnote[#1]{#2}{#3}{\__cw_text:nn {kind}{comment}}% faz a nota de rodapé do ed
 \cw@addlistentry{ccc}{comentario}{#2}%
 }%
 {%
@@ -1964,7 +1964,7 @@
 }%
 \newcommand{\cw@comment}[4][]{\cw@commentcore{#1}{#2}{#3}{#4}{}}%
 \newcommand{\cw@xcomment}[4][]{\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{}}%
-\newcommand{\cw@commentLabeled}[5][]{\cw@commentcore{#1}{#2}{#3}{#4}{#5}}%
+\newcommand{\cw@commentLabeled}[5][]{\cw@commentcore{#1}{\__cw_deferred_marker:n {#5}#2}{#3}{#4}{#5}}%
 \newcommand{\cw@xcommentLabeled}[5][]{\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}%
 
 \else
@@ -2192,7 +2192,7 @@
   { Editorial~decisions~changed;~rerun~LaTeX~with~auxiliary~files~enabled. }
 \prg_new_conditional:Npnn \__cw_entity_state_valid:nn #1#2 {TF,F}
   {
-    \str_if_eq:eeTF {#2}{open}
+    \bool_if:nTF {\str_if_eq_p:ee {#2}{open} || \str_if_eq_p:ee {#2}{deferred}}
       {\prg_return_true:}
       {
         \bool_if:nTF {\str_if_eq_p:ee {#1}{comment} || \str_if_eq_p:ee {#1}{task}}
@@ -2211,10 +2211,10 @@
 \cs_new_protected:Npn \__cw_entity_register:nnn #1#2#3
   {
     \tl_if_blank:nTF {#1}
-      {\msg_error:nn {coop-writing}{invalid-entity}}
+      {\int_gincr:N \g__cw_invalid_data_int \msg_error:nn {coop-writing}{invalid-entity}}
       {
         \prop_if_in:NnTF \g__cw_entity_state_prop {#1}
-          {\msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
+          {\int_gincr:N \g__cw_invalid_data_int \msg_error:nnn {coop-writing}{duplicate-entity}{#1}}
           {
             \prop_gput:Nnn \g__cw_entity_state_prop {#1}{#3}
             \prop_gput:Nnn \g__cw_entity_kind_prop {#1}{#2}
@@ -2223,7 +2223,7 @@
               {
                 \__cw_entity_state_valid:nnF {#2}{\l_tmpa_tl}
                   {
-                    \msg_error:nnnn {coop-writing}{invalid-decision}{#1}{\l_tmpa_tl}
+                    \int_gincr:N \g__cw_invalid_data_int \msg_error:nnnn {coop-writing}{invalid-decision}{#1}{\l_tmpa_tl}
                     \prop_gremove:Nn \g__cw_entity_decision_prop {#1}
                     \prop_gremove:Nn \g__cw_entity_actor_prop {#1}
                     \prop_gremove:Nn \g__cw_entity_reason_prop {#1}
@@ -2235,20 +2235,20 @@
 \cs_new_protected:Npn \__cw_entity_store_decision:nnnn #1#2#3#4
   {
     \prop_gput:Nnn \g__cw_entity_decision_prop {#1}{#2}
-    \prop_gput:Nnn \g__cw_entity_actor_prop {#1}{#3}
+    \prop_gput:Nne \g__cw_entity_actor_prop {#1}{#3}
     \prop_gput:Nnn \g__cw_entity_reason_prop {#1}{#4}
   }
 \cs_new_protected:Npn \__cw_entity_decide:nnnn #1#2#3#4
   {
     \tl_if_blank:nTF {#1}
-      {\msg_error:nn {coop-writing}{invalid-entity}}
+      {\int_gincr:N \g__cw_invalid_data_int \msg_error:nn {coop-writing}{invalid-entity}}
       {
         \prop_if_in:NnTF \g__cw_entity_kind_prop {#1}
           {
             \__cw_entity_state_valid:nnTF
               {\prop_item:Nn \g__cw_entity_kind_prop {#1}}{#2}
               {\__cw_entity_store_decision:nnnn {#1}{#2}{#3}{#4}}
-              {\msg_error:nnnn {coop-writing}{invalid-decision}{#1}{#2}}
+              {\int_gincr:N \g__cw_invalid_data_int \msg_error:nnnn {coop-writing}{invalid-decision}{#1}{#2}}
           }
           {\__cw_entity_store_decision:nnnn {#1}{#2}{#3}{#4}}
       }
@@ -2300,10 +2300,12 @@
   {
     \prop_if_in:NnTF \g__cw_entity_kind_prop {#1}
       {
-        \prop_if_in:NeTF \g__cw_previous_decision_prop {\str_mdfive_hash:n {#1}}
+        \prop_if_in:NnTF \g__cw_entity_decision_prop {#1}
+          {\__cw_entity_state:n {#1}}
+          {\prop_if_in:NeTF \g__cw_previous_decision_prop {\str_mdfive_hash:n {#1}}
           {\__cw_entity_render_previous:nn {#1}
             {\prop_item:Ne \g__cw_previous_decision_prop {\str_mdfive_hash:n {#1}}}}
-          {\__cw_entity_state:n {#1}}
+          {\__cw_entity_state:n {#1}}}
       }
       {unknown}
   }
@@ -2351,11 +2353,12 @@
 \cs_new_protected:Npn \__cw_render_labeled_comment:nnnnnn #1#2#3#4#5#6
   {
     \__cw_entity_register:nnn {#5}{comment}{#6}
-    \prop_gput:Nnn \g__cw_entity_owner_prop {#5}{#4}
+    \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#2}
+    \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showcomentario
       \str_if_eq:eeTF {\__cw_entity_render_state:n {#5}}{resolved}
         {\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}
-        {\cw@commentcore{#1}{#2}{#3}{#4}{#5}}
+        {\cw@commentcore{#1}{\__cw_deferred_marker:n {#5}#2}{#3}{#4}{#5}}
     \else #1\fi
   }
 \renewcommand{\cw@commentLabeled}[5][]
@@ -2377,6 +2380,10 @@
   {
     \str_case:nnF {#7}
       {
+        {deferred}{\if@showsugestao
+          \textcolor{#2}{\sout{#4}}\textcolor{#2}{#5}
+          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{deferred}
+          \else #4\fi}
         {accepted}{#5\if@showsugestao
           \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{accepted}\fi}
         {rejected}{#4\if@showsugestao
@@ -2395,7 +2402,10 @@
 \newcommand{\cw@labeledsuggestion}[6][]
   {
     \__cw_entity_register:nnn {#6}{suggestion}{open}
-    \prop_gput:Nnn \g__cw_entity_owner_prop {#6}{#3}
+    \prop_gput:Nnn \g__cw_entity_text_prop {#6}{#1}
+    \prop_gput:Nnn \g__cw_entity_old_prop {#6}{#4}
+    \prop_gput:Nnn \g__cw_entity_new_prop {#6}{#5}
+    \prop_gput:NnV \g__cw_entity_owner_prop {#6}\l__cw_creator_tl
     \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
       {\__cw_entity_render_state:n {#6}}
   }
@@ -2421,7 +2431,7 @@
 \bool_new:N \l__cw_meta_valid_bool
 \msg_new:nnn {coop-writing}{bad-metadata}{Invalid~editorial~metadata~'#1'.}
 \cs_new_protected:Npn \__cw_meta_error:n #1
-  {\bool_set_false:N \l__cw_meta_valid_bool \msg_error:nnn {coop-writing}{bad-metadata}{#1}}
+  {\bool_set_false:N \l__cw_meta_valid_bool \int_gincr:N \g__cw_invalid_data_int \msg_error:nnn {coop-writing}{bad-metadata}{#1}}
 \keys_define:nn {cw/metadata}
   {
     priority .code:n =
@@ -2465,20 +2475,28 @@
 \cs_new_protected:Npn \__cw_reply:nnnn #1#2#3#4
   {
     \seq_gput_right:Nn \g__cw_replies_seq {{#1}{#2}{#3}{#4}}
+    \prop_get:NnNTF \g__cw_entity_reply_count_prop {#1} \l_tmpa_tl
+      {\prop_gput:Nnx \g__cw_entity_reply_count_prop {#1}{\int_eval:n {\l_tmpa_tl+1}}}
+      {\prop_gput:Nnn \g__cw_entity_reply_count_prop {#1}{1}}
+    \prop_get:NnNTF \g__cw_entity_reply_text_prop {#1} \l_tmpa_tl
+      {\tl_put_right:Nn \l_tmpa_tl {;~#4}}
+      {\tl_set:Nn \l_tmpa_tl {#4}}
+    \prop_gput:NnV \g__cw_entity_reply_text_prop {#1} \l_tmpa_tl
     \if@showcomentario
-      \cw@comment[]{Reply~to~\texttt{\tl_to_str:n {#1}}:~#4}{#2}{#3}
+      \cw@comment[]{\__cw_text:nn {label}{reply}~\texttt{\tl_to_str:n {#1}}:~#4}{#2}{#3}
     \fi
   }
-\NewDocumentCommand \cwreply {mm}{\__cw_reply:nnnn {#1}{black}{Reply}{#2}}
+\NewDocumentCommand \cwreply {mm}{\__cw_reply:nnnn {#1}{black}{\__cw_text:nn {label}{reply}}{#2}}
 \cs_new_eq:NN \cw@reply \__cw_reply:nnnn
 \cs_new_protected:Npn \__cw_task:nnnnn #1#2#3#4#5
   {
     \__cw_entity_register:nnn {#5}{task}{open}
-    \prop_gput:Nnn \g__cw_entity_owner_prop {#5}{#3}
+    \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#4}
+    \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showtodo
       \str_if_eq:eeTF {\__cw_entity_render_state:n {#5}}{resolved}
-        {\cw@commentcore{}{\sout{Task:~#4}}{#2}{#3}{#5}}
-        {\cw@commentcore{}{Task:~#4}{#2}{#3}{#5}}
+        {\cw@commentcore{}{\sout{\__cw_text:nn {kind}{task}:~#4}}{#2}{#3}{#5}}
+        {\cw@commentcore{}{\__cw_deferred_marker:n {#5}\__cw_text:nn {kind}{task}:~#4}{#2}{#3}{#5}}
     \fi
   }
 \cs_new_eq:NN \cw@task \__cw_task:nnnnn
@@ -2501,30 +2519,6 @@
   }
 \cs_new_protected:Npn \__cw_filter_check:Nn #1#2
   {\tl_if_empty:NF #1 {\str_if_eq:eeF {#1}{#2}{\bool_set_false:N \l__cw_filter_match_bool}}}
-\cs_new_protected:Npn \__cw_list_entity:n #1
-  {
-    \bool_set_true:N \l__cw_filter_match_bool
-    \__cw_filter_check:Nn \l__cw_filter_kind_tl {\cwentitykind{#1}}
-    \__cw_filter_check:Nn \l__cw_filter_state_tl {\cwentitystate{#1}}
-    \__cw_filter_check:Nn \l__cw_filter_priority_tl {\cwentitypriority{#1}}
-    \__cw_filter_check:Nn \l__cw_filter_assignee_tl {\cwentityassignee{#1}}
-    \__cw_filter_check:Nn \l__cw_filter_category_tl {\cwentitycategory{#1}}
-    \__cw_filter_check:Nn \l__cw_filter_owner_tl {\cwentityowner{#1}}
-    \bool_if:NT \l__cw_filter_match_bool
-      {\par\noindent\texttt{\tl_to_str:n {#1}}\quad
-        \cwentitykind{#1},~\__cw_status_text:n {\cwentitystate{#1}},~\cwentitypriority{#1}
-        \tl_if_blank:eF {\cwentityassignee{#1}}{\quad\cwentityassignee{#1}}
-        \tl_if_blank:eF {\cwentitydue{#1}}{\quad\cwentitydue{#1}}\par}
-  }
-\NewDocumentCommand \cwlist {O{}}
-  {
-    \if@showcomentario
-      \group_begin:
-      \keys_set:nn {cw/filter}{kind={},state={},priority={},assignee={},category={},owner={},#1}
-      \seq_map_function:NN \g__cw_entity_ids_seq \__cw_list_entity:n
-      \group_end:
-    \fi
-  }
 \cs_new_protected:Npn \__cw_reply_check:nnnn #1#2#3#4
   {\prop_if_in:NnF \g__cw_entity_kind_prop {#1}{\msg_warning:nnn {coop-writing}{unknown-entity}{#1}}}
 \AtEndDocument
@@ -2540,31 +2534,6 @@
 % The factory retains legacy signatures and constructs labeled
 % suggestions, decisions, replies, tasks, and assignments.
 %    \begin{macrocode}
-\newcommand{\cw@defineauthorcommand}[3]{%
-  \expandafter\newcommand\csname#1\endcsname[#2][]{#3}%
-}%
-\newcommand{\cwnamedef}[3]{%
-  \cw@defineauthorcommand{#1}{2}{\cw@comment[##1]{##2}{#2}{#3}}%
-  \cw@defineauthorcommand{#1r}{3}{\cw@commentLabeled[##1]{##2}{#2}{#3}{##3}}%
-  \cw@defineauthorcommand{#1x}{2}{\cw@xcomment[##1]{##2}{#2}{#3}}%
-  \cw@defineauthorcommand{#1rx}{3}{\cw@xcommentLabeled[##1]{##2}{#2}{#3}{##3}}%
-  \cw@defineauthorcommand{#1sug}{2}{\cw@gensug[##1]{#2}{#3}{}{#2}{##2}{#2}}%
-  \cw@defineauthorcommand{#1rem}{2}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{}{#2}}%
-  \cw@defineauthorcommand{#1troca}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
-  \cw@defineauthorcommand{#1swap}{3}{\cw@gensug[##1]{#2}{#3}{##2}{#2}{##3}{#2}}%
-  \cw@defineauthorcommand{#1sugr}{3}{\cw@labeledsuggestion[##1]{#2}{#3}{}{##2}{##3}}%
-  \cw@defineauthorcommand{#1remr}{3}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{}{##3}}%
-  \cw@defineauthorcommand{#1swapr}{4}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{##3}{##4}}%
-  \cw@defineauthorcommand{#1trocar}{4}{\cw@labeledsuggestion[##1]{#2}{#3}{##2}{##3}{##4}}%
-  \expandafter\newcommand\csname#1resolve\endcsname[1]{\cw@entitydecision{##1}{resolved}{#1}{}}%
-  \expandafter\newcommand\csname#1reopen\endcsname[1]{\cw@entitydecision{##1}{open}{#1}{}}%
-  \expandafter\newcommand\csname#1accept\endcsname[1]{\cw@entitydecision{##1}{accepted}{#1}{}}%
-  \cw@defineauthorcommand{#1reject}{2}{\cw@entitydecision{##2}{rejected}{#1}{##1}}%
-  \expandafter\newcommand\csname#1reply\endcsname[2]{\cw@reply{##1}{#2}{#3}{##2}}%
-  \expandafter\newcommand\csname#1taskr\endcsname[2]{\cw@task{}{#2}{#3}{##1}{##2}}%
-  \expandafter\newcommand\csname#1task\endcsname[1]{\cw@comment[]{Task: ##1}{#2}{#3}}%
-  \expandafter\newcommand\csname#1assign\endcsname[2]{\cwset{##1}{assignee={##2}}}%
-}%
 %    \end{macrocode}
 %
 % \subsection{Language and category registries}
@@ -2575,6 +2544,7 @@
 \seq_new:N \g__cw_authors_seq
 \seq_new:N \g__cw_alias_languages_seq
 \seq_new:N \g__cw_languages_seq
+\prop_new:N \g__cw_language_registry_prop
 \prop_new:N \l__cw_language_plan_prop
 \prop_new:N \g__cw_translations_prop
 \prop_new:N \l__cw_alias_plan_prop
@@ -2586,7 +2556,7 @@
 \cs_generate_variant:Nn \clist_map_inline:nn { en }
 \clist_const:Nn \c__cw_text_keys_clist { draft-title,comments-title,subjects-title,citations-title,please-cite,citation-message,citation-margin,attention }
 \clist_const:Nn \c__cw_commands_clist { listofcomments,listofsubjects,listofcitationneeds,cwtodo,cwresolve,cwreopen,cwaccept,cwreject,cwreply,cwtask,cwset,cwlist }
-\clist_const:Nn \c__cw_status_keys_clist { open,resolved,accepted,rejected }
+\clist_const:Nn \c__cw_status_keys_clist { open,resolved,accepted,rejected,deferred }
 \msg_new:nnn { coop-writing } { collision } { Command~'#1'~already~exists;~registration~cancelled. }
 \msg_new:nnn { coop-writing } { bad-alias } { Invalid~alias~'#1';~use~ASCII~letters. }
 \cs_generate_variant:Nn \prop_gput:Nnn { Nen }
@@ -2609,6 +2579,10 @@
           {
             {text}{\clist_if_in:NVF \c__cw_text_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {category}{\prop_if_in:NVF \g__cw_comment_types_prop \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {message}{}
+            {kind}{}
+            {priority}{}
+            {label}{}
             {status}{\clist_if_in:NVF \c__cw_status_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {suffix}{\clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
             {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
@@ -2640,7 +2614,7 @@
         \prop_map_inline:Nn \l__cw_language_plan_prop
           {\prop_gput:Nen \g__cw_translations_prop {#1/##1}{##2}}
         \seq_if_in:NnF \g__cw_languages_seq {#1}
-          {\seq_gput_right:Nn \g__cw_languages_seq {#1}}
+          {\seq_gput_right:Nn \g__cw_languages_seq {#1}\prop_gput:Nnn \g__cw_language_registry_prop {#1}{1}}
       }
     \group_end:
   }
@@ -2733,61 +2707,13 @@
   }
 \cs_generate_variant:Nn \prop_if_in:NnTF { NeTF }
 \cs_generate_variant:Nn \prop_item:Nn { Ne }
-\cs_new_protected:Npn \__cw_define_typed_comment:nnnnn #1#2#3#4#5
-  {
-    \cw@defineauthorcommand{#1#2}{2}
-      {\cw@comment[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}}
-    \cw@defineauthorcommand{#1#2r}{3}
-      {\cw@commentLabeled[##1]{\__cw_category_text:nn {#2}{#3}:~##2}{#4}{#5}{##3}\prop_if_in:NnF \g__cw_entity_category_prop {##3}{\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#2}}}
-  }
-\cs_generate_variant:Nn \__cw_define_typed_comment:nnnnn { nnnVV }
-\cs_new_protected:Npn \__cw_install_type_for_author:nnn #1#2#3
-  {
-    \prop_get:NnN \g__cw_author_color_prop {#1} \l_tmpa_tl
-    \prop_get:NnN \g__cw_author_name_prop {#1} \l_tmpb_tl
-    \__cw_define_typed_comment:nnnVV {#1}{#2}{#3} \l_tmpa_tl \l_tmpb_tl
-  }
-\NewDocumentCommand \cwdefinecommenttype { m m }
-  {
-    \bool_set_true:N \l__cw_valid_bool
-    \regex_match:nnF {\A [A-Za-z]+ \Z} {#1}
-      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1}}
-    \clist_map_inline:nn {#1,#1r}
-      {
-        \clist_if_in:NnT \g__cw_suffixes_clist {##1}
-          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
-      }
-    \clist_map_inline:nn {#1,#1r}
-      {
-        \str_case:nn {##1}
-          {
-            {troca}{\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
-            {trocar}{\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
-          }
-      }
-    \seq_map_inline:Nn \g__cw_authors_seq
-      {
-        \cs_if_exist:cT {##1#1}
-          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1}}
-        \cs_if_exist:cT {##1#1r}
-          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1r}}
-      }
-    \bool_if:NT \l__cw_valid_bool
-      {
-        \prop_put:Nnn \g__cw_comment_types_prop {#1}{#2}
-        \clist_put_right:Nn \g__cw_suffixes_clist {#1,#1r}
-        \seq_map_inline:Nn \g__cw_authors_seq
-          {\__cw_install_type_for_author:nnn {##1}{#1}{#2}}
-      }
-  }
-\cs_new_eq:NN \__cw_define_legacy_author:nnn \cwnamedef
-\renewcommand{\cwnamedef}[3]
+\newcommand{\cwnamedef}[3]
   {
     \bool_set_true:N \l__cw_valid_bool
     \prop_clear:N \l__cw_alias_plan_prop
     \cs_if_exist:cT {#1}
       { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1} }
-    \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca,trocar }
+    \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,} }
       {
         \cs_if_exist:cT {#1##1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
@@ -2799,7 +2725,7 @@
       {
         \str_if_eq:nnT {##1}{#1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
-        \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,},troca,trocar }
+        \clist_map_inline:en { \clist_use:Nn \g__cw_suffixes_clist {,} }
           {
             \str_if_eq:eeT {##1}{#1####1}
               { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1} }
@@ -2807,31 +2733,23 @@
       }
     \bool_if:NT \l__cw_valid_bool
       {
-        \__cw_define_legacy_author:nnn {#1}{#2}{#3}
+        \__cw_install_operations:nnn {#1}{#2}{#3}
         \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
           {
             \seq_put_right:Nn \g__cw_authors_seq {#1}
             \prop_put:Nnn \g__cw_author_color_prop {#1}{#2}
             \prop_put:Nnn \g__cw_author_name_prop {#1}{#3}
-            \prop_map_inline:Nn \g__cw_comment_types_prop
-              {\__cw_install_type_for_author:nnn {#1}{##1}{##2}}
+
           }
         \prop_map_inline:Nn \l__cw_alias_plan_prop { \cs_set_eq:cc {##1}{##2} }
       }
   }
 \cs_new_protected:Npn \__cw_set_text:nnn #1#2#3
-  {
-    \prop_get:NeNTF \g__cw_translations_prop {#1/text/#2} \l_tmpa_tl
-      { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} }
-      {
-        \prop_get:NeNTF \g__cw_translations_prop {english/text/#2} \l_tmpa_tl
-          { \cs_set:cpx {#3}{\exp_not:V \l_tmpa_tl} } { }
-      }
-  }
+  {\cs_set:cpn {#3}{\__cw_text:nn {text}{#2}}}
 \NewDocumentCommand \cwsetlanguage { m }
   {
     \seq_if_in:NnTF \g__cw_languages_seq {#1}
-      {\__cw_set_language:n {#1}}
+      {\bool_set_false:N \l__cw_auto_language_bool \__cw_set_language:n {#1}}
       {\msg_error:nnn {coop-writing}{unknown-language}{#1}}
   }
 \cs_new_protected:Npn \__cw_set_language:n #1
@@ -2868,6 +2786,396 @@
   command/cwresolve=cwresolver,command/cwreopen=cwreabrir,
   command/cwaccept=cwaceitar,command/cwreject=cwrejeitar
 }
+
+%    \end{macrocode}
+% \subsection{Operation descriptors and editorial services}
+% The operation registry is the single source for contributor command construction.
+% Signatures and shared implementations are stored independently of contributors.
+% Preflight checks run before any family is installed, and aliases use the same suffix registry.
+%    \begin{macrocode}
+\tl_new:N \l__cw_creator_tl
+\bool_new:N \l__cw_auto_language_bool
+\bool_set_true:N \l__cw_auto_language_bool
+\cs_new:Npn \__cw_language:
+  {
+    \bool_if:NTF \l__cw_auto_language_bool
+      {
+        \cs_if_exist:NTF \languagename
+          {\str_case_e:nnF {\languagename}
+            {{brazil}{portuguese}{brazilian}{portuguese}{portuguese}{portuguese}
+             {american}{english}{british}{english}{USenglish}{english}{UKenglish}{english}}
+            {\prop_if_in:NeTF \g__cw_language_registry_prop {\languagename}{\languagename}{english}}}
+          {english}
+      }
+      {\l__cw_presentation_language_tl}
+  }
+\cs_generate_variant:Nn \seq_if_in:NnTF {NeTF}
+\cs_new:Npn \__cw_text:nn #1#2
+  {\prop_if_in:NeTF \g__cw_translations_prop {\__cw_language:/#1/#2}
+    {\prop_item:Ne \g__cw_translations_prop {\__cw_language:/#1/#2}}
+    {\prop_if_in:NeTF \g__cw_translations_prop {english/#1/#2}
+      {\prop_item:Ne \g__cw_translations_prop {english/#1/#2}}{#2}}}
+\cs_set:Npn \__cw_status_text:n #1 {\__cw_text:nn {status}{#1}}
+\cs_set:Npn \__cw_category_text:nn #1#2
+  {\prop_if_in:NeTF \g__cw_translations_prop {\__cw_language:/category/#1}
+    {\prop_item:Ne \g__cw_translations_prop {\__cw_language:/category/#1}}
+    {\prop_if_in:NeTF \g__cw_translations_prop {english/category/#1}
+      {\prop_item:Ne \g__cw_translations_prop {english/category/#1}}{#2}}}
+\NewDocumentCommand \cwautolanguage {} {\bool_set_true:N \l__cw_auto_language_bool}
+\__cw_set_language:n {english}
+\prop_new:N \g__cw_operation_signature_prop
+\prop_new:N \g__cw_operation_body_prop
+\tl_new:N \l__cw_operation_body_tl
+\tl_new:N \l__cw_operation_signature_tl
+\cs_new_protected:Npn \__cw_install_operation:nnnn #1#2#3#4
+  {
+    \prop_get:NnN \g__cw_operation_signature_prop {#1}\l__cw_operation_signature_tl
+    \prop_get:NnN \g__cw_operation_body_prop {#1}\l__cw_operation_body_tl
+    \use:x {\exp_not:N \NewDocumentCommand \exp_not:c {#2#1}
+      {\exp_not:V \l__cw_operation_signature_tl}
+      {\exp_not:N \group_begin:
+       \exp_not:N \tl_set:Nn \exp_not:N \l__cw_creator_tl {\exp_not:n {#2}}
+       \exp_not:N \cs_set:Npn \exp_not:N \cwcontributor {\exp_not:n {#2}}
+       \exp_not:N \cs_set:Npn \exp_not:N \cwcontributorcolor {\exp_not:n {#3}}
+       \exp_not:N \cs_set:Npn \exp_not:N \cwcontributorname {\exp_not:n {#4}}
+       \exp_not:V \l__cw_operation_body_tl \exp_not:N \group_end:}}
+  }
+\cs_new_protected:Npn \__cw_install_operations:nnn #1#2#3
+  {\prop_map_inline:Nn \g__cw_operation_signature_prop
+    {\__cw_install_operation:nnnn {##1}{#1}{#2}{#3}}}
+\cs_new_protected:Npn \__cw_operation_store:nnn #1#2#3
+  {
+    \prop_gput:Nnn \g__cw_operation_signature_prop {#1}{#2}
+    \prop_gput:Nnn \g__cw_operation_body_prop {#1}{#3}
+    \clist_if_in:NnF \g__cw_suffixes_clist {#1}
+      {\clist_gput_right:Nn \g__cw_suffixes_clist {#1}}
+  }
+\NewDocumentCommand \cwdefineoperation {mmm}
+  {
+    \bool_set_true:N \l__cw_valid_bool
+    \regex_match:nnF {\A[A-Za-z]+\Z}{#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1}}
+    \prop_if_in:NnT \g__cw_operation_signature_prop {#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1}}
+    \seq_map_inline:Nn \g__cw_authors_seq
+      {\cs_if_exist:cT {##1#1}
+        {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1#1}}}
+    \bool_if:NT \l__cw_valid_bool
+      {\__cw_operation_store:nnn {#1}{#2}{#3}
+       \seq_map_inline:Nn \g__cw_authors_seq
+        {\use:x {\exp_not:N \__cw_install_operation:nnnn {#1}{##1}
+          {\prop_item:Nn \g__cw_author_color_prop {##1}}
+          {\prop_item:Nn \g__cw_author_name_prop {##1}}}}}
+  }
+\__cw_operation_store:nnn {}{O{} m}{\cw@comment[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}}
+\__cw_operation_store:nnn {r}{O{} m m}{\cw@commentLabeled[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}{#3}}
+\__cw_operation_store:nnn {x}{O{} m}{\cw@xcomment[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}}
+\__cw_operation_store:nnn {rx}{O{} m m}{\cw@xcommentLabeled[#1]{#2}{\cwcontributorcolor}{\cwcontributorname}{#3}}
+\__cw_operation_store:nnn {sug}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{}{\cwcontributorcolor}{#2}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {rem}{O{} m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {swap}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{#3}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {sugr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{}{#2}{#3}}
+\__cw_operation_store:nnn {remr}{O{} m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{}{#3}}
+\__cw_operation_store:nnn {swapr}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{#3}{#4}}
+\__cw_operation_store:nnn {resolve}{m}{\cw@entitydecision{#1}{resolved}{\cwcontributor}{}}
+\__cw_operation_store:nnn {reopen}{m}{\cw@entitydecision{#1}{open}{\cwcontributor}{}}
+\__cw_operation_store:nnn {defer}{m}{\cw@entitydecision{#1}{deferred}{\cwcontributor}{}}
+\__cw_operation_store:nnn {accept}{m}{\cw@entitydecision{#1}{accepted}{\cwcontributor}{}}
+\__cw_operation_store:nnn {reject}{O{} m}{\cw@entitydecision{#2}{rejected}{\cwcontributor}{#1}}
+\__cw_operation_store:nnn {reply}{m m}{\cw@reply{#1}{\cwcontributorcolor}{\cwcontributorname}{#2}}
+\__cw_operation_store:nnn {taskr}{m m}{\cw@task{}{\cwcontributorcolor}{\cwcontributorname}{#1}{#2}}
+\__cw_operation_store:nnn {task}{m}{\cw@comment[]{\__cw_text:nn {kind}{task}:~#1}{\cwcontributorcolor}{\cwcontributorname}}
+\__cw_operation_store:nnn {assign}{m m}{\cwset{#1}{assignee={#2}}}
+\__cw_operation_store:nnn {list}{O{}}{\cwlist[#1,owner=\cwcontributor]}
+\__cw_operation_store:nnn {assigned}{O{}}{\cwlist[#1,assignee=\cwcontributor]}
+\__cw_operation_store:nnn {troca}{O{} m m}{\cw@gensug[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{\cwcontributorcolor}{#3}{\cwcontributorcolor}}
+\__cw_operation_store:nnn {trocar}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}{\cwcontributorname}{#2}{#3}{#4}}
+\NewDocumentCommand \cwdefinecommenttype {mm}
+  {
+    \bool_set_true:N \l__cw_valid_bool
+    \regex_match:nnF {\A[A-Za-z]+\Z}{#1}
+      {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{bad-alias}{#1}}
+    \clist_map_inline:nn {#1,#1r}
+      {\clist_if_in:NnT \g__cw_suffixes_clist {##1}
+        {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{##1}}
+       \seq_map_inline:Nn \g__cw_authors_seq
+        {\cs_if_exist:cT {####1##1}
+          {\bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{####1##1}}}}
+    \bool_if:NT \l__cw_valid_bool
+      {\prop_gput:Nnn \g__cw_comment_types_prop {#1}{#2}
+       \cwdefineoperation{#1}{O{} m}
+        {\cw@comment[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}}
+       \cwdefineoperation{#1r}{O{} m m}
+        {\cw@commentLabeled[##1]{\__cw_category_text:nn {#1}{#2}:~##2}{\cwcontributorcolor}{\cwcontributorname}{##3}
+         \prop_if_in:NnF \g__cw_entity_category_prop {##3}
+          {\prop_gput:Nnn \g__cw_entity_category_prop {##3}{#1}}}}
+  }
+\NewDocumentCommand \cwdefer {m}{\__cw_entity_decide:nnnn {#1}{deferred}{}{}}
+\cs_new_protected:Npn \__cw_entity_matches:n #1
+  {
+    \bool_set_true:N \l__cw_filter_match_bool
+    \__cw_filter_check:Nn \l__cw_filter_kind_tl {\cwentitykind{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_state_tl {\cwentitystate{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_priority_tl {\cwentitypriority{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_assignee_tl {\cwentityassignee{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_category_tl {\cwentitycategory{#1}}
+    \__cw_filter_check:Nn \l__cw_filter_owner_tl {\cwentityowner{#1}}
+  }
+\cs_new_protected:Npn \__cw_filter_set:n #1
+  {\keys_set:nn {cw/filter}{kind={},state={},priority={},assignee={},category={},owner={},#1}}
+\cs_new_protected:Npn \__cw_list_entity:n #1
+  {
+    \__cw_entity_matches:n {#1}
+    \bool_if:NT \l__cw_filter_match_bool
+      {\par\noindent\texttt{\tl_to_str:n {#1}}\quad
+       \__cw_text:nn {kind}{\cwentitykind{#1}},~\__cw_status_text:n {\cwentitystate{#1}},~
+       \__cw_text:nn {priority}{\cwentitypriority{#1}}
+       \tl_if_blank:eF {\cwentityassignee{#1}}{\quad\cwentityassignee{#1}}
+       \tl_if_blank:eF {\cwentitydue{#1}}{\quad\cwentitydue{#1}}\par}
+  }
+\prg_new_conditional:Npnn \__cw_editorial_visible: {T,TF}
+  {\if@modopublicar \prg_return_false:\else
+    \if@modosubmeter \prg_return_false:\else
+      \if@showcomentario \prg_return_true:\else \prg_return_false:\fi\fi\fi}
+\NewDocumentCommand \cwlist {O{}}
+  {\__cw_editorial_visible:T
+    {\group_begin: \__cw_filter_set:n {#1}
+     \seq_map_function:NN \g__cw_entity_ids_seq \__cw_list_entity:n \group_end:}}
+\int_new:N \l__cw_report_count_int
+\prop_new:N \l__cw_report_counts_prop
+\cs_new_protected:Npn \__cw_report_add:nn #1#2
+  {\tl_set:Ne \l_tmpa_tl {#1/#2}
+   \prop_get:NVNTF \l__cw_report_counts_prop \l_tmpa_tl \l_tmpb_tl
+    {\prop_put:NVx \l__cw_report_counts_prop \l_tmpa_tl {\int_eval:n {\l_tmpb_tl+1}}}
+    {\prop_put:NVn \l__cw_report_counts_prop \l_tmpa_tl {1}}}
+\NewDocumentCommand \cwreport {O{}}
+  {\__cw_editorial_visible:T
+    {\group_begin: \__cw_filter_set:n {#1}
+     \int_zero:N \l__cw_report_count_int \prop_clear:N \l__cw_report_counts_prop
+     \seq_map_inline:Nn \g__cw_entity_ids_seq
+      {\__cw_entity_matches:n {##1}\bool_if:NT \l__cw_filter_match_bool
+        {\int_incr:N \l__cw_report_count_int
+         \__cw_report_add:nn {kind}{\cwentitykind{##1}}
+         \__cw_report_add:nn {state}{\cwentitystate{##1}}
+         \__cw_report_add:nn {owner}{\cwentityowner{##1}}
+         \__cw_report_add:nn {priority}{\cwentitypriority{##1}}
+         \__cw_report_add:nn {category}{\cwentitycategory{##1}}
+         \__cw_report_add:nn {assignee}{\cwentityassignee{##1}}}}
+     \par\noindent\textbf{\__cw_text:nn {label}{report}}:~\int_use:N \l__cw_report_count_int\par
+     \prop_map_inline:Nn \l__cw_report_counts_prop
+      {\seq_set_split:Nnn \l_tmpa_seq {/}{##1}
+       \seq_pop_left:NN \l_tmpa_seq \l_tmpa_tl
+       \tl_set:Ne \l_tmpb_tl {\seq_use:Nn \l_tmpa_seq {/}}
+       \noindent\__cw_text:nn {label}{\l_tmpa_tl}:~
+       \str_case:VnF \l_tmpa_tl
+        {{state}{\__cw_status_text:n {\l_tmpb_tl}}
+         {kind}{\__cw_text:nn {kind}{\l_tmpb_tl}}
+         {priority}{\__cw_text:nn {priority}{\l_tmpb_tl}}}
+        {\tl_to_str:V \l_tmpb_tl}:~##2\par}
+     \seq_map_function:NN \g__cw_entity_ids_seq \__cw_list_entity:n
+     \group_end:}}
+\int_new:N \g__cw_invalid_data_int
+\int_new:N \l__cw_pending_int
+\bool_new:N \g__cw_strict_submission_bool
+\cs_new_protected:Npn \__cw_pending_target:n #1
+  {\prop_if_in:NnF \g__cw_entity_kind_prop {#1}{\int_incr:N \l__cw_pending_int}}
+\cs_new_protected:Npn \__cw_pending_reply:nnnn #1#2#3#4 {\__cw_pending_target:n {#1}}
+\cs_new_protected:Npn \__cw_submission_check:
+  {
+    \int_set_eq:NN \l__cw_pending_int \g__cw_invalid_data_int
+    \seq_map_inline:Nn \g__cw_entity_ids_seq
+      {\str_case_e:nn {\cwentitystate{##1}}
+        {{open}{\int_incr:N \l__cw_pending_int}{deferred}{\int_incr:N \l__cw_pending_int}}}
+    \prop_map_inline:Nn \g__cw_entity_decision_prop {\__cw_pending_target:n {##1}}
+    \prop_map_inline:Nn \g__cw_entity_priority_prop {\__cw_pending_target:n {##1}}
+    \seq_map_inline:Nn \g__cw_replies_seq {\__cw_pending_reply:nnnn ##1}
+    \prop_map_inline:Nn \g__cw_entity_assignee_prop
+      {\tl_if_blank:nF {##2}
+        {\seq_if_in:NnF \g__cw_authors_seq {##2}{\int_incr:N \l__cw_pending_int}}}
+    \int_compare:nNnTF {\l__cw_pending_int}>{0}
+      {\if@modosubmeter
+        \bool_if:NTF \g__cw_strict_submission_bool
+          {\msg_error:nnx {coop-writing}{submission-pending}{\int_use:N \l__cw_pending_int}}
+          {\msg_warning:nnx {coop-writing}{submission-pending}{\int_use:N \l__cw_pending_int}}
+       \else\msg_warning:nnx {coop-writing}{submission-pending}{\int_use:N \l__cw_pending_int}\fi}
+      {\msg_info:nn {coop-writing}{submission-clean}}
+  }
+\NewDocumentCommand \cwchecksubmission {} {\__cw_submission_check:}
+\NewDocumentCommand \cwstrictsubmission {} {\bool_gset_true:N \g__cw_strict_submission_bool}
+\AtEndDocument {\if@modosubmeter \bool_if:NT \g__cw_strict_submission_bool {\__cw_submission_check:}\fi}
+\prop_new:N \g__cw_entity_text_prop
+\prop_new:N \g__cw_entity_old_prop
+\prop_new:N \g__cw_entity_new_prop
+\prop_new:N \g__cw_entity_reply_count_prop
+\prop_new:N \g__cw_entity_reply_text_prop
+\iow_new:N \g__cw_export_iow
+\bool_new:N \g__cw_export_enabled_bool
+\bool_new:N \l__cw_export_text_bool
+\tl_new:N \l__cw_export_row_tl
+\tl_new:N \l__cw_export_field_tl
+\keys_define:nn {cw/export}{text .bool_set:N = \l__cw_export_text_bool}
+\NewDocumentCommand \cwenableexport {} {\bool_gset_true:N \g__cw_export_enabled_bool}
+\NewDocumentCommand \cwdisableexport {} {\bool_gset_false:N \g__cw_export_enabled_bool}
+\cs_new_protected:Npn \__cw_export_field:n #1
+  {
+    \tl_set:Nn \l__cw_export_field_tl {#1}
+    \tl_set:Ne \l__cw_export_field_tl {\tl_to_str:V \l__cw_export_field_tl}
+    \tl_replace_all:Nnn \l__cw_export_field_tl {"}{""}
+    \tl_if_empty:NF \l__cw_export_row_tl {\tl_put_right:Nn \l__cw_export_row_tl {,}}
+    \tl_put_right:Nx \l__cw_export_row_tl {"\exp_not:V \l__cw_export_field_tl"}
+  }
+\cs_generate_variant:Nn \__cw_export_field:n {e,V}
+\cs_new_protected:Npn \__cw_export_property:Nn #1#2
+  {\prop_get:NnNTF #1 {#2}\l_tmpa_tl
+    {\__cw_export_field:V \l_tmpa_tl}{\__cw_export_field:n {}}}
+\NewDocumentCommand \cwexport {O{}}
+  {
+    \__cw_editorial_visible:T
+      {\bool_if:NTF \g__cw_export_enabled_bool
+        {\group_begin:
+         \bool_set_false:N \l__cw_export_text_bool \keys_set:nn {cw/export}{#1}
+         \iow_open:Nn \g__cw_export_iow {\jobname.cw.csv}
+         \tl_set:Nn \l__cw_export_row_tl {id,kind,state,owner,actor,priority,category,assignee,due,replies}
+         \bool_if:NT \l__cw_export_text_bool {\tl_put_right:Nn \l__cw_export_row_tl {,text,old,new,reason,reply_text}}
+         \iow_now:NV \g__cw_export_iow \l__cw_export_row_tl
+         \seq_map_inline:Nn \g__cw_entity_ids_seq
+          {\tl_clear:N \l__cw_export_row_tl
+           \__cw_export_field:n {##1}
+           \__cw_export_field:e {\cwentitykind{##1}}
+           \__cw_export_field:e {\cwentitystate{##1}}
+           \__cw_export_property:Nn \g__cw_entity_owner_prop {##1}
+           \__cw_export_property:Nn \g__cw_entity_actor_prop {##1}
+           \__cw_export_field:e {\cwentitypriority{##1}}
+           \__cw_export_property:Nn \g__cw_entity_category_prop {##1}
+           \__cw_export_property:Nn \g__cw_entity_assignee_prop {##1}
+           \__cw_export_property:Nn \g__cw_entity_due_prop {##1}
+           \prop_if_in:NnTF \g__cw_entity_reply_count_prop {##1}
+            {\__cw_export_property:Nn \g__cw_entity_reply_count_prop {##1}}{\__cw_export_field:n {0}}
+           \bool_if:NT \l__cw_export_text_bool
+            {\__cw_export_property:Nn \g__cw_entity_text_prop {##1}
+             \__cw_export_property:Nn \g__cw_entity_old_prop {##1}
+             \__cw_export_property:Nn \g__cw_entity_new_prop {##1}
+             \__cw_export_property:Nn \g__cw_entity_reason_prop {##1}
+             \__cw_export_property:Nn \g__cw_entity_reply_text_prop {##1}}
+           \iow_now:NV \g__cw_export_iow \l__cw_export_row_tl}
+         \iow_close:N \g__cw_export_iow
+         \msg_info:nn {coop-writing}{export-written}\group_end:}
+        {\msg_warning:nn {coop-writing}{export-disabled}}}
+  }
+\msg_new:nnn {coop-writing}{submission-pending}{\__cw_text:nn {message}{submission-pending}:~#1.}
+\msg_new:nnn {coop-writing}{submission-clean}{\__cw_text:nn {message}{submission-clean}.}
+\msg_new:nnn {coop-writing}{export-disabled}{\__cw_text:nn {message}{export-disabled}.}
+\msg_new:nnn {coop-writing}{export-written}{\__cw_text:nn {message}{export-written}.}
+\cwdefinelanguage{english}{status/deferred=Deferred,
+ label/report=Editorial~report,label/kind=Kind,label/state=State,label/owner=Creator,
+ label/priority=Priority,label/category=Category,label/assignee=Assignee,
+ kind/comment=Comment,kind/suggestion=Suggestion,kind/task=Task,label/reply=Reply,
+ priority/low=Low,priority/normal=Normal,priority/high=High,priority/urgent=Urgent,
+ message/submission-pending=Pending~editorial~issues,message/submission-clean=No~tracked~editorial~issues,
+ message/export-disabled=Enable~export~explicitly~with~cwenableexport,
+ message/export-written=Editorial~CSV~written}
+\cwdefinelanguage{portuguese}{status/deferred=Adiado,
+ label/report=Relatório~editorial,label/kind=Tipo,label/state=Estado,label/owner=Criador,
+ label/priority=Prioridade,label/category=Categoria,label/assignee=Responsável,
+ kind/comment=Comentário,kind/suggestion=Sugestão,kind/task=Tarefa,label/reply=Resposta,
+ priority/low=Baixa,priority/normal=Normal,priority/high=Alta,priority/urgent=Urgente,
+ message/submission-pending=Pendências~editoriais,message/submission-clean=Sem~pendências~editoriais~registradas,
+ message/export-disabled=Ative~a~exportação~explicitamente~com~cwenableexport,
+ message/export-written=CSV~editorial~gravado,
+ suffix/defer=adiar,suffix/list=lista,suffix/assigned=atribuidas,suffix/reply=responder,
+ suffix/task=tarefa,suffix/taskr=tarefar,suffix/assign=atribuir}
+\clist_gput_right:Nn \c__cw_commands_clist
+  {cwdefineoperation,cwdefinecommenttype,cwdefinelanguage,cwsetlanguage,cwloadaliases,cwdefer,cwautolanguage,cwreport,cwchecksubmission,cwstrictsubmission,cwexport,cwenableexport,cwdisableexport}
+\cwdefinelanguage{portuguese}{command/cwdefer=cwadiar,
+ command/cwautolanguage=cwidiomaautomatico,command/cwreport=cwrelatorio,
+ command/cwchecksubmission=cwverificarsubmissao,command/cwstrictsubmission=cwsubmissaoestrita,
+ command/cwexport=cwexportar,command/cwenableexport=cwativarexportacao,command/cwdisableexport=cwdesativarexportacao,
+ command/cwreply=cwresponder,command/cwtask=cwtarefa,command/cwset=cwconfigurar,command/cwlist=cwlista}
+
+\cs_new:Npn \__cw_deferred_marker:n #1
+  {\str_if_eq:eeT {\__cw_entity_render_state:n {#1}}{deferred}
+    {\textcolor{orange!70!black}{[\__cw_status_text:n {deferred}]}~}}
+\cs_new_protected:Npn \__cw_validate_date:n #1
+  {\tl_if_blank:nF {#1}
+    {\regex_extract_once:nnNTF {\A([0-9]{4})-([0-9]{2})-([0-9]{2})\Z}{#1}\l_tmpa_seq
+      {\int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {3}}
+       \int_set:Nn \l_tmpb_int {\seq_item:Nn \l_tmpa_seq {4}}
+       \int_compare:nNnTF {\l_tmpa_int} < {1}{\__cw_meta_error:n {#1}}
+        {\int_compare:nNnTF {\l_tmpa_int}>{12}{\__cw_meta_error:n {#1}}
+          {\int_set:Nn \l__cw_month_days_int
+            {\clist_item:nn {31,28,31,30,31,30,31,31,30,31,30,31}{\l_tmpa_int}}
+           \int_compare:nNnT {\l_tmpa_int}={2}
+            {\int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {2}}
+             \bool_if:nT
+              {\int_compare_p:n {\int_mod:nn {\l_tmpa_int}{400}=0} ||
+               (\int_compare_p:n {\int_mod:nn {\l_tmpa_int}{4}=0} &&
+                !\int_compare_p:n {\int_mod:nn {\l_tmpa_int}{100}=0})}
+              {\int_incr:N \l__cw_month_days_int}}
+           \int_compare:nNnTF {\l_tmpb_int}<{1}{\__cw_meta_error:n {#1}}
+            {\int_compare:nNnT {\l_tmpb_int}>{\l__cw_month_days_int}{\__cw_meta_error:n {#1}}}}}}
+      {\__cw_meta_error:n {#1}}}}
+\int_new:N \l__cw_month_days_int
+\keys_define:nn {cw/metadata}
+  {due .code:n = {\__cw_validate_date:n {#1}\tl_set:Nn \l__cw_meta_due_tl {#1}}}
+
+\cwdefinelanguage{english}{
+message/duplicate-entity={Editorial~identifier~is~already~registered},
+message/unknown-entity={Editorial~identifier~was~not~declared},
+message/invalid-entity={Editorial~identifier~must~not~be~empty},
+message/invalid-decision={Invalid~decision~for~editorial~entity},
+message/decision-rerun={Editorial~decisions~changed;~rerun~LaTeX~with~auxiliary~files~enabled},
+message/bad-metadata={Invalid~editorial~metadata},
+message/collision={Command~already~exists;~registration~cancelled},
+message/bad-alias={Invalid~alias;~use~ASCII~letters},
+message/unknown-language={Language~is~not~registered},
+message/invalid-key={Invalid~translation~key},
+message/frozen-alias={Aliases~are~already~active;~register~another~language},
+message/color-empty={No~saved~color~to~restore},
+message/unknown-todo={Unknown~todo~option;~using~default~comment~style}}
+\cwdefinelanguage{portuguese}{
+message/duplicate-entity={Identificador~editorial~já~registrado},
+message/unknown-entity={Identificador~editorial~não~declarado},
+message/invalid-entity={O~identificador~editorial~não~pode~estar~vazio},
+message/invalid-decision={Decisão~inválida~para~entidade~editorial},
+message/decision-rerun={As~decisões~editoriais~mudaram;~recompile~LaTeX~com~arquivos~auxiliares~habilitados},
+message/bad-metadata={Metadados~editoriais~inválidos},
+message/collision={O~comando~já~existe;~registro~cancelado},
+message/bad-alias={Alias~inválido;~use~letras~ASCII},
+message/unknown-language={Idioma~não~registrado},
+message/invalid-key={Chave~de~tradução~inválida},
+message/frozen-alias={Os~aliases~já~estão~ativos;~registre~outro~idioma},
+message/color-empty={Não~há~cor~salva~para~restaurar},
+message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
+\msg_set:nnn {coop-writing}{duplicate-entity}{\__cw_text:nn {message}{duplicate-entity}:~#1.}
+\msg_set:nnn {coop-writing}{unknown-entity}{\__cw_text:nn {message}{unknown-entity}:~#1.}
+\msg_set:nnn {coop-writing}{invalid-entity}{\__cw_text:nn {message}{invalid-entity}.}
+\msg_set:nnn {coop-writing}{invalid-decision}{\__cw_text:nn {message}{invalid-decision}:~#1:~#2.}
+\msg_set:nnn {coop-writing}{decision-rerun}{\__cw_text:nn {message}{decision-rerun}.}
+\msg_set:nnn {coop-writing}{bad-metadata}{\__cw_text:nn {message}{bad-metadata}:~#1.}
+\msg_set:nnn {coop-writing}{collision}{\__cw_text:nn {message}{collision}:~#1.}
+\msg_set:nnn {coop-writing}{bad-alias}{\__cw_text:nn {message}{bad-alias}:~#1.}
+\msg_set:nnn {coop-writing}{unknown-language}{\__cw_text:nn {message}{unknown-language}:~#1.}
+\msg_set:nnn {coop-writing}{invalid-key}{\__cw_text:nn {message}{invalid-key}:~#1.}
+\msg_set:nnn {coop-writing}{frozen-alias}{\__cw_text:nn {message}{frozen-alias}:~#1.}
+\msg_new:nnn {coop-writing}{color-empty}{\__cw_text:nn {message}{color-empty}.}
+\msg_new:nnn {coop-writing}{unknown-todo}{\__cw_text:nn {message}{unknown-todo}:~#1.}
+\cwdefinelanguage{portuguese}{command/cwdefineoperation=cwdefiniroperacao,
+ command/cwdefinecommenttype=cwdefinirtipocomentario,command/cwdefinelanguage=cwdefiniridioma,
+ command/cwsetlanguage=cwselecionaridioma,command/cwloadaliases=cwcarregaraliases}
+\cs_new_protected:Npn \cw@unknownTodo #1 {\msg_warning:nnn {coop-writing}{unknown-todo}{#1}}
+
+\cs_new:Npn \cw@text #1#2 {\__cw_text:nn {#1}{#2}}
+\cwdefinelanguage{english}{label/author=Author,label/editor=Editor,label/todo=To~do,
+ label/anonymous=Anonymous,label/anonymous-year={(Anonymous,~Year)},
+ label/anonymous-textual={Anonymous~(Year)},label/proposal=A~proposal}
+\cwdefinelanguage{portuguese}{label/author=Autor,label/editor=Editor,label/todo=A~fazer,
+ label/anonymous=Anônimo,label/anonymous-year={(Anônimo,~Ano)},
+ label/anonymous-textual={Anônimo~(Ano)},label/proposal=Uma~proposta}
+\renewcommand\cwnote@label{\__cw_text:nn {label}{editor}}
+\renewcommand\cw@anontext{\__cw_text:nn {label}{anonymous}}
+\renewcommand\cw@anoncitetext{\__cw_text:nn {label}{anonymous-year}}
+\renewcommand\cw@anonciteptext{\__cw_text:nn {label}{anonymous-year}}
+\renewcommand\cw@anoncitettext{\__cw_text:nn {label}{anonymous-textual}}
 \ExplSyntaxOff
 %    \end{macrocode}
 %
@@ -2875,8 +3183,8 @@
 % \begin{macro}{\cweditor}
 % These are the two standard users.
 %    \begin{macrocode}
-\cwnamedef{cwauthor}{red}{Author}
-\cwnamedef{cweditor}{blue}{Editor}
+\cwnamedef{cwauthor}{red}{\cw@text{label}{author}}
+\cwnamedef{cweditor}{blue}{\cw@text{label}{editor}}
 %    \end{macrocode}
 % \end{macro}
 % \end{macro}
@@ -2898,7 +3206,7 @@
 % in submission and publication modes.
 %    \begin{macrocode}
 \newcommand{\cw@todobackgroundcolor}{orange}%
-\cwnamedef{cw@todoauthor}{orange}{To do}%
+\cwnamedef{cw@todoauthor}{orange}{\cw@text{label}{todo}}%
 \if@showtodo%
 \newcommand{\cwtodo}[2][]{%
 \cw@ifstrequal{#1}{inline}%
@@ -2906,12 +3214,12 @@
 \refstepcounter{comentario}%
 \begin{mdframed}[backgroundcolor=\cw@todobackgroundcolor]
 #2%
-\cw@addlistentry{ccc}{comentario}{To do: #2}%
+\cw@addlistentry{ccc}{comentario}{\cw@text{label}{todo}: #2}%
 \end{mdframed}%
 }%
 {%
 \cw@ifempty{#1}{}{%
-\PackageWarning{coop-writing}{Unknown todo option '#1'; using default comment style}%
+\cw@unknownTodo{#1}%
 }%
 \cw@todoauthor{#2}%
 }%
@@ -2960,7 +3268,7 @@
 \newcommand{\cwrestorecolor}
   {
     \seq_if_empty:NTF \l__cw_color_stack_seq
-      { \PackageWarning{coop-writing}{No~saved~color~to~restore} }
+      { \msg_warning:nn {coop-writing}{color-empty} }
       {
         \seq_pop:NN \l__cw_color_stack_seq \l__cw_saved_color_tl
         \exp_after:wN \cw_color_restore:nn \l__cw_saved_color_tl
@@ -2978,6 +3286,13 @@
 % These next lines of code made easy to convert this package to English, because it was written in Portuguese, for Brazilian researchers.
 % Some commands were rewritten in English with time, such as |rascunho|, but the Portuguese version will always be maintained, while other were translated using only his mechanism.
 %    \begin{macrocode}
+\if@modopublicar
+  \renewcommand\Cw@note[3]{}\renewcommand\cw@margin[1]{}
+\else
+  \if@modosubmeter
+    \renewcommand\Cw@note[3]{}\renewcommand\cw@margin[1]{}
+  \fi
+\fi
 \let\rascunho=\cwdraft%
 \let\cwassunto=\cwsubject%
 \let\favorcitar=\pleasecite%
