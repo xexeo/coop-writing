@@ -134,7 +134,10 @@
 %
 % The |coop-writing| package supports collaborative writing and editorial review in \LaTeX. It provides commands for comments, proposed revisions, anonymization, and conditional content.
 %
-% To produce a final document without ordinary editorial comments, select the |publish| option.
+% To produce a document without ordinary editorial annotations, select
+% |publish| to retain original passages or |acceptingpublish| to retain
+% proposed replacements. Select |submit| for anonymous review when
+% the document uses the package's explicit anonymization commands.
 % In this document \xexeo[the reader will see some uses]{This example demonstrates a comment with highlighted text.} of the package, since it is distributed with the |editing| option turned on.
 % The examples demonstrate how editorial annotations appear in the document.
 %
@@ -146,7 +149,7 @@
 %
 %The original goal was to combine useful features of existing editorial packages, particularly |ed| and |todonotes|. The scope expanded as conflicts between their command names became apparent.
 %
-% It picks ideas from different packages, such as |ed|\citep{ed}, |color-edits|\citep{color-edits}, and |todonotes|\citep{todonotes}.
+% The package draws on ideas from |ed|\citep{ed}, |color-edits|\citep{color-edits}, and |todonotes|\citep{todonotes}.
 % 
 %
 % \subsection{The Brazilian origin}
@@ -157,8 +160,12 @@
 %
 % |coop-writing| is available as open source at \url{https://github.com/xexeo/coop-writing}, under the MIT License. The |dist| directory contains the stable distribution. The repository root contains the working version for the selected branch. The |ctan-submission| directory contains CTAN submission materials.
 %
-% The package is distributed as a single file:
-% |coop-writing.sty|. Place this file on the \TeX\ search path, for example, in the directory containing the main |.tex| file.
+% The package is distributed as a single file, |coop-writing.sty|.
+% Place it on the \TeX\ search path, for example, in the directory
+% containing the main |.tex| file. The development version declares
+% a minimum LaTeX kernel dated 2020/10/01; validation against that
+% exact minimum remains pending. For reproducible builds, retain
+% the chosen package version with the document.
 %
 % To select an editorial mode, add \textbf{one} of the following lines to the document preamble, before |\begin{document}|:
 %
@@ -178,7 +185,7 @@
 %
 % \subsection{Using the package in Overleaf}
 %
-% The best way to use |coop-writing| inside Overleaf is to link
+% One way to install |coop-writing| in Overleaf is to link
 % the distributed style file through its URL. To do that, inside your project, select first ``Upload''. An ``Add files'' window will appear, then select ``From External URL'' and enter \url{https://raw.githubusercontent.com/xexeo/coop-writing/main/dist/coop-writing.sty} as ``URL to fetch the file from'' and ``coop-writing'' as ``File Name in This Project'', as in Figure \ref{fig:overleaffileurl}.
 %
 %\begin{figure}[tbh]
@@ -201,8 +208,8 @@
 % of the text, which can be |editing|, |submit|, or |publish|, and some minor variations. They are named \textit{state-oriented options}.
 % They turn on and off different commands, according to the need described by the state.
 %
-% The third type control other behaviors. They are named
-% \textit{behavior-oriented options}
+% The third category, \textit{behavior-oriented options}, controls
+% auxiliary behavior, including dependency loading and bookmark creation.
 %
 %
 % If they appear together, state oriented commands have precedence over the others. However, the user should avoid mixing command and state-oriented options. Also, you should \textbf{use only one of the state-oriented options.}
@@ -211,13 +218,13 @@
 %
 % \subsection{Command oriented options}
 % \begin{itemize}
-%\item |subjects|, \DescribeMacro{subjects}  enables the use of |\subject|, which is proposed as a paragraph heading describing its subject;
+%\item |subjects| enables |\cwsubject| and |\cwmain| for outlining the argument of a document;
 %\item |comments|, \DescribeMacro{comments}  enables all editorial comments and the command |\pleasecite|;
-%\item |drafts|, \DescribeMacro{drafts}  enables the |\cwdraft| command;
+%\item |drafts| enables the |cwdraft| environment;
 %\item |suggestions|, \DescribeMacro{suggestions}  enables the comments defined in the suggestion section of this text.
 %\item |anonymize|, \DescribeMacro{anonymize}   enables anonymization commands, and
 %\item |todos|, \DescribeMacro{todos}  enables the to do family of  commands.
-%\item |changecolor|, \DescribeMacro{changecolor} enable the |cwcolor| family of commands
+%\item |changecolor| enables the color-saving and restoration commands.
 %\end{itemize}
 %
 %\subsection{State oriented options}
@@ -252,7 +259,9 @@
 %
 % \subsection{General behavior}
 %
-% The general behavior of this package is to provide various ways of marking your text, such as with comments or 'to-do' notes, which the user can suppress through the main editorial modes: |editing|, |submit|, and |publish|.
+% The editorial modes determine whether annotations are displayed,
+% whether explicitly marked identities are concealed, and which text
+% is retained from a proposed revision. Use one mode per compilation.
 %
 %
 % Users should use the |editing| state most of the time. In this state, all
@@ -270,10 +279,36 @@
 % This is normal behavior, caused by the margin notes. It will not happen when |submit| or |publish| is active.
 %
 %
+% \subsection{Choosing a Mode for a Document}
+% \label{guide:modes}
+% The following table describes the ordinary mode defaults.
+% Explicit anonymization overrides may change the identity policy.
+% Low-level note commands have independent switches and are not
+% a substitute for the mode-aware author commands.
+%
+% \begin{center}
+% \begin{tabular}{llll}
+% Mode & Annotations & Proposed revisions & Anonymization\\
+% \hline
+% |editing| & Visible & Marked & Off\\
+% |submit| & Hidden & Original & On\\
+% |publish| & Hidden & Original & Off\\
+% |acceptingpublish| & Hidden & Replacement & Off\\
+% \end{tabular}
+% \end{center}
+%
+% For collaborative editing, select |editing| and declare a command
+% family for each contributor. For review or publication, change the
+% mode and compile into a clean output directory. Retaining the source
+% annotations is useful for collaborative history but does not make
+% the source itself anonymous.
+% The implementation of the visibility policy is described in
+% Section~\ref{impl:policy}.
+%
 %\section{Version}
 %
-% It is possible that the user wants to know the version
-% being used. We provide two commands for it.
+% Two commands expose the installed package version. Include this
+% information in bug reports and reproducibility records.
 %
 % \DescribeMacro{\coopwritingversion}
 % Provides the current version
@@ -298,10 +333,10 @@
 %\section{Editorial comments}
 %\label{sec:edcom}
 %
-% This is the main purpose of this package.
-%
-% The idea is that  users not only can make editorial comments on the
-% text they are writing, but they can also establish a dialog through those comments.
+% Editorial comments provide a shared review vocabulary for authors,
+% supervisors, and reviewers. Each collaborator can use a distinct
+% command prefix, display name, and color. Comments may record a
+% question, a requested revision, or a response to earlier feedback.
 % In this package an editorial comment has 3 visual parts: an intervention in the
 % text, a margin note indicating this intervention, and a footnote explaining it\xexeo{This is the simplest form of an editorial note.}. Figure \ref{fig:editorialnotes} illustrates this behavior.
 %
@@ -377,12 +412,13 @@
 % be referenced as |\ref{cw:FirstLabel}|, as in here Comment \ref{cw:FirstLabel}.
 %
 %
-%\subsection{Strikedthrought comments}
+%\subsection{Struck-through Comments}
 %
-% After using the editorial comments for a time, we started to delete the old ones that represented fixed problems. However, we notice that some comments should be kept,
-% even if solved.
-% The solution was to create the striked-trought comments. They are easy to
-% use, just put an |x| after the command name.
+% Struck-through comments preserve the record of a discussion while
+% visually indicating that an annotation no longer requires attention.
+% Add the suffix |x| to an ordinary comment command, or use |rx|
+% for a labeled comment. This is a visual convention, not a persistent
+% resolution state: the current version does not track decisions.
 %
 %
 % \DescribeMacro{\<name>x}
@@ -409,7 +445,7 @@
 %
 % This command will make a comment in the form of a labeled footnote\cwauthorrx{labeled footnote comment}{Second label}, however the comment is striked through. It can also be used to \cwauthorrx[highlight some text]{labeled comment with highlighting}{New label}. The label must be unique, since it is used as a \LaTeX\  |label| too.
 %
-%\subsection{Text Modification - Suggestions}
+%\subsection{Proposed Revisions}
 % Sometimes, an author may want to insert, remove, or edit some text. If they are unsure whether everyone will agree, they can make a suggestion, which will appear in their chosen color.
 %
 % \DescribeMacro{\<name>sug}
@@ -470,7 +506,7 @@
 %
 % |\cwauthorswap|\oarg{comment}\marg{suggested removal}\marg{suggested insertion}
 %
-% |\cweditorwap|\oarg{comment}\marg{suggested removal}\marg{suggested insertion}
+% |\cweditorswap|\oarg{comment}\marg{suggested removal}\marg{suggested insertion}
 %
 %
 % This will work as the union of a removal and a suggestion. Actually, both are simplified forms of this command.
@@ -491,7 +527,7 @@
 % The following text is not a suggestion.%
 %
 %
-%\subsection{Putting more warning in text}
+%\subsection{Customizing Editorial Markers}
 %
 % It is possible to define a symbol, or any other character or text, to appear before the superscript number that indicates the comment
 %
@@ -514,7 +550,7 @@
 % It should be clear that |coop-writing| does not provide any font for these symbols. If
 % users want to use a certain font, like |marvosym|, they  import it with |\usepackage|.
 %
-%\subsection{A tip for using comments}
+%\subsection{Communicating Editorial Priorities}
 %
 % A student asked me to give a priority to my demands. This would
 % make me add yet another set of commands, with more arguments.
@@ -534,9 +570,13 @@
 %
 %\section{Anonymization}
 %
-% Anonymization  provide commands to replace
-% names and references by anonymous names and references.
-% It,  by default, is enabled only in the |submit| option
+% Anonymization commands replace explicitly marked identities and
+% citations with configurable placeholders. Submission mode enables
+% this behavior by default; the explicit anonymization options can
+% override the mode. These commands do not remove unmarked identities,
+% document metadata, external files, or previously generated auxiliary
+% information. Review the submission PDF and accompanying files before
+% distributing them for anonymous review.
 %
 % There are 5 anonymization commands:
 %
@@ -600,12 +640,12 @@
 %
 % This environment is evolving, looking for a good way to signal the draft status, due to the different interactions with the packages it uses and user's packages.
 % It has one optional parameter that names the draft. Its default value is ``Draft''
-% If the |draft| option is not enabled, the text inside the title and the text inside the environment will not appear. The user should remember that some options will automatically turn on the |draft| option, such as the option |editing|.
+% If the |drafts| option is not enabled, the text inside the title and the text inside the environment will not appear. The user should remember that some options will automatically turn on the |draft| option, such as the option |editing|.
 %
 % The color of the title highlight can be changed with
-%% \DescribeMacro{\cssetdraftcolor}
+%% \DescribeMacro{\cwsetdraftcolor}
 %
-% |\cssetdraftcolor|\marg{color}
+% |\cwsetdraftcolor|\marg{color}
 %
 % The example:
 %
@@ -723,7 +763,7 @@
 %
 % |\renewcommand{\cwmainemphasis}[1]{\textbf{#1}}|
 %
-% This is easy to do, but an error can always cause mayhem.
+% The replacement must accept one argument and preserve its content.
 %
 % Therefore, the example:
 %
@@ -748,31 +788,36 @@
 % \DescribeMacro{\listofsubjects}
 % Comments, citation demands and subjects can be list with these commands.
 %
-% The lists will only appear if their commands are enable (or in the all-enabling editing option).
+% Each list appears only when its associated editorial feature is
+% enabled. Place lists where they are useful, typically at the end of
+% the document. Compile again after changing annotations to refresh
+% the auxiliary-file entries. These lists are independent of the
+% document's table of contents and lists of figures and tables.
 %
-% They are usually put in the end of the file.
+% \section{Editorial Tasks}
 %
-% \section{To dos}
+% The canonical task command is |\cwtodo| \DescribeMacro{\cwtodo}.
+% Its optional argument selects inline presentation.
+% The historical |\todo| alias remains available when no other package
+% owns that command. If |todonotes| is loaded, it retains ownership of
+% |\todo|; use |\cwtodo| for tasks controlled by |coop-writing|.
 %
-% The |todo| command \DescribeMacro{\todo} is a much simpler version than
-% the one available in |todonotes|\xexeo{But it will grow in power with time}. It´s syntax is:
-%
-% |\todo|[inline]\marg{text}
+% |\cwtodo|[inline]\marg{text}
 %
 % A todo without a inline option is equivalent to a comment of
-% author ``To do''\todo{This is how it works without the inline option}. With the option, the text will appear inside an orange box, as in the example below.
+% author ``To do''\cwtodo{This is how it works without the inline option}. With the option, the text will appear inside an orange box, as in the example below.
 %
 %
 % The example:
 %
 %\begin{verbatim}
-% \todo[inline]{This command can have other options,
+% \cwtodo[inline]{This command can have other options,
 %based on other implementations of to do in different packages.}
 %\end{verbatim}
 %
 % generates:
 %
-% \todo[inline]{This command can have other options, based on other implementations of to do in different packages}.
+% \cwtodo[inline]{This command can have other options, based on other implementations of to do in different packages}.
 %
 % It is possible to change the background color of the box using this macro \DescribeMacro{\cwdefinetodocolor}.
 % The idea, however, is that all to-dos should have the same color.
@@ -785,30 +830,33 @@
 %
 %\begin{verbatim}
 % \cwdefinetodocolor{yellow}
-% \todo[inline]{This command can have other options,
+% \cwtodo[inline]{This command can have other options,
 %based on other implementations of to do in different packages.}
 %\end{verbatim}
 %
 % generates:
 %
 % \cwdefinetodocolor{yellow}
-% \todo[inline]{This command can have other options,
+% \cwtodo[inline]{This command can have other options,
 % based on other implementations of to do in different packages.}
 %
 %
 % \section{Coloring Text}
 %
-%  Sometimes we want to color text. As for version 1.5 we have the new
-%  \verb|\cwcolor| and \verb|\cwrestore| color commands.
+% The color commands temporarily change the current text color.
+% They are enabled by |changecolor| or |editing| and are no-ops
+% in the ordinary passive modes. Saved colors form a last-in,
+% first-out stack, so nested changes can be restored in order.
 %
 %\DescribeMacro{\cwcolor}
-%  Sets the current default text color to a new color, save the current
-%  default start color as color to restored with \verb|restorecolor|.
+% Saves the current color and selects the supplied color.
 %
 % |\cwcolor|\marg{color}.
 %
 %\DescribeMacro{\cwrestorecolor}
-%  Restore the last default text color.
+% Restores and removes the most recently saved color. An unmatched
+% restoration emits a warning and leaves the current color unchanged.
+% Use |\cwsavecolor| to save the current color without changing it.
 
 %\begin{verbatim}
 % Text is in the default text color.
@@ -826,7 +874,10 @@
 %
 % \section{Language Support}
 %
-% This style supports the following |babel| defined languages:
+% The current version selects English or Portuguese presentation strings
+% when |babel| is loaded before the package. Selection occurs at package
+% load time; subsequent language switches do not automatically update
+% the editorial strings. The supported language names are:
 % \begin{itemize}
 %\item brazil,
 %\item brazilian,
@@ -924,7 +975,7 @@
 %
 % As seguintes opções são aceitas em português, todas sem acentos ou cedilha: anonimizar, naoanonimizar, rascunhos, assuntos, comentarios, edicao, submeter, publicar, sugestoes, publicaraceitando.
 %\selectlanguage{english}
-%\section{Comparision with other packages}
+%\section{Comparison with Other Packages}
 %
 % It is interesting to compare this package with other 3:
 % \begin{itemize}
