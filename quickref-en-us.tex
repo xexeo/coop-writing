@@ -215,4 +215,20 @@ python tests/v2/focused.py --output cw-test-runs/check
 \end{verbatim}
 The DTX is the unique source.
 The alpha is ready for regression work; focused checks do not establish universal class, moving-argument or minimum-kernel compatibility.
+\section{Multi-paragraph edits}
+Use \texttt{<author>block}, \texttt{<author>xblock},
+\texttt{<author>sugblock}, \texttt{<author>remblock}, or \texttt{<author>swapblock}.
+For identified variants, use the suffixes \texttt{rblock}, \texttt{rxblock}, \texttt{sugrblock},
+\texttt{remrblock}, or \texttt{swaprblock} and provide the identifier before the body.
+\begin{verbatim}
+\begin{alicesugrblock}[Add the evidence]{wolf-evidence}
+The wolf used a disguise.
+
+The disguise made his story plausible.
+\end{alicesugrblock}
+\end{verbatim}
+In editing mode Alice's two paragraphs appear under a suggestion heading.
+A replacement contains one \texttt{cwold} and one \texttt{cwnew} environment.
+The general environments are \texttt{cwmainblock} and \texttt{cwanonblock}.
+
 \end{document}

@@ -1,0 +1,71 @@
+\cwnamedef{alice}{red}{Alice}
+\cwnamedef{bob}{blue}{Bob}
+\begin{document}
+\section{Block test}
+\begin{aliceblock}
+TRANSIENT-COMMENT
+\end{aliceblock}
+\begin{alicexblock}
+RESOLVED-COMMENT
+\end{alicexblock}
+\begin{alicerblock}[RETAINED-SELECTION]{comment}
+FIRST-COMMENT-PARAGRAPH
+
+SECOND-COMMENT-PARAGRAPH cites \citep{sample}.
+\end{alicerblock}
+\begin{alicerxblock}{resolved}
+TRACKED-RESOLVED-COMMENT
+\end{alicerxblock}
+\begin{alicesugblock}
+OPEN-INSERTION
+\end{alicesugblock}
+\begin{aliceremblock}
+OPEN-REMOVAL
+\end{aliceremblock}
+\bobaccept{insertion}
+\begin{alicesugrblock}[Explain]{insertion}
+ACCEPTED-ONE
+
+ACCEPTED-TWO
+\begin{itemize}
+\item ACCEPTED-ITEM
+\end{itemize}
+\end{alicesugrblock}
+\bobaccept{removal}
+\begin{aliceremrblock}{removal}
+ACCEPTED-REMOVAL
+\end{aliceremrblock}
+\bobdefer{replacement}
+\begin{aliceswaprblock}{replacement}
+  \begin{cwold}
+  DEFERRED-ORIGINAL\label{shared}
+  \end{cwold}
+  \begin{cwnew}
+  DEFERRED-PROPOSAL\label{shared}
+
+  \begin{bobswapblock}
+    \begin{cwold}
+    NESTED-ORIGINAL
+    \end{cwold}
+    \begin{cwnew}
+    NESTED-PROPOSAL
+    \end{cwnew}
+  \end{bobswapblock}
+  \end{cwnew}
+\end{aliceswaprblock}
+\begin{cwmainblock}
+MAIN-IDEA
+\end{cwmainblock}
+\begin{cwanonblock}
+PRIVATE-BLOCK
+\end{cwanonblock}
+\CWassert{\cwentityowner{comment}}{alice}
+\CWassert{\cwentitystate{resolved}}{resolved}
+\CWassert{\cwentitystate{insertion}}{accepted}
+\CWassert{\cwentitystate{replacement}}{deferred}
+\listofcomments
+\listofsubjects
+\begin{thebibliography}{1}
+\bibitem[Sample(2024)]{sample} Sample. 2024.
+\end{thebibliography}
+\end{document}

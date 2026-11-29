@@ -79,7 +79,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{2680}
+% \CheckSum{2933}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -1656,7 +1656,7 @@
 % A clean build suppresses new editorial records but preserves preexisting auxiliary files under \texttt{nofiles}, old dedicated list files and CSV exports.
 % Use a fresh output directory with auxiliary writes enabled for anonymous distribution and distribute the intended PDF separately from source and diagnostic artifacts.
 %
-% \subsection{Compiling selected chapters with \texttt{\string\includeonly}}
+% \subsection{Compiling selected chapters with \texttt{\textbackslash includeonly}}
 % For a long document, LaTeX can compile selected chapters while retaining references and editorial list entries from the others.
 % Place \verb|\includeonly{methods}| in the preamble of a document that uses \verb|\include{methods}| and \verb|\include{results}|.
 % First compile the complete document until its references settle, then enable the selection.
@@ -1685,6 +1685,110 @@
 % The package originated in Brazilian academic supervision and collaborative writing, with related editorial interfaces described by the manuals for \texttt{ed}, \texttt{todonotes}, and \texttt{color-edits}~\citep{ed,todonotes,color-edits}.
 % These references establish historical context; their current feature sets are not used to claim comparative superiority.
 % Report problems with the package version, engine/distribution, class, options, smallest failing source, and relevant logs.
+%
+% \section{Editing several paragraphs}\label{guide:blocks}
+% Each contributor receives block environments for the comment, insertion,
+% removal and replacement operations.
+% Add the suffix \texttt{block} to the corresponding command name.
+% For a comment the optional argument is a short passage to retain in the manuscript.
+% For an insertion, removal or replacement it is an optional editorial explanation.
+% For identified blocks, give the identifier in braces immediately after the optional argument.
+%
+% The example below assumes the contributors declared in the preceding examples.
+% Alice leaves Bob a two-paragraph comment about the wolf's responsibility.
+% \begin{verbatim}
+% \begin{alicerblock}[The wolf was responsible.]{wolf-evidence}
+% Identify the action that supports the claim.
+%
+% Explain how the disguise contributed to the outcome.
+% \end{alicerblock}
+% \end{verbatim}
+% \CWExampleResult
+% \begingroup
+% \cwnamedef{cwblockdemo}{red}{Alice Smith}
+% \begin{cwblockdemoblock}[The wolf was responsible.]
+% Identify the action that supports the claim.
+%
+% Explain how the disguise contributed to the outcome.
+% \end{cwblockdemoblock}
+% \endgroup
+% In a clean output the manuscript sentence remains.
+% Bob can use |\bobresolve{wolf-evidence}| to resolve the comment.
+%
+% A replacement contains exactly one \texttt{cwold} and one
+% \texttt{cwnew} environment.
+% Put the original and proposed passages inside them.
+% \begin{verbatim}
+% \begin{aliceswaprblock}[State the evidence]{wolf-wording}
+%   \begin{cwold}
+%   The wolf was responsible.
+%   \end{cwold}
+%
+%   \begin{cwnew}
+%   The wolf deceived Little Red Riding Hood.
+%
+%   The disguise allowed him to sustain the deception.
+%   \end{cwnew}
+% \end{aliceswaprblock}
+% \end{verbatim}
+% \CWExampleResult
+% \begingroup
+% \cwnamedef{cwblockdemo}{red}{Alice Smith}
+% \begin{cwblockdemoswapblock}[State the evidence]
+%   \begin{cwold}
+%   The wolf was responsible.
+%   \end{cwold}
+%   \begin{cwnew}
+%   The wolf deceived Little Red Riding Hood.
+%
+%   The disguise allowed him to sustain the deception.
+%   \end{cwnew}
+% \end{cwblockdemoswapblock}
+% \endgroup
+% Accepting the change with |\bobaccept{wolf-wording}| selects the proposed
+% paragraphs, and rejection or deferral preserves the original in clean modes.
+%
+% \texttt{aliceblock} and \texttt{alicexblock} are open and resolved comments.
+% Their identified forms are \texttt{alicerblock} and \texttt{alicerxblock}.
+% Insertions and removals use \texttt{alicesugblock} and \texttt{aliceremblock},
+% or \texttt{alicesugrblock} and \texttt{aliceremrblock} with identifiers.
+% Replacements use \texttt{aliceswapblock} and \texttt{aliceswaprblock}.
+% The body of an insertion is the proposed passage.
+% The body of a removal is the original passage.
+% With an open suggestion, \texttt{submit} and \texttt{publish} use the
+% original by default, and \texttt{acceptingpublish} uses the proposal.
+% Identified blocks use the usual report, decision and export operations.
+%
+% Two general environments cover main ideas and protected text.
+% \begin{verbatim}
+% \begin{cwmainblock}[yellow]
+% The disguise is central to the evidence.
+% \end{cwmainblock}
+% \begin{cwanonblock}
+% The workshop was hosted by Example University.
+% \end{cwanonblock}
+% \end{verbatim}
+% \CWExampleResult
+% \begin{cwmainblock}[yellow]
+% The disguise is central to the evidence.
+% \end{cwmainblock}
+% \begin{cwanonblock}
+% The workshop was hosted by Example University.
+% \end{cwanonblock}
+% In submission mode the first is ordinary manuscript text and the second
+% is replaced by the configured anonymous text.
+%
+% Block bodies can contain paragraphs, lists, displayed mathematics and
+% citations and can cross page boundaries.
+% Editorial lists use short headings.
+% When both sides of a replacement are visible, ordinary |\label| commands
+% in the proposed preview are suppressed so that shared labels resolve to
+% the original.
+% Keep sectioning and floats outside passages shown side by side in the
+% editorial copy because those structures have their own counters and
+% auxiliary writes.
+% Use ordinary LaTeX markup in these collected bodies. Literal verbatim
+% environments require an independent input file or a verbatim-safe context.
 %
 % \StopEventually{}
 %
@@ -3054,13 +3158,20 @@
 % and rejected suggestions select their corresponding passages; undecided
 % suggestions follow the global policy.
 %    \begin{macrocode}
+\cs_new_protected:Npn \__cw_register_comment:nnn #1#2#3
+  {
+    \__cw_entity_register:nnn {#1}{comment}{#3}
+    \bool_if:NT \l__cw_entity_registered_bool
+      {
+        \prop_gput:Nnn \g__cw_entity_text_prop {#1}{#2}
+        \prop_gput:NnV \g__cw_entity_owner_prop {#1}\l__cw_creator_tl
+      }
+  }
 \cs_new_protected:Npn \__cw_render_labeled_comment:nnnnnn #1#2#3#4#5#6
   {
-    \__cw_entity_register:nnn {#5}{comment}{#6}
+    \__cw_register_comment:nnn {#5}{#2}{#6}
     \bool_if:NTF \l__cw_entity_registered_bool
       {
-    \prop_gput:Nnn \g__cw_entity_text_prop {#5}{#2}
-    \prop_gput:NnV \g__cw_entity_owner_prop {#5}\l__cw_creator_tl
     \if@showcomentario
       \str_if_eq:eeTF {\__cw_entity_render_state:n {#5}}{resolved}
         {\cw@commentcore{#1}{\sout{#2}}{#3}{#4}{#5}}
@@ -3083,40 +3194,46 @@
         {#2}{#3}
     \fi
   }
-\cs_new_protected:Npn \__cw_suggestion_render:nnnnnnn #1#2#3#4#5#6#7
+\cs_new:Npn \__cw_suggestion_choice:n #1
   {
-    \str_case:nnF {#7}
+    \str_case:nnF {#1}
+      {{accepted}{new}{rejected}{old}}
       {
-        {deferred}{\if@showsugestao
-          \textcolor{#2}{\sout{#4}}\textcolor{#2}{#5}
-          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{deferred}
-          \else #4\fi}
-        {accepted}{#5\if@showsugestao
-          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{accepted}\fi}
-        {rejected}{#4\if@showsugestao
-          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{rejected}\fi}
-      }
-      {
-        \if@showsugestao
-          \textcolor{#2}{\sout{#4}}\textcolor{#2}{#5}
-          \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{open}
-        \else
-          \if@modopublicaraceitando #5\else #4\fi
+        \if@showsugestao both\else
+          \str_if_eq:nnTF {#1}{deferred}{old}
+            {\if@modopublicaraceitando new\else old\fi}
         \fi
       }
   }
+\cs_new_protected:Npn \__cw_suggestion_render:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \str_case_e:nn {\__cw_suggestion_choice:n {#7}}
+      {
+        {old}{#4}
+        {new}{#5}
+        {both}{\textcolor{#2}{\sout{#4}}\textcolor{#2}{#5}}
+      }
+    \if@showsugestao \__cw_suggestion_note:nnnnn {#1}{#2}{#3}{#6}{#7}\fi
+  }
 \cs_generate_variant:Nn \__cw_suggestion_render:nnnnnnn {nnnnnne}
+\cs_new_protected:Npn \__cw_register_suggestion:nnnn #1#2#3#4
+  {
+    \__cw_entity_register:nnn {#4}{suggestion}{open}
+    \bool_if:NT \l__cw_entity_registered_bool
+      {
+        \prop_gput:Nnn \g__cw_entity_text_prop {#4}{#1}
+        \prop_gput:Nnn \g__cw_entity_old_prop {#4}{#2}
+        \prop_gput:Nnn \g__cw_entity_new_prop {#4}{#3}
+        \prop_gput:NnV \g__cw_entity_owner_prop {#4}\l__cw_creator_tl
+      }
+  }
 \newcommand{\cw@labeledsuggestion}[6][]
   {
-    \__cw_entity_register:nnn {#6}{suggestion}{open}
+    \__cw_register_suggestion:nnnn {#1}{#4}{#5}{#6}
     \bool_if:NTF \l__cw_entity_registered_bool
       {
-    \prop_gput:Nnn \g__cw_entity_text_prop {#6}{#1}
-    \prop_gput:Nnn \g__cw_entity_old_prop {#6}{#4}
-    \prop_gput:Nnn \g__cw_entity_new_prop {#6}{#5}
-    \prop_gput:NnV \g__cw_entity_owner_prop {#6}\l__cw_creator_tl
-    \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
-      {\__cw_entity_render_state:n {#6}}
+        \__cw_suggestion_render:nnnnnne {#1}{#2}{#3}{#4}{#5}{#6}
+          {\__cw_entity_render_state:n {#6}}
       }{#4}
   }
 \ExplSyntaxOff
@@ -3266,6 +3383,7 @@
 \tl_new:N \l__cw_language_tl
 \tl_new:N \l__cw_value_tl
 \bool_new:N \l__cw_valid_bool
+\prop_new:N \g__cw_block_signature_prop
 \clist_new:N \g__cw_suffixes_clist
 \clist_set:Nn \g__cw_suffixes_clist { r,x,rx,sug,rem,swap,sugr,remr,swapr,resolve,reopen,accept,reject,
   reply,task,taskr,assign }
@@ -3305,7 +3423,10 @@
             {priority}{}
             {label}{}
             {status}{\clist_if_in:NVF \c__cw_status_keys_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
-            {suffix}{\clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
+            {suffix}{
+              \clist_if_in:NVF \g__cw_suffixes_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}
+              \prop_if_in:NVT \g__cw_block_signature_prop \l_tmpb_tl {\__cw_translation_error:n {#1}}
+            }
             {command}{\clist_if_in:NVF \c__cw_commands_clist \l_tmpb_tl {\__cw_translation_error:n {#1}}}
           }
           {\__cw_translation_error:n {#1}}
@@ -3438,6 +3559,12 @@
         \cs_if_exist:cT {#1##1}
           { \bool_set_false:N \l__cw_valid_bool \msg_error:nnn {coop-writing}{collision}{#1##1} }
       }
+    \prop_map_inline:Nn \g__cw_block_signature_prop
+      {
+        \cs_if_exist:cT {end#1##1}
+          { \bool_set_false:N \l__cw_valid_bool
+            \msg_error:nnn {coop-writing}{collision}{end#1##1} }
+      }
     \regex_match:nnT { \A [A-Za-z]+ \Z } {#1}
       { \seq_map_inline:Nn \g__cw_alias_languages_seq { \__cw_plan_author:nn {#1}{##1} } }
     \__cw_plan_validate:
@@ -3563,16 +3690,25 @@
 \tl_new:N \l__cw_operation_signature_tl
 \cs_new_protected:Npn \__cw_install_operation:nnnn #1#2#3#4
   {
-    \prop_get:NnN \g__cw_operation_signature_prop {#1}\l__cw_operation_signature_tl
     \prop_get:NnN \g__cw_operation_body_prop {#1}\l__cw_operation_body_tl
-    \use:x {\exp_not:N \NewDocumentCommand \exp_not:c {#2#1}
-      {\exp_not:V \l__cw_operation_signature_tl}
-      {\exp_not:N \group_begin:
+    \tl_set:Ne \l__cw_operation_body_tl
+      {
+       \exp_not:N \group_begin:
        \exp_not:N \tl_set:Nn \exp_not:N \l__cw_creator_tl {\exp_not:n {#2}}
        \exp_not:N \cs_set:Npn \exp_not:N \cwcontributor {\exp_not:n {#2}}
        \exp_not:N \cs_set:Npn \exp_not:N \cwcontributorcolor {\exp_not:n {#3}}
        \exp_not:N \cs_set:Npn \exp_not:N \cwcontributorname {\exp_not:n {#4}}
-       \exp_not:V \l__cw_operation_body_tl \exp_not:N \group_end:}}
+       \exp_not:V \l__cw_operation_body_tl \exp_not:N \group_end:
+      }
+    \prop_get:NnNTF \g__cw_block_signature_prop {#1}\l__cw_operation_signature_tl
+      {\use:x {\exp_not:N \NewDocumentEnvironment {#2#1}
+        {\exp_not:V \l__cw_operation_signature_tl}
+        {\exp_not:V \l__cw_operation_body_tl}{\exp_not:N \ignorespacesafterend}}}
+      {
+        \prop_get:NnN \g__cw_operation_signature_prop {#1}\l__cw_operation_signature_tl
+        \use:x {\exp_not:N \NewDocumentCommand \exp_not:c {#2#1}
+          {\exp_not:V \l__cw_operation_signature_tl}{\exp_not:V \l__cw_operation_body_tl}}
+      }
   }
 \cs_new_protected:Npn \__cw_install_operations:nnn #1#2#3
   {\prop_map_inline:Nn \g__cw_operation_signature_prop
@@ -3661,6 +3797,164 @@
   {\cwcontributorcolor}{#3}{\cwcontributorcolor}}
 \__cw_operation_store:nnn {trocar}{O{} m m m}{\cw@labeledsuggestion[#1]{\cwcontributorcolor}
   {\cwcontributorname}{#2}{#3}{#4}}
+%    \end{macrocode}
+%
+% \subsection{Editorial block environments}\label{impl:blocks}
+% Blocks share contributor installation, entity registration and suggestion
+% selection with inline operations. Their presentation keeps the body in the
+% normal page flow and writes only headings to editorial lists.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__cw_block_store:nnn #1#2#3
+  {
+    \prop_put:Nnn \g__cw_block_signature_prop {#1}{#2}
+    \__cw_operation_store:nnn {#1}{#2}{#3}
+  }
+\cs_new_protected:Npn \__cw_block_passage:n #1
+  {\tl_if_blank:nF {#1}{\par #1\par}}
+\cs_new_protected:Npn \__cw_block_panel:nnn #1#2#3
+  {
+    \begin{quote}
+    \noindent\textbf{\textcolor{#1}{#2}}\par\nobreak
+    #3\par
+    \end{quote}
+  }
+\cs_new_protected:Npn \__cw_block_entry:nn #1#2
+  {
+    \group_begin:
+    \refstepcounter{comentario}
+    \tl_if_empty:nF {#1}{\label{cw:#1}}
+    \cw@addlistentry{ccc}{comentario}{\cwcontributorname {}:~#2}
+    \group_end:
+  }
+\cs_new_protected:Npn \__cw_block_comment:nnnn #1#2#3#4
+  {
+    \__cw_block_passage:n {#1}
+    \if@showcomentario
+      \__cw_block_entry:nn {#3}{\__cw_text:nn {kind}{comment}}
+      \ifshowednotes
+        \__cw_block_panel:nnn {\cwcontributorcolor}
+          {\cwcontributorname\enspace
+           \__cw_text:nn {kind}{comment}\enspace\__cw_status_text:n {#4}}{#2}
+      \fi
+    \fi
+  }
+\cs_generate_variant:Nn \__cw_block_comment:nnnn {nnne}
+\cs_new_protected:Npn \__cw_block_comment_id:nnnn #1#2#3#4
+  {
+    \__cw_register_comment:nnn {#3}{#2}{#4}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {\__cw_block_comment:nnne {#1}{#2}{#3}{\__cw_entity_render_state:n {#3}}}
+      {\__cw_block_passage:n {#1}}
+  }
+\cs_new_protected:Npn \__cw_block_suggestion:nnnnn #1#2#3#4#5
+  {
+    \if@showsugestao
+      \if@showcomentario \__cw_block_entry:nn {#4}{\__cw_text:nn {kind}{suggestion}}\fi
+      \__cw_block_panel:nnn {\cwcontributorcolor}
+        {\cwcontributorname\enspace\__cw_text:nn {kind}{suggestion}\enspace
+         \__cw_status_text:n {#5}\tl_if_blank:nF {#1}{\enspace #1}}
+        {
+          \str_case_e:nn {\__cw_suggestion_choice:n {#5}}
+            {
+              {old}{#2}
+              {new}{#3}
+              {both}{
+                \tl_if_blank:nF {#2}
+                  {\noindent\textit{\__cw_text:nn {label}{block-original}}\par\nobreak
+                   #2\par}
+                \tl_if_blank:nF {#3}
+                  {\noindent\textit{\__cw_text:nn {label}{block-proposed}}\par\nobreak
+                   \group_begin:
+                   \tl_if_blank:nF {#2}{\cs_set_eq:NN \label \use_none:n}
+                   #3\par
+                   \group_end:}
+              }
+            }
+        }
+    \else
+      \str_if_eq:eeTF {\__cw_suggestion_choice:n {#5}}{new}
+        {\__cw_block_passage:n {#3}}{\__cw_block_passage:n {#2}}
+    \fi
+  }
+\cs_generate_variant:Nn \__cw_block_suggestion:nnnnn {nnnne}
+\cs_new_protected:Npn \__cw_block_suggestion_id:nnnn #1#2#3#4
+  {
+    \__cw_register_suggestion:nnnn {#1}{#2}{#3}{#4}
+    \bool_if:NTF \l__cw_entity_registered_bool
+      {\__cw_block_suggestion:nnnne {#1}{#2}{#3}{#4}{\__cw_entity_render_state:n {#4}}}
+      {\__cw_block_passage:n {#2}}
+  }
+\msg_new:nnn {coop-writing}{swap-block}
+  { A~replacement~block~requires~one~cwold~and~one~cwnew~environment. }
+\msg_new:nnn {coop-writing}{swap-part}
+  { The~#1~environment~belongs~inside~a~replacement~block. }
+\bool_new:N \l__cw_swap_collect_bool
+\box_new:N \l__cw_swap_collect_box
+\prop_new:N \g__cw_swap_parts_prop
+\cs_new_protected:Npn \__cw_swap_part:nn #1#2
+  {
+    \bool_if:NTF \l__cw_swap_collect_bool
+      {
+        \prop_if_in:NnTF \g__cw_swap_parts_prop {#1}
+          {\msg_error:nn {coop-writing}{swap-block}}
+          {\prop_gput:Nnn \g__cw_swap_parts_prop {#1}{#2}}
+      }
+      {\msg_error:nnn {coop-writing}{swap-part}{#1}}
+  }
+\NewDocumentEnvironment{cwold}{+b}{\__cw_swap_part:nn {cwold}{#1}}{}
+\NewDocumentEnvironment{cwnew}{+b}{\__cw_swap_part:nn {cwnew}{#1}}{}
+\cs_new_protected:Npn \__cw_block_swap:nnnn #1#2#3#4
+  {
+    \prop_gclear:N \g__cw_swap_parts_prop
+    \vbox_set:Nn \l__cw_swap_collect_box {\bool_set_true:N \l__cw_swap_collect_bool #4}
+    \bool_if:nTF
+      {
+        \prop_if_in_p:Nn \g__cw_swap_parts_prop {cwold}
+        && \prop_if_in_p:Nn \g__cw_swap_parts_prop {cwnew}
+        && \dim_compare_p:nNn {\box_ht:N \l__cw_swap_collect_box} = {0pt}
+        && \dim_compare_p:nNn {\box_dp:N \l__cw_swap_collect_box} = {0pt}
+      }
+      {
+        \prop_get:NnN \g__cw_swap_parts_prop {cwold}\l_tmpa_tl
+        \prop_get:NnN \g__cw_swap_parts_prop {cwnew}\l_tmpb_tl
+        \prop_gclear:N \g__cw_swap_parts_prop
+        \use:e {\exp_not:N #1 {\exp_not:n {#2}}
+          {\exp_not:V \l_tmpa_tl}{\exp_not:V \l_tmpb_tl}{\exp_not:n {#3}}}
+      }
+      {\prop_gclear:N \g__cw_swap_parts_prop \msg_error:nn {coop-writing}{swap-block}}
+  }
+\cs_new_protected:Npn \__cw_block_swap_open:nnnn #1#2#3#4
+  {\__cw_block_suggestion:nnnnn {#1}{#2}{#3}{#4}{open}}
+\__cw_block_store:nnn {block}{O{} +b}{\__cw_block_comment:nnnn {#1}{#2}{}{open}}
+\__cw_block_store:nnn {rblock}{O{} m +b}{\__cw_block_comment_id:nnnn {#1}{#3}{#2}{open}}
+\__cw_block_store:nnn {xblock}{O{} +b}{\__cw_block_comment:nnnn {#1}{#2}{}{resolved}}
+\__cw_block_store:nnn {rxblock}{O{} m +b}{\__cw_block_comment_id:nnnn {#1}{#3}{#2}{resolved}}
+\__cw_block_store:nnn {sugblock}{O{} +b}{\__cw_block_suggestion:nnnnn {#1}{}{#2}{}{open}}
+\__cw_block_store:nnn {remblock}{O{} +b}{\__cw_block_suggestion:nnnnn {#1}{#2}{}{}{open}}
+\__cw_block_store:nnn {sugrblock}{O{} m +b}{\__cw_block_suggestion_id:nnnn {#1}{}{#3}{#2}}
+\__cw_block_store:nnn {remrblock}{O{} m +b}{\__cw_block_suggestion_id:nnnn {#1}{#3}{}{#2}}
+\__cw_block_store:nnn {swapblock}{O{} +b}
+  {\__cw_block_swap:nnnn \__cw_block_swap_open:nnnn {#1}{}{#2}}
+\__cw_block_store:nnn {swaprblock}{O{} m +b}
+  {\__cw_block_swap:nnnn \__cw_block_suggestion_id:nnnn {#1}{#2}{#3}}
+\NewDocumentEnvironment{cwmainblock}{O{\cor@main} +b}
+  {
+    \if@showsubjects
+      \group_begin:
+      \refstepcounter{subject}
+      \cw@addlistentry{aaa}{subject}{\__cw_text:nn {label}{block-main}}
+      \group_end:
+      \__cw_block_panel:nnn {black}{\colorbox{#1}{\__cw_text:nn {label}{block-main}}}{#2}
+    \else \__cw_block_passage:n {#2}\fi
+  }{\ignorespacesafterend}
+\NewDocumentEnvironment{cwanonblock}{+b}
+  {
+    \if@beanonymous \__cw_block_passage:n {\cw@anontext}
+    \else
+      \if@modoedicao \color{\cw@editAnonColor}\fi
+      \__cw_block_passage:n {#1}
+    \fi
+  }{\ignorespacesafterend}
 %    \end{macrocode}
 %
 % \subsection{Categories as operation descriptors}\label{impl:commenttypes}
@@ -3888,6 +4182,7 @@
 \msg_new:nnn {coop-writing}{export-disabled}{\__cw_text:nn {message}{export-disabled}.}
 \msg_new:nnn {coop-writing}{export-written}{\__cw_text:nn {message}{export-written}.}
 \cwdefinelanguage{english}{status/deferred=Deferred,
+ label/block-original=Original,label/block-proposed=Proposed,label/block-main=Main~idea,
  label/report=Editorial~report,label/kind=Kind,label/state=State,label/owner=Creator,
  label/priority=Priority,label/category=Category,label/assignee=Assignee,
  kind/comment=Comment,kind/suggestion=Suggestion,kind/task=Task,label/reply=Reply,
@@ -3896,6 +4191,7 @@
  message/export-disabled=Enable~export~explicitly~with~cwenableexport,
  message/export-written=Editorial~CSV~written}
 \cwdefinelanguage{portuguese}{status/deferred=Adiado,
+ label/block-original=Original,label/block-proposed=Proposta,label/block-main=Ideia~principal,
  label/report=Relatório~editorial,label/kind=Tipo,label/state=Estado,label/owner=Criador,
  label/priority=Prioridade,label/category=Categoria,label/assignee=Responsável,
  kind/comment=Comentário,kind/suggestion=Sugestão,kind/task=Tarefa,label/reply=Resposta,
@@ -5004,6 +5300,22 @@ python tests/v2/focused.py --output cw-test-runs/check
 \end{verbatim}
 The DTX is the unique source.
 The alpha is ready for regression work; focused checks do not establish universal class, moving-argument or minimum-kernel compatibility.
+\section{Multi-paragraph edits}
+Use \texttt{<author>block}, \texttt{<author>xblock},
+\texttt{<author>sugblock}, \texttt{<author>remblock}, or \texttt{<author>swapblock}.
+For identified variants, use the suffixes \texttt{rblock}, \texttt{rxblock}, \texttt{sugrblock},
+\texttt{remrblock}, or \texttt{swaprblock} and provide the identifier before the body.
+\begin{verbatim}
+\begin{alicesugrblock}[Add the evidence]{wolf-evidence}
+The wolf used a disguise.
+
+The disguise made his story plausible.
+\end{alicesugrblock}
+\end{verbatim}
+In editing mode Alice's two paragraphs appear under a suggestion heading.
+A replacement contains one \texttt{cwold} and one \texttt{cwnew} environment.
+The general environments are \texttt{cwmainblock} and \texttt{cwanonblock}.
+
 \end{document}
 %CWQUICKENEND
 %</quicken>
@@ -5224,6 +5536,24 @@ python tests/v2/focused.py --output cw-test-runs/check
 \end{verbatim}
 O DTX é a fonte única.
 A versão alpha permite iniciar regressão; os testes focalizados não demonstram compatibilidade universal com classes, argumentos móveis ou o kernel mínimo.
+\section{Edições de vários parágrafos}
+Use os ambientes \texttt{<autor>block}, \texttt{<autor>xblock},
+\texttt{<autor>sugblock}, \texttt{<autor>remblock} ou \texttt{<autor>swapblock}.
+Os sufixos das variantes com identificador são \texttt{rblock}, \texttt{rxblock},
+\texttt{sugrblock}, \texttt{remrblock} e \texttt{swaprblock}. Informe o
+identificador antes do corpo.
+\begin{verbatim}
+\begin{alicesugrblock}[Acrescentar a evidência]{evidencia-lobo}
+O lobo usou um disfarce.
+
+O disfarce tornou sua história plausível.
+\end{alicesugrblock}
+\end{verbatim}
+No modo \texttt{editing}, os dois parágrafos aparecem em um bloco de
+sugestão de Alice. Uma substituição contém um ambiente \texttt{cwold} e
+um \texttt{cwnew}. Use \texttt{cwmainblock} para ideias principais e
+\texttt{cwanonblock} para texto sujeito à anonimização.
+
 \end{document}
 %CWQUICKPTEND
 %</quickpt>

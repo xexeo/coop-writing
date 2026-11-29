@@ -100,6 +100,28 @@ def main():
   except Exception as e:results.append(dict(name=name,status='fail',detail=str(e)))
   print(name,results[-1]['status'],flush=True)
 
+ block_body = (ROOT/'tests/v2/blocks.tex').read_text()
+ for block_mode in ('editing', 'submit', 'publish', 'acceptingpublish'):
+  def verify_blocks(path, log, text, mode=block_mode):
+   for retained in ('RETAINED-SELECTION', 'ACCEPTED-ONE', 'ACCEPTED-TWO',
+                    'ACCEPTED-ITEM', 'DEFERRED-ORIGINAL', 'MAIN-IDEA'):
+    assert retained in text, retained
+   for marked in ('TRANSIENT-COMMENT', 'RESOLVED-COMMENT', 'FIRST-COMMENT-PARAGRAPH',
+                  'SECOND-COMMENT-PARAGRAPH', 'DEFERRED-PROPOSAL',
+                  'NESTED-ORIGINAL', 'NESTED-PROPOSAL'):
+    assert (marked in text) == (mode == 'editing'), marked
+   assert 'ACCEPTED-REMOVAL' not in text
+   assert ('OPEN-INSERTION' in text) == (mode in ('editing', 'acceptingpublish'))
+   assert ('OPEN-REMOVAL' in text) == (mode != 'acceptingpublish')
+   assert ('PRIVATE-BLOCK' in text) == (mode != 'submit')
+   assert 'Token not allowed in a PDF string' not in log
+   aux = (path/'case.aux').read_text()
+   assert aux.count(r'\newlabel{shared}') == 1
+   assert 'FIRST-COMMENT-PARAGRAPH' not in aux
+  case('blocks-'+block_mode, 'lualatex',
+       pre(block_mode, before=r'\usepackage{natbib}\usepackage{hyperref}')+block_body,
+       verify_blocks)
+
  if args.compatibility:
   for name in ['entities','comment-types','comment-types-localized','localization','colors','todo-interop','hyperref-policy','citation-order','markup-policy']:
    case(name,'pdflatex',(ROOT/f'tests/v2/{name}.tex').read_text())

@@ -214,4 +214,22 @@ python tests/v2/focused.py --output cw-test-runs/check
 \end{verbatim}
 O DTX é a fonte única.
 A versão alpha permite iniciar regressão; os testes focalizados não demonstram compatibilidade universal com classes, argumentos móveis ou o kernel mínimo.
+\section{Edições de vários parágrafos}
+Use os ambientes \texttt{<autor>block}, \texttt{<autor>xblock},
+\texttt{<autor>sugblock}, \texttt{<autor>remblock} ou \texttt{<autor>swapblock}.
+Os sufixos das variantes com identificador são \texttt{rblock}, \texttt{rxblock},
+\texttt{sugrblock}, \texttt{remrblock} e \texttt{swaprblock}. Informe o
+identificador antes do corpo.
+\begin{verbatim}
+\begin{alicesugrblock}[Acrescentar a evidência]{evidencia-lobo}
+O lobo usou um disfarce.
+
+O disfarce tornou sua história plausível.
+\end{alicesugrblock}
+\end{verbatim}
+No modo \texttt{editing}, os dois parágrafos aparecem em um bloco de
+sugestão de Alice. Uma substituição contém um ambiente \texttt{cwold} e
+um \texttt{cwnew}. Use \texttt{cwmainblock} para ideias principais e
+\texttt{cwanonblock} para texto sujeito à anonimização.
+
 \end{document}

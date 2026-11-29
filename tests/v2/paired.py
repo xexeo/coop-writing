@@ -58,6 +58,9 @@ EXPECTED = {
     61: ['Did everyone complete the survey?'], 62: ['Only respondents expressed a preference.'],
     63: ['Accepted:', 'All survey respondents'],
     60: ['sample-xyz', 'units-xyz', 'Check the sample.', 'Check the units.'],
+    64: ['The wolf was responsible.', 'Identify the action', 'the disguise contributed'],
+    65: ['Original', 'Proposed', 'The wolf deceived Little Red Riding Hood'],
+    66: ['Main idea', 'Example University'],
 }
 
 
@@ -98,7 +101,7 @@ def main():
     dtx = (ROOT/'coop-writing.dtx').read_text().split('% \\StopEventually', 1)[0]
     blocks = ['\n'.join(line[2:] for line in m[1].splitlines())
               for m in re.finditer(r'% \\begin\{verbatim\}\n(.*?)% \\end\{verbatim\}', dtx, re.S)]
-    assert len(blocks) == 64, 'Update lesson prerequisites when the manual changes.'
+    assert len(blocks) == 67, 'Update lesson prerequisites when the manual changes.'
     results = []
     def one(case):
         i, engine = case
