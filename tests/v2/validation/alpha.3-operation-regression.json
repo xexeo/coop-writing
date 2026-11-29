@@ -1,5 +1,5 @@
 {
-  "package_sha256": "df7f09e507ebdaf23b85f068fc4e4c05010568929b5ee14bd3de47db3d7bb585",
+  "package_sha256": "ed1fe58227275ebc83f5d38dbcae293e465f9b0340273629bec6ff0776c93a38",
   "counts": {
     "pass": 12,
     "fail": 0
@@ -66,7 +66,7 @@
       "status": "pass"
     }
   ],
-  "version": "v2.0-alpha.3",
   "date": "2026-11-29",
-  "description": "Descriptor-driven family construction, translated aliases, scopes, collision cancellation and nested contributor-context restoration; 3 engines x 4 modes."
+  "version": "v2.0-alpha.3",
+  "description": "Descriptor-driven families, alias vocabulary, scopes, collision cancellation and nested contributor context, all 3 engines and 4 modes."
 }
