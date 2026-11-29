@@ -30,7 +30,7 @@
   \usepackage[backend=biber,style=alphabetic,natbib=true]{biblatex}
 \fi
 \addbibresource{coop-writing.bib}
-\usepackage[publish]{coop-writing}
+\usepackage[editing]{coop-writing}
 \usepackage[hidelinks]{hyperref}
 \EnableCrossrefs
 \CodelineIndex
@@ -140,35 +140,49 @@
 % \part{User Guide}\label{part:user-guide}
 %
 % \section{Introduction}\label{guide:introduction}
-% Scientific papers are developed through a combination of intellectual work, evidence assessment and communication among people with different responsibilities.
-% Even when one person prepares the first draft, the argument usually benefits from readers who question its assumptions, examine its methods and consider whether its conclusions follow from the results.
-% As a manuscript develops, the team must therefore coordinate both the text itself and the conversations that determine how that text should change.
-% A usable cooperative writing process keeps those conversations connected to the relevant passages while making the resulting decisions understandable to everyone involved.
+% People develop documents through an iterative and interactive process.
+% A draft gives collaborators something concrete to examine, and their questions often change what the author writes next.
+% Even when a document credits a single author, others may help shape its argument.
+% A teacher who asks a student what evidence supports a conclusion, for example, may prompt the student to reconsider both the conclusion and the analysis behind it.
 %
-% This coordination requires more than the ability to replace words in a shared file.
-% Reviewers need to identify a problem, authors need to propose a remedy, and collaborators need to discuss the reasons for accepting, rejecting or postponing a proposed change.
-% For example, a request for stronger evidence may lead to a new analysis, a narrower claim or a justified decision to retain the original wording.
-% Recording only the final sentence loses the relationship between the concern, the supporting work and the editorial decision; retaining an unresolved discussion without a clear disposition makes it difficult to determine whether the manuscript is ready.
-% Consequently, cooperative work needs distinct ways to review, propose, discuss, communicate responsibilities and record completion.
+% Writing together involves cooperation, collaboration, and coordination.
+% Two coauthors \emph{cooperate} when one checks the evidence while the other revises the account of the methods.
+% They \emph{collaborate} when they examine a disputed passage together and develop wording that both consider accurate.
+% They \emph{coordinate} their work when they agree on who will check a result and which revisions must wait for that check.
+% A single passage may call for all three, whether the contributors work as peers or have different responsibilities.
+%
+% Consider Tricia, a teacher, and Susan, a student writing a report.
+% Susan writes that everyone who attended a workshop preferred the new format.
+% Tricia asks whether everyone completed the survey.
+% After checking the responses, Susan proposes a narrower claim.
+% Tricia agrees that the revision addresses her concern, and Susan incorporates it into the report.
+% Keeping the question, the proposal, and the decision beside the passage lets either collaborator see why the wording changed.
+% If they defer the decision, that same record tells them what they still need to resolve.
+%
+% The \textsf{coop-writing} package supports these exchanges within a LaTeX document.
+% Its editing mode lets collaborators see comments and proposed changes in the context of the passages they concern.
+% This guide uses editing mode and shows the output of its examples.
+% Section~\ref{guide:survey} shows the three stages of the workshop exchange.
+% When a lesson explicitly selects a different mode, its result illustrates that choice.
 %
 % \subsection{Cooperation across different working relationships}
 % These needs recur in different organizational arrangements, although responsibility for the manuscript is distributed differently in each one.
-% Alice and Bob illustrate coauthors working on equal terms: either can draft a passage, challenge an interpretation or propose a replacement, and their team agrees how a final wording decision will be reached.
+% Alice, an author, and Bob, a biostatistician, illustrate coauthors working on equal terms: either can draft a passage, challenge an interpretation or propose a replacement, and their team agrees how a final wording decision will be reached.
 % Their comments communicate reasons rather than supervisory instructions, while assigned tasks identify who will perform a particular action without establishing a permanent hierarchy.
 % In this arrangement, a contributor's name makes the discussion attributable, but the recorded acceptance of a proposal does not imply that every coauthor has approved the entire paper.
 %
-% Clara and Diego illustrate a supervisee and supervisor preparing a thesis or dissertation.
-% Clara develops the research account and responds to Diego's questions about the argument, methodology and presentation; their exchanges may also reveal work that must be completed before a chapter is ready for another reading.
-% An identified comment can therefore connect a supervisory concern to Clara's explanation, a supporting task and a subsequent revision, preserving the progression across successive meetings.
-% Although Diego may accept a particular wording change in this workflow, that editorial decision remains distinct from approval of a chapter, authorization to submit the thesis or the institution's examination procedures.
+% Susan, a student, and Tricia, her teacher and supervisor, illustrate the preparation of a thesis or dissertation.
+% Susan develops the research account and responds to Tricia's questions about the argument, methodology and presentation; their exchanges may also reveal work that must be completed before a chapter is ready for another reading.
+% An identified comment can therefore connect a supervisory concern to Susan's explanation, a supporting task and a subsequent revision, preserving the progression across successive meetings.
+% Although Tricia may accept a particular wording change in this workflow, that editorial decision remains distinct from approval of a chapter, authorization to submit the thesis or the institution's examination procedures.
 %
-% Elena and Farid illustrate an author and a reviewer, with an important distinction between internal review and external peer review.
-% Farid can act as a named internal reader who works directly in Elena's annotated source, whereas an external journal or conference reviewer may communicate only through a review report.
-% In the latter case, Elena can record the external concern, the response and the associated revision in the working manuscript without implying that the reviewer edited the source or endorsed the response.
+% Ava and Ravi illustrate an author and a reviewer, with an important distinction between internal review and external peer review.
+% Ravi can act as a named internal reader who works directly in Ava's annotated source, whereas an external journal or conference reviewer may communicate only through a review report.
+% In the latter case, Ava can record the external concern, the response and the associated revision in the working manuscript without implying that the reviewer edited the source or endorsed the response.
 % This arrangement supports preparation of revisions and response documents, while keeping the publication venue's review system and the team's source-level editorial record as separate channels.
 %
-% Grace, Hugo and Ines illustrate an interdisciplinary team in which statistical analysis, domain interpretation and manuscript coordination are distributed among contributors.
-% Grace checks the quantitative claim, Hugo examines whether its interpretation is appropriate for the application domain, and Ines coordinates the outstanding actions and consistency of the document.
+% Ada, Dana and Carmen illustrate an interdisciplinary team in which statistical analysis, domain interpretation and manuscript coordination are distributed among contributors.
+% Ada checks the quantitative claim, Dana examines whether its interpretation is appropriate for the application domain, and Carmen coordinates the outstanding actions and consistency of the document.
 % The same pattern can accommodate an academic author and a language editor, several supervisors, a student writing group or a technical report assembled by multiple specialists.
 % In each case, the useful distinction is between who raised an issue, who undertakes the work and who records its current disposition, rather than an assumption that every participant performs the same kind of review.
 %
@@ -211,8 +225,9 @@
 % The later reference tables retain the full signatures so that an experienced user can locate an individual command without repeating the tutorial.
 %
 % The main examples use equal coauthors Alice and Bob, with Alice proposing a change and Bob reviewing it in that particular exchange.
-% The introduction and Section~\ref{guide:arrangements} also use Clara and Diego for supervision, Elena and Farid for author--reviewer interaction, and Grace, Hugo and Ines for an interdisciplinary team.
+% The introduction and Section~\ref{guide:arrangements} also use Susan and Tricia for supervision, Ava and Ravi for author--reviewer interaction, and Ada, Dana and Carmen for an interdisciplinary team.
 % The prefixes \texttt{alice} and \texttt{bob} identify the contributors in the registry, while the full names appear beside their notes.
+% Lee serves as a language editor, and Lia is the linguist in the Portuguese alias example.
 % Each command lesson pairs a literal source example with a paragraph headed \emph{Result}.
 % Unless the example specifies another configuration, try a body fragment in a fresh English \texttt{editing} document with the Alice and Bob declarations from Section~\ref{guide:start}.
 % The result describes the settled output and identifies its location when the observable effect is a report entry, a log message or a generated file.
@@ -559,8 +574,8 @@
 %
 % \subsection{Supervision: revising a thesis or dissertation}\label{scenario:supervision}
 %
-% In the supervisory example, Diego raises a question about the scope of a dissertation's claim, and Clara proposes a more precise formulation after checking the study design.
-% Diego's acceptance decides the wording of the identified suggestion; his separate resolution closes the original comment.
+% In the supervisory example, Tricia raises a question about the scope of a dissertation's claim, and Susan proposes a more precise formulation after checking the study design.
+% Tricia's acceptance decides the wording of the identified suggestion; his separate resolution closes the original comment.
 % Keeping the two records distinct makes it possible to accept a useful revision while leaving a broader supervisory question open when further work is still required.
 % The final report describes those source-level decisions and does not certify academic approval of the dissertation or thesis.
 %
@@ -568,57 +583,57 @@
 % \begin{verbatim}
 % \documentclass{article}
 % \usepackage[editing]{coop-writing}
-% \cwnamedef{clara}{blue}{Clara (supervisee)}
-% \cwnamedef{diego}{red}{Diego (supervisor)}
+% \cwnamedef{susan}{blue}{Susan (student)}
+% \cwnamedef{tricia}{red}{Tricia (teacher)}
 % \begin{document}
-% \diegor{Explain the scope supported by this study.}{scope05}
-% \clarareply{scope05}{The sample contains small organizations.}
+% \triciar{Explain the scope supported by this study.}{scope05}
+% \susanreply{scope05}{The sample contains small organizations.}
 % The results apply to
-% \claraswapr{all organizations}{the sampled small organizations}
+% \susanswapr{all organizations}{the sampled small organizations}
 %   {wording05}.
-% \diegoaccept{wording05}
-% \diegoresolve{scope05}
+% \triciaaccept{wording05}
+% \triciaresolve{scope05}
 % \cwreport
 % \end{document}
 % \end{verbatim}
 % \CWExampleResult The report counts two records, the resolved comment \texttt{scope05} and the accepted suggestion \texttt{wording05}.
 % The manuscript now reads \enquote{The results apply to the sampled small organizations.}
-% The two records let Clara and Diego distinguish the evidence they discussed from the wording that went into the dissertation.
+% The two records let Susan and Tricia distinguish the evidence they discussed from the wording that went into the dissertation.
 %
 % \subsection{Authors and reviewers: organizing a revision}\label{scenario:reviewers}
 %
-% In the review example, Farid is a named internal reader who comments directly in Elena's working source.
-% The external request is instead recorded through Elena's categorized comment, because Elena is the person entering that review into this editorial record.
-% Its text identifies the source as Reviewer 2, while the stored creator remains Elena; this prevents a source entry from being mistaken for an action actually performed by an external reviewer.
+% In the review example, Ravi is a named internal reader who comments directly in Ava's working source.
+% The external request is instead recorded through Ava's categorized comment, because Ava is the person entering that review into this editorial record.
+% Its text identifies the source as Reviewer 2, while the stored creator remains Ava; this prevents a source entry from being mistaken for an action actually performed by an external reviewer.
 % The discussion can then document the added analysis and response without presuming that the external reviewer has approved either of them.
 %
 % ^^A CWDocExample:reviewers
 % \begin{verbatim}
 % \documentclass{article}
 % \usepackage[editing]{coop-writing}
-% \cwnamedef{elena}{blue}{Elena (author)}
-% \cwnamedef{farid}{red}{Farid (internal reviewer)}
+% \cwnamedef{ava}{blue}{Ava (author)}
+% \cwnamedef{ravi}{red}{Ravi (reviewer)}
 % \cwdefinecommenttype{peerreview}{External review}
 % \begin{document}
-% \faridr{Clarify the comparison with the baseline.}{internal06}
-% \elenareply{internal06}{The baseline protocol is now explicit.}
-% \faridresolve{internal06}
-% \elenapeerreviewr{Reviewer 2 requests a sensitivity analysis.}
+% \ravir{Clarify the comparison with the baseline.}{internal06}
+% \avareply{internal06}{The baseline protocol is now explicit.}
+% \raviresolve{internal06}
+% \avapeerreviewr{Reviewer 2 requests a sensitivity analysis.}
 %   {external06}
-% \elenareply{external06}{Added the analysis and drafted a response.}
-% \elenaresolve{external06}
+% \avareply{external06}{Added the analysis and drafted a response.}
+% \avaresolve{external06}
 % \cwreport[category=peerreview]
 % \end{document}
 % \end{verbatim}
-% \CWExampleResult The filtered report counts one resolved comment, \texttt{external06}, and identifies its creator as \texttt{elena}.
-% Farid's internal review is also resolved but is outside that report's category.
-% The record shows that Elena addressed Reviewer 2's request and drafted a response.
+% \CWExampleResult The filtered report counts one resolved comment, \texttt{external06}, and identifies its creator as \texttt{ava}.
+% Ravi's internal review is also resolved but is outside that report's category.
+% The record shows that Ava addressed Reviewer 2's request and drafted a response.
 %
 %
 % \subsection{Interdisciplinary teams: coordinating specialist work}\label{scenario:interdisciplinary}
 %
-% In the interdisciplinary example, Ines creates two tasks whose assignees have different expertise, while Hugo proposes a change to the domain interpretation.
-% Grace and Hugo resolve the tasks they completed, and Ines records acceptance of the manuscript change after their checks.
+% In the interdisciplinary example, Carmen creates two tasks whose assignees have different expertise, while Dana proposes a change to the domain interpretation.
+% Ada and Dana resolve the tasks they completed, and Carmen records acceptance of the manuscript change after their checks.
 % The assignee lists help coordinate the work, but the example's division of responsibility is a team agreement rather than a restriction imposed by the package.
 % The same arrangement can be adapted to a methods specialist, a language editor and a lead author by changing names, task descriptions and the team's decision convention.
 %
@@ -626,42 +641,42 @@
 % \begin{verbatim}
 % \documentclass{article}
 % \usepackage[editing]{coop-writing}
-% \cwnamedef{grace}{blue}{Grace (analyst)}
-% \cwnamedef{hugo}{red}{Hugo (domain specialist)}
-% \cwnamedef{ines}{violet}{Ines (coordinator)}
+% \cwnamedef{ada}{blue}{Ada (analyst)}
+% \cwnamedef{dana}{red}{Dana (domain specialist)}
+% \cwnamedef{carmen}{violet}{Carmen (coordinator)}
 % \begin{document}
-% \inestaskr{Check the uncertainty interval.}{analysis07}
-% \inesassign{analysis07}{grace}
-% \inestaskr{Check the domain interpretation.}{domain07}
-% \inesassign{domain07}{hugo}
-% \graceassigned[state=open]
-% \hugoassigned[state=open]
-% \graceresolve{analysis07}
-% \hugoresolve{domain07}
-% \hugoswapr{a causal effect}{an observed association}{claim07}
-% \inesaccept{claim07}
+% \carmentaskr{Check the uncertainty interval.}{analysis07}
+% \carmenassign{analysis07}{ada}
+% \carmentaskr{Check the domain interpretation.}{domain07}
+% \carmenassign{domain07}{dana}
+% \adaassigned[state=open]
+% \danaassigned[state=open]
+% \adaresolve{analysis07}
+% \danaresolve{domain07}
+% \danaswapr{a causal effect}{an observed association}{claim07}
+% \carmenaccept{claim07}
 % \cwreport
 % \end{document}
 % \end{verbatim}
-% \CWExampleResult The first two lists contain \texttt{analysis07} for Grace and \texttt{domain07} for Hugo while those tasks are open.
+% \CWExampleResult The first two lists contain \texttt{analysis07} for Ada and \texttt{domain07} for Dana while those tasks are open.
 % At the end of the same document the report counts three records, two resolved tasks and one accepted suggestion.
-% The manuscript uses \enquote{an observed association}, and both tasks still have Ines as their creator.
+% The manuscript uses \enquote{an observed association}, and both tasks still have Carmen as their creator.
 %
 % \subsection{Writing groups and language editing}\label{scenario:language-editing}
 % A writing group may contribute useful feedback without sharing authorship or responsibility for the underlying research.
-% For example, Farid can act as a language editor for Elena in a separate project, identifying ambiguity and proposing clearer wording while Elena checks whether the revision preserves the intended scientific claim.
+% For example, Lee can act as a language editor for Ava in a separate project, identifying ambiguity and proposing clearer wording while Ava checks whether the revision preserves the intended scientific claim.
 % The example below is a body fragment for that arrangement, assuming their contributor families have already been declared in its preamble.
-% Farid's question and the proposed wording have separate identifiers so that Elena can reply to the question and decide the revision independently.
+% Lee's question and the proposed wording have separate identifiers so that Ava can reply to the question and decide the revision independently.
 % \begin{verbatim}
-% \faridr{Does the design justify a causal statement?}{language09}
-% \elenareply{language09}{The design supports association only.}
-% The intervention \faridswapr{causes better outcomes}
+% \leer{Does the design justify a causal statement?}{language09}
+% \avareply{language09}{The design supports association only.}
+% The intervention \leeswapr{causes better outcomes}
 %   {is associated with better outcomes}{wording09}.
-% \elenaaccept{wording09}
-% \elenaresolve{language09}
+% \avaaccept{wording09}
+% \avaresolve{language09}
 % \end{verbatim}
 % \CWExampleResult The manuscript reads \enquote{The intervention is associated with better outcomes.}
-% The editing notes preserve Elena's explanation about the study design, and the records show a resolved question and an accepted replacement.
+% The editing notes preserve Ava's explanation about the study design, and the records show a resolved question and an accepted replacement.
 % That distinction matters in a writing group because a language editor can identify an ambiguity while the author remains responsible for the claim.
 %
 % \subsection{From the working copy to anonymous review and publication}\label{scenario:publication}
@@ -1595,6 +1610,38 @@
 % Both generated commands exist without adding contributor-specific definitions, and submission hides their editorial text through the delegated service.
 % The operation registry creates the commands; the delegated service determines which editorial records they create.
 %
+% \subsection{From a question to an accepted revision}\label{guide:survey}
+% In the workshop example from the introduction, Tricia first selects the words that prompted her question.
+% Susan can then see exactly which part of the claim needs evidence.
+% \begin{verbatim}
+% % Preamble:
+% \cwnamedef{tricia}{blue}{Tricia}
+% \cwnamedef{susan}{red}{Susan}
+% % Body:
+% \tricia[All participants]{Did everyone complete the survey?}
+% preferred the new format.
+% \end{verbatim}
+% \CWExampleResult Tricia's footnote follows the selected words.
+%
+% After checking the returns, Susan proposes a replacement and gives the proposal the identifier \texttt{scope}.
+% Use the same contributor declarations for this and the following example.
+% \begin{verbatim}
+% \susanswapr[Only respondents expressed a preference.]
+%   {All participants}{All survey respondents}{scope}
+% preferred the new format.
+% \end{verbatim}
+% \CWExampleResult The editing copy shows the original and proposed wording together with Susan's reason.
+%
+% Once Tricia accepts the change, the same source produces a different passage.
+% Compile until the editorial decisions settle.
+% \begin{verbatim}
+% \susanswapr[Only respondents expressed a preference.]
+%   {All participants}{All survey respondents}{scope}
+% preferred the new format.
+% \triciaaccept{scope}
+% \end{verbatim}
+% \CWExampleResult The sentence now refers to survey respondents, and Susan's footnote records acceptance.
+%
 % \section{Dependencies, interoperability and validation}\label{guide:compatibility}
 % \texttt{xcolor} is required; markup packages \texttt{soul} and \texttt{ulem} are loaded only when enabled features need them, and \texttt{mdframed} supports visible drafts or TODOs.
 % Those packages can load other dependencies transitively.
@@ -1608,6 +1655,15 @@
 % Normal auxiliary files now contain traditional editorial-list text, and editing bookmarks also contain editorial content.
 % A clean build suppresses new editorial records but preserves preexisting auxiliary files under \texttt{nofiles}, old dedicated list files and CSV exports.
 % Use a fresh output directory with auxiliary writes enabled for anonymous distribution and distribute the intended PDF separately from source and diagnostic artifacts.
+%
+% \subsection{Compiling selected chapters with \texttt{\string\includeonly}}
+% For a long document, LaTeX can compile selected chapters while retaining references and editorial list entries from the others.
+% Place \verb|\includeonly{methods}| in the preamble of a document that uses \verb|\include{methods}| and \verb|\include{results}|.
+% First compile the complete document until its references settle, then enable the selection.
+% \CWExampleResult The partial PDF contains the methods chapter. Its editorial lists can still cite entries from the results chapter at their last recorded page numbers.
+% After upgrading from the older list format or changing package dependencies, repeat the full build before resuming partial builds.
+% Ordinary \verb|\input| files are processed whenever their enclosing chapter runs.
+% The normal auxiliary files carry the list records, so this workflow requires no special latexmk or indexer rule.
 %
 % Alpha.3 validation passed all 1,212 standard configurations on the same package bytes, covering seven classes, three engines, editorial policies, package orders and no-package transparency controls.
 % A separate policy test exercised all 32,768 canonical option sets and 40 explicit dependency-loading cases in both option orders, for 65,616 successful executions of the actual option-processing code.

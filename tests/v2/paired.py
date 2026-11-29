@@ -28,8 +28,8 @@ EXPECTED = {
     0: ['new text', 'task01'], 5: ['The method always improves accuracy.'],
     7: ['The data are public.', 'Add the repository address.'],
     8: ['The threshold was calibrated.', 'The procedure is now in Section 3.'],
-    9: ['deposit'], 10: ['sample was recruited.', 'result was very clear.', 'interval was wide.'],
-    11: ['rural schools', 'approximately ten', 'kilometres'],
+    9: ['deposit'], 10: ['recruited.', 'clear.', 'narrow'],
+    11: ['schools.', 'approximately', 'kilometres'],
     12: ['archive'], 13: ['First estimate', 'Second estimate'],
     14: ['replication01', 'Evidence needed'],
     19: ['is associated with better outcomes'],
@@ -55,6 +55,8 @@ EXPECTED = {
     55: ['Methods', 'Use metres throughout.'], 56: ['Footnote only.', 'Visible again.'],
     57: ['List of Comments', 'List of Subjects', 'List of Citation Needs'],
     58: ['Short: '+re.search(rb'\\def\\cw@version\{([^}]+)\}', f.CANDIDATE)[1].decode()+'.'], 59: ['Section 1 starts on', 'Clarify the sampling procedure.'],
+    61: ['Did everyone complete the survey?'], 62: ['Only respondents expressed a preference.'],
+    63: ['Accepted:', 'All survey respondents'],
     60: ['sample-xyz', 'units-xyz', 'Check the sample.', 'Check the units.'],
 }
 
@@ -69,13 +71,14 @@ def prepare(block, index):
         pre, body = block, 'Example.'
     if index == 25:
         pre, body = r'\nofiles', body
-    mode = 'submit' if index in [34, 48] else ('publish' if index in [10, 11] else 'editing')
+    mode = 'submit' if index in [34, 48] else 'editing'
     # An explicitly loaded package is the authoritative selection in a lesson.
     load = '' if re.search(r'^\\usepackage.*\{coop-writing\}', pre, re.M) else r'\usepackage['+mode+']{coop-writing}'
     setup = r'\documentclass{article}\usepackage[brazilian,english]{babel}\selectlanguage{english}\usepackage{hyperref}'
     setup += '\n'+load+'\n'+pre
     for prefix, color, name in [('alice', 'red', 'Alice Smith'), ('bob', 'blue', 'Bob Jones'),
-                                ('elena', 'blue', 'Elena'), ('farid', 'red', 'Farid')]:
+                                ('ava', 'blue', 'Ava'), ('ravi', 'red', 'Ravi'), ('lee', 'red', 'Lee'),
+                                ('tricia', 'blue', 'Tricia'), ('susan', 'red', 'Susan')]:
         if not re.search(r'\\cwnamedef\{'+prefix+r'\}', pre):
             setup += '\n'+r'\cwnamedef{'+prefix+'}{'+color+'}{'+name+'}'
     if index == 29:
@@ -95,7 +98,7 @@ def main():
     dtx = (ROOT/'coop-writing.dtx').read_text().split('% \\StopEventually', 1)[0]
     blocks = ['\n'.join(line[2:] for line in m[1].splitlines())
               for m in re.finditer(r'% \\begin\{verbatim\}\n(.*?)% \\end\{verbatim\}', dtx, re.S)]
-    assert len(blocks) == 61, 'Update lesson prerequisites when the manual changes.'
+    assert len(blocks) == 64, 'Update lesson prerequisites when the manual changes.'
     results = []
     def one(case):
         i, engine = case

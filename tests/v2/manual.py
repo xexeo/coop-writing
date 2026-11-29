@@ -34,9 +34,9 @@ def main():
         'discussion': r'\CWassert{\cwentitystate{claim02}}{accepted}\CWassert{\cwentitystate{interval02}}{resolved}\CWassert{\cwentityactor{claim02}}{bob}',
         'submission': r'\CWassert{\cwentitystate{source03}}{resolved}\CWassert{\cwentitystate{wording03}}{accepted}',
         'portuguese': r'\CWassert{\cwentitystate{amostra04}}{deferred}\CWassert{\cwentitypriority{amostra04}}{high}',
-        'supervision': r'\CWassert{\cwentitystate{scope05}}{resolved}\CWassert{\cwentitystate{wording05}}{accepted}\CWassert{\cwentityactor{wording05}}{diego}',
-        'reviewers': r'\CWassert{\cwentitystate{external06}}{resolved}\CWassert{\cwentityowner{external06}}{elena}\CWassert{\cwentitycategory{external06}}{peerreview}',
-        'interdisciplinary': r'\CWassert{\cwentitystate{analysis07}}{resolved}\CWassert{\cwentityassignee{analysis07}}{grace}\CWassert{\cwentitystate{domain07}}{resolved}\CWassert{\cwentitystate{claim07}}{accepted}\CWassert{\cwentityactor{claim07}}{ines}',
+        'supervision': r'\CWassert{\cwentitystate{scope05}}{resolved}\CWassert{\cwentitystate{wording05}}{accepted}\CWassert{\cwentityactor{wording05}}{tricia}',
+        'reviewers': r'\CWassert{\cwentitystate{external06}}{resolved}\CWassert{\cwentityowner{external06}}{ava}\CWassert{\cwentitycategory{external06}}{peerreview}',
+        'interdisciplinary': r'\CWassert{\cwentitystate{analysis07}}{resolved}\CWassert{\cwentityassignee{analysis07}}{ada}\CWassert{\cwentitystate{domain07}}{resolved}\CWassert{\cwentitystate{claim07}}{accepted}\CWassert{\cwentityactor{claim07}}{carmen}',
         'peers': r'\CWassert{\cwentitystate{peer08}}{accepted}\CWassert{\cwentityactor{peer08}}{bob}',
     }
     blocks = re.findall(r'% \\begin\{verbatim\}\n(.*?)% \\end\{verbatim\}', dtx, re.S)
