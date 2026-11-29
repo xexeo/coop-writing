@@ -1,5 +1,5 @@
 
-# coop-writing v2.0-alpha.3
+# coop-writing v2.0.0-rc.1
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -32,7 +32,7 @@ O arquivo [coop-writing.dtx](coop-writing.dtx) é a única fonte editável da im
 
 ## Instalação e geração
 
-Coloque `coop-writing.sty` junto ao documento para testar esta versão alpha. A versão instalada pela distribuição TeX pode ser uma release estável anterior. Para extrair novamente todos os arquivos correntes:
+Coloque `coop-writing.sty` junto ao documento para testar esta versão candidata. A versão instalada pela distribuição TeX pode ser uma release estável anterior. Para extrair novamente todos os arquivos correntes:
 
 ```sh
 lualatex -interaction=nonstopmode -halt-on-error coop-writing.ins
@@ -50,7 +50,7 @@ A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A alpha.3 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Esta versão candidata inclui ambientes editoriais de vários parágrafos e um guia para migrar sugestões antigas que usam `\endgraf`. A matriz de regressão passou nas 1.212 configurações de compilação com a implementação dos blocos. A alpha.3 anterior também passou por 65.616 execuções da política de opções. O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 

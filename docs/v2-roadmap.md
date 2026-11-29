@@ -1,5 +1,5 @@
 
-# Version 2.0: implementation complete, alpha regression delivered
+# Version 2.0 release candidate
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -12,7 +12,7 @@ The identified lifecycle, operation registry, localized presentation and aliases
 - Implementation: delivered on `development/2.0`; alpha.3 consolidates traditional lists in normal auxiliary files with no dedicated list streams.
 - Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.3; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
-- Alpha: intended for user testing; no stable-release equivalence claim.
+- Release candidate: available for user testing before the stable release.
 - Historical stable/CTAN directories: preserved.
 
 ## Completed release validation
@@ -25,7 +25,7 @@ The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fo
 
 The unchanged pinned CoppeTeX maximal example still fails in both no-package controls with `Unknown logo LATEX`; candidate integration cannot be inferred from those failures. Upstream sources remain untouched. Format rollback is not a test of an original 2020 dependency stack. Editorial commands belong in body text beside headings/captions, rather than in repeatedly evaluated moving arguments. Arbitrary TeX input and a separate rendered PDF for every possible option/package combination are not promised. These are explicit boundaries, not undisclosed release tasks.
 
-## Known alpha limits
+## Known limits
 
 Common strike-through and highlight wrappers are stripped safely from editorial bookmarks. Custom formatting can still need PDF-string definitions or `nopdfbookmarks`. The complete `rascunho` draft environment is now tested in all principal modes. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
 

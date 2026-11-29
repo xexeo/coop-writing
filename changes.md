@@ -3,6 +3,10 @@
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
+## v2.0.0-rc.1 - 2026-11-29
+
+Add multi-paragraph editorial environments, including tracked operations, and document migration from legacy paragraph breaks in inline suggestions. Continue testing the 2.0 workflow with this release candidate.
+
 ## v2.0-alpha.3 - 2026-11-29
 
 Consolidate traditional editorial-list persistence in normal main/chapter auxiliary files. Preserve all public list commands and formatting, delayed page resolution and hyperlink destinations. Cache initial auxiliary replay once, support lists before/after content and repeated rendering, and retain omitted-chapter entries through includeonly. No dedicated aaa/ccc/ccr files are created or read; old files remain untouched. Add regressions for list persistence, package removal, self-contained chapter records, migrations, partial compilation and ordinary document lists.

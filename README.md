@@ -1,5 +1,5 @@
 
-# coop-writing v2.0-alpha.3
+# coop-writing v2.0.0-rc.1
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -32,7 +32,7 @@ LaTeX support for collaborative writing and editorial tracking. Identified comme
 
 ## Installation and generation
 
-Place `coop-writing.sty` beside the document to test this alpha. A TeX distribution may supply an earlier stable release. To re-extract every current generated file:
+Place `coop-writing.sty` beside the document to test this release candidate. A TeX distribution may supply an earlier stable release. To re-extract every current generated file:
 
 ```sh
 lualatex -interaction=nonstopmode -halt-on-error coop-writing.ins
@@ -50,7 +50,7 @@ Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` s
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. Alpha.3 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This release candidate includes multi-paragraph editorial environments and a migration guide for older suggestions that use `\endgraf`. The standard regression suite passed all 1,212 rendering configurations with the block implementation. The preceding alpha.3 also exercised 65,616 option-policy executions. The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 

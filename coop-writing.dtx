@@ -10,7 +10,7 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-alpha.3}
+%<package>\def\cw@version{v2.0.0-rc.1}
 %<package>\ProvidesPackage{coop-writing}[2026/11/29 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass[a4paper]{ltxdoc}
@@ -99,6 +99,7 @@
 %
 % \changes{v2.0-alpha.1}{2026/11/28}{Complete identified editorial workflow and single-source user/implementation documentation.}
 % \changes{v2.0-alpha.2}{2026/11/28}{Regression fixes for formatted bookmarks, draft aliases, scoped aliases, duplicate entities and invalid dates.}
+% \changes{v2.0.0-rc.1}{2026/11/29}{Add multi-paragraph editorial environments and document migration from endgraf.}
 % \changes{v2.0-alpha.3}{2026/11/29}{Consolidate editorial lists in normal auxiliary files without dedicated list streams.}
 % \changes{v2.0-alpha.2}{2026/11/29}{Complete paired command lessons, validate publisher classes and real bibliography pipelines, and support ordinary references in highlighted selections.}
 % \changes{v1.0}{2021/05/29}{First version}
@@ -4488,7 +4489,7 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
 % \iffalse
 %<*readmeen>
 %<<CWREADMEENEND
-# coop-writing v2.0-alpha.3
+# coop-writing v2.0.0-rc.1
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -4521,7 +4522,7 @@ LaTeX support for collaborative writing and editorial tracking. Identified comme
 
 ## Installation and generation
 
-Place `coop-writing.sty` beside the document to test this alpha. A TeX distribution may supply an earlier stable release. To re-extract every current generated file:
+Place `coop-writing.sty` beside the document to test this release candidate. A TeX distribution may supply an earlier stable release. To re-extract every current generated file:
 
 ```sh
 lualatex -interaction=nonstopmode -halt-on-error coop-writing.ins
@@ -4539,7 +4540,7 @@ Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` s
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. Alpha.3 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This release candidate includes multi-paragraph editorial environments and a migration guide for older suggestions that use `\endgraf`. The standard regression suite passed all 1,212 rendering configurations with the block implementation. The preceding alpha.3 also exercised 65,616 option-policy executions. The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -4554,7 +4555,7 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmeen>
 %<*readmept>
 %<<CWREADMEPTEND
-# coop-writing v2.0-alpha.3
+# coop-writing v2.0.0-rc.1
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -4587,7 +4588,7 @@ O arquivo [coop-writing.dtx](coop-writing.dtx) é a única fonte editável da im
 
 ## Instalação e geração
 
-Coloque `coop-writing.sty` junto ao documento para testar esta versão alpha. A versão instalada pela distribuição TeX pode ser uma release estável anterior. Para extrair novamente todos os arquivos correntes:
+Coloque `coop-writing.sty` junto ao documento para testar esta versão candidata. A versão instalada pela distribuição TeX pode ser uma release estável anterior. Para extrair novamente todos os arquivos correntes:
 
 ```sh
 lualatex -interaction=nonstopmode -halt-on-error coop-writing.ins
@@ -4605,7 +4606,7 @@ A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A alpha.3 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Esta versão candidata inclui ambientes editoriais de vários parágrafos e um guia para migrar sugestões antigas que usam `\endgraf`. A matriz de regressão passou nas 1.212 configurações de compilação com a implementação dos blocos. A alpha.3 anterior também passou por 65.616 execuções da política de opções. O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -4620,9 +4621,13 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmept>
 %<*release>
 %<<CWRELEASEEND
-# v2.0-alpha.3
+# v2.0.0-rc.1
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
+
+Multi-paragraph blocks support editorial comments, insertions, removals and replacements. Tracked variants share the same identifiers and decisions as the inline commands. Section 16 of the manual explains how to migrate an inline suggestion that uses `\endgraf` to blocks with blank lines between paragraphs.
+
+This release candidate keeps the existing limitations for citations in inline editorial markup. Citations in inline comments may trigger a Hyperref PDF-string warning when the package creates editorial bookmarks. Citations in highlighted or struck text can also encounter restrictions in the markup packages. See the manual for the block interfaces.
 
 Editorial lists now persist in the document's normal `.aux` files. No `.aaa`, `.ccc` or `.ccr` files are created or read. Existing list commands, counters, numbering, page references and hyperlinks are retained, with per-include auxiliary records supporting `\includeonly`. Repeated list commands consistently read the previous-run snapshot.
 
@@ -4630,7 +4635,7 @@ Old dedicated list files are left untouched and may be removed manually. Run one
 
 The documented source includes TikZ architecture diagrams, an executable XYZ operation-registration example, implemented maintenance invariants and explicitly proposed future simplifications.
 
-This alpha retains the frozen feature scope. Validation and current limitations are recorded under `tests/v2/validation/`.
+Validation and current limitations are recorded under `tests/v2/validation/`.
 %CWRELEASEEND
 %</release>
 %<*history>
@@ -4638,6 +4643,10 @@ This alpha retains the frozen feature scope. Validation and current limitations 
 # coop-writing: version history
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
+
+## v2.0.0-rc.1 - 2026-11-29
+
+Add multi-paragraph editorial environments, including tracked operations, and document migration from legacy paragraph breaks in inline suggestions. Continue testing the 2.0 workflow with this release candidate.
 
 ## v2.0-alpha.3 - 2026-11-29
 
@@ -4831,7 +4840,7 @@ The canonical implementation history remains in `coop-writing.dtx`. This file is
 %</history>
 %<*roadmap>
 %<<CWROADMAPEND
-# Version 2.0: implementation complete, alpha regression delivered
+# Version 2.0 release candidate
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -4844,7 +4853,7 @@ The identified lifecycle, operation registry, localized presentation and aliases
 - Implementation: delivered on `development/2.0`; alpha.3 consolidates traditional lists in normal auxiliary files with no dedicated list streams.
 - Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.3; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
-- Alpha: intended for user testing; no stable-release equivalence claim.
+- Release candidate: available for user testing before the stable release.
 - Historical stable/CTAN directories: preserved.
 
 ## Completed release validation
@@ -4857,7 +4866,7 @@ The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fo
 
 The unchanged pinned CoppeTeX maximal example still fails in both no-package controls with `Unknown logo LATEX`; candidate integration cannot be inferred from those failures. Upstream sources remain untouched. Format rollback is not a test of an original 2020 dependency stack. Editorial commands belong in body text beside headings/captions, rather than in repeatedly evaluated moving arguments. Arbitrary TeX input and a separate rendered PDF for every possible option/package combination are not promised. These are explicit boundaries, not undisclosed release tasks.
 
-## Known alpha limits
+## Known limits
 
 Common strike-through and highlight wrappers are stripped safely from editorial bookmarks. Custom formatting can still need PDF-string definitions or `nopdfbookmarks`. The complete `rascunho` draft environment is now tested in all principal modes. Strict submission checking does not track historical annotations without identifiers. These limits are documented explicitly rather than presented as validated behavior.
 
