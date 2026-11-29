@@ -5,17 +5,19 @@
 
 ## Frozen scope delivered
 
-The identified lifecycle, operation registry, localized presentation and aliases, dynamic Babel/Polyglossia integration, deferred state, replies/tasks/metadata, filtered reports, submission verification, explicit CSV export and contributor lists are implemented. The complete current documentation and examples are maintained in the canonical DTX and extracted locally.
+The identified lifecycle, operation registry, localized presentation and aliases, dynamic Babel/Polyglossia integration, deferred state, replies/tasks/metadata, filtered reports, submission verification, explicit CSV export and contributor lists are implemented. The complete current documentation and examples are maintained in the canonical DTX and extracted locally. Traditional numbered lists persist in normal main/chapter auxiliary files, without dedicated aaa/ccc/ccr streams.
 
 ## Current release gates
 
-- Implementation: delivered on `development/2.0`.
-- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.2; documentation has separate Biber build records.
+- Implementation: delivered on `development/2.0`; alpha.3 consolidates traditional lists in normal auxiliary files with no dedicated list streams.
+- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.3; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
 ## Completed release validation
+
+Alpha.3 adds 84 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
 
 The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
 

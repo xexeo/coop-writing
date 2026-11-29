@@ -1,5 +1,5 @@
 
-# coop-writing v2.0-alpha.2
+# coop-writing v2.0-alpha.3
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -44,13 +44,13 @@ O build padrão usa LuaLaTeX, `biblatex`/Biber e MakeIndex. O modo explícito `-
 
 ## Contratos importantes
 
-Os estados e metadados usam identificadores canônicos em inglês. `deferred` permanece pendente e conserva o texto original de sugestões nos três modos limpos. `owner` identifica o criador pelo prefixo; `assignee` identifica a atribuição. `\cwstrictsubmission` verifica entidades identificadas no modo `submit`, sem inferir resolução de comentários históricos sem ID. A exportação requer `\cwenableexport` e `\cwexport`, é suprimida nos modos limpos e não apaga arquivos de compilações anteriores.
+Os estados e metadados usam identificadores canônicos em inglês. `deferred` permanece pendente e conserva o texto original de sugestões nos três modos limpos. `owner` identifica o criador pelo prefixo; `assignee` identifica a atribuição. `\cwstrictsubmission` verifica entidades identificadas no modo `submit`, sem inferir resolução de comentários históricos sem ID. As listas numeradas usam os arquivos `.aux` normais do documento e dos capítulos; não criam nem leem `.aaa`, `.ccc` ou `.ccr`. Arquivos antigos permanecem intactos. Após atualizar, recompile todos os capítulos antes de usar `\includeonly`. A exportação requer `\cwenableexport` e `\cwexport`, é suprimida nos modos limpos e não apaga arquivos de compilações anteriores.
 
 A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage` força um idioma de apresentação, `\cwautolanguage` restaura a seleção automática e `\cwloadaliases{portuguese}` ativa aliases adicionais sem traduzir os dados dos usuários.
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A alpha.2 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Versão alpha para testes, sem declaração de estabilidade. A alpha.3 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 

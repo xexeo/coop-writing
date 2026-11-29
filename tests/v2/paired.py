@@ -54,7 +54,7 @@ EXPECTED = {
     53: ['Meeting material.'], 54: ['First.', 'Fifth.'],
     55: ['Methods', 'Use metres throughout.'], 56: ['Footnote only.', 'Visible again.'],
     57: ['List of Comments', 'List of Subjects', 'List of Citation Needs'],
-    58: ['Short: v2.0-alpha.2.'], 59: ['Section 1 starts on', 'Clarify the sampling procedure.'],
+    58: ['Short: '+re.search(rb'\\def\\cw@version\{([^}]+)\}', f.CANDIDATE)[1].decode()+'.'], 59: ['Section 1 starts on', 'Clarify the sampling procedure.'],
 }
 
 

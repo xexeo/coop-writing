@@ -3,6 +3,10 @@
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
+## v2.0-alpha.3 - 2026-11-29
+
+Consolidate traditional editorial-list persistence in normal main/chapter auxiliary files. Preserve all public list commands and formatting, delayed page resolution and hyperlink destinations. Cache initial auxiliary replay once, support lists before/after content and repeated rendering, and retain omitted-chapter entries through includeonly. No dedicated aaa/ccc/ccr files are created or read; old files remain untouched. Add regressions for list persistence, package removal, migrations, partial compilation and ordinary document lists.
+
 ## v2.0-alpha.2 - 2026-11-28
 
 Added a general-to-specific introduction to cooperative academic writing, publication and anonymous references, with peer, supervisory, author--reviewer and interdisciplinary arrangements. Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures. The 29 November follow-up completes paired source/result lessons, fixes references in highlighted selections and the French presentation example, and adds publisher, processed-bibliography, minimum-format rollback and privacy checks.

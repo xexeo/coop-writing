@@ -9,8 +9,8 @@
 %% Copyright (C) 2024--2026 by Geraldo Xexéo (xexeo@cos.ufrj.br).
 %% Distributed under the MIT License.
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\def\cw@version{v2.0-alpha.2}
-\ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
+\def\cw@version{v2.0-alpha.3}
+\ProvidesPackage{coop-writing}[2026/11/29 \cw@version dtx version of coop-writing]
 \newcommand{\coopwritingversion}{\cw@version}%
 \newcommand{\printcoopwritingversion}{coop-writing v. \coopwritingversion}%
 %%
@@ -139,13 +139,37 @@
 \else%
 \RequirePackage{verbatim}%
 \fi%
-%% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
-\newcommand{\cw@addlistentry}[3]{%
-  \if@cwmemoirdefense
-    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}#3}%
-  \else
-    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}{#3}}%
+\let\cw@list@aaa\@empty
+\let\cw@list@ccc\@empty
+\let\cw@list@ccr\@empty
+\newif\ifcw@collectlists
+\cw@collectliststrue
+\newcommand{\cwauxlistentry}[2]{%
+  \ifcw@collectlists
+    \@ifundefined{cw@list@#1}{}{%
+      \expandafter\g@addto@macro\csname cw@list@#1\endcsname{#2}}%
   \fi
+}
+\AtBeginDocument{%
+  \global\cw@collectlistsfalse
+  \if@filesw
+    \immediate\write\@mainaux{\string\providecommand\string\cwauxlistentry[2]{}}%
+  \fi
+}
+\long\def\cw@listwrite#1#2{%
+  \protected@write\@auxout
+    {\let\label\@gobble\let\index\@gobble\let\glossary\@gobble}%
+    {\string\cwauxlistentry{#1}{#2}}%
+}
+\newcommand{\cw@addlistentry}[3]{%
+  \begingroup
+    \let\addtocontents\cw@listwrite
+    \if@cwmemoirdefense
+      \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}#3}%
+    \else
+      \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}{#3}}%
+    \fi
+  \endgroup
 }
 \newcommand{\cw@listnumberline}[1]{\hb@xt@\cw@cftnumwidth{#1\hfil}}%
 \newcommand{\cw@newlist}[3]{%
@@ -158,8 +182,9 @@
   \expandafter\newcommand\csname listof#1\endcsname{%
     \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
     \begingroup
-      \let\numberline\cw@listnumberline%
-      \@starttoc{#2}%
+      \let\numberline\cw@listnumberline
+      \csname cw@list@#2\endcsname
+      \@nobreakfalse
     \endgroup}%
 }
 \ifednotebookmarks

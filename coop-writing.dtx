@@ -10,8 +10,8 @@
 %
 %\iffalse
 %<package>\NeedsTeXFormat{LaTeX2e}[2020/10/01]
-%<package>\def\cw@version{v2.0-alpha.2}
-%<package>\ProvidesPackage{coop-writing}[2026/11/28 \cw@version dtx version of coop-writing]
+%<package>\def\cw@version{v2.0-alpha.3}
+%<package>\ProvidesPackage{coop-writing}[2026/11/29 \cw@version dtx version of coop-writing]
 %<*driver>
 \documentclass[a4paper]{ltxdoc}
 \usepackage{iftex}
@@ -69,7 +69,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{2629}
+% \CheckSum{2685}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -89,6 +89,7 @@
 %
 % \changes{v2.0-alpha.1}{2026/11/28}{Complete identified editorial workflow and single-source user/implementation documentation.}
 % \changes{v2.0-alpha.2}{2026/11/28}{Regression fixes for formatted bookmarks, draft aliases, scoped aliases, duplicate entities and invalid dates.}
+% \changes{v2.0-alpha.3}{2026/11/29}{Consolidate editorial lists in normal auxiliary files without dedicated list streams.}
 % \changes{v2.0-alpha.2}{2026/11/29}{Complete paired command lessons, validate publisher classes and real bibliography pipelines, and support ordinary references in highlighted selections.}
 % \changes{v1.0}{2021/05/29}{First version}
 % \changes{v1.1}{2021/05/30}{You can put an additional symbol before the comment superscript number}
@@ -1032,11 +1033,16 @@
 % After Bob resolves it the final open list has no rows.
 % The owner remains \texttt{alice} and the assignee remains \texttt{bob}.
 %
-% \subsection{Historical auxiliary lists}
+% \subsection{Traditional lists in the normal auxiliary files}
 % \verb|\listofcomments|, \verb|\listofcitationneeds| and \verb|\listofsubjects| are the traditional numbered lists of rendered annotations.
-% They read \texttt{.ccc}, \texttt{.ccr} and \texttt{.aaa} files, normally need another compilation, and do not apply lifecycle filters.
+% They read the previous compilation's snapshot from the document's normal \texttt{.aux} files, normally need another compilation, and do not apply lifecycle filters.
+% The package creates no separate \texttt{.aaa}, \texttt{.ccc} or \texttt{.ccr} files; existing files with those extensions are ignored and left untouched.
+% List commands can appear before or after the annotated text, and repeated invocations display the same previous-run snapshot.
+% Each included chapter stores its entries in its own normal auxiliary file, so partial compilation retains records for omitted chapters.
+% After upgrading from an older package version, perform one full compilation sequence before resuming partial builds, so all chapter auxiliary files use the new format.
 % By contrast, \verb|\cwlist| and \verb|\cwreport| operate on identified entities in memory and do not expose full comment content.
 % The package's private list definitions preserve class-owned tables of contents, lists of figures and lists of tables.
+% Ordinary LaTeX or latexmk recompilation settles the snapshot and its page references; no separate indexer or custom latexmk dependency is required.
 % \begin{verbatim}
 % \alice{Verify the denominator.}
 % The estimate agrees with earlier studies.\pleasecite[Find the study.]
@@ -1535,7 +1541,7 @@
 % \begin{verbatim}
 % Short: \coopwritingversion. Full: \printcoopwritingversion.
 % \end{verbatim}
-% \CWExampleResult This release prints \enquote{Short: v2.0-alpha.2. Full: coop-writing v. v2.0-alpha.2.}
+% \CWExampleResult This release prints \enquote{Short: \coopwritingversion. Full: coop-writing v. \coopwritingversion.}
 % The additional \texttt{v.} in the full form is part of the package's output.
 %
 % \subsection{Selections and document structure}
@@ -1565,10 +1571,11 @@
 % Editorial bookmarks discard common highlight and strike-through wrappers while retaining their text.
 % Arbitrary custom formatting commands may still require document-specific PDF-string definitions or the \texttt{nopdfbookmarks} option.
 % Complex highlighted passages remain subject to \texttt{soul}/\texttt{ulem} restrictions, and their successful use cannot be inferred from simple-text examples.
-% Traditional annotation files and editing bookmarks contain editorial content.
-% A clean build suppresses new editorial output but preserves preexisting list files and CSV exports; use a fresh output directory for anonymous distribution and distribute the intended PDF separately from source and diagnostic artifacts.
+% Normal auxiliary files now contain traditional editorial-list text, and editing bookmarks also contain editorial content.
+% A clean build suppresses new editorial records but preserves preexisting auxiliary files under \texttt{nofiles}, old dedicated list files and CSV exports.
+% Use a fresh output directory with auxiliary writes enabled for anonymous distribution and distribute the intended PDF separately from source and diagnostic artifacts.
 %
-% Alpha.2 validation passed all 1,212 standard configurations on the same package bytes, covering seven classes, three engines, editorial policies, package orders and no-package transparency controls.
+% Alpha.3 validation passed all 1,212 standard configurations on the same package bytes, covering seven classes, three engines, editorial policies, package orders and no-package transparency controls.
 % A separate policy test exercised all 32,768 canonical option sets and 40 explicit dependency-loading cases in both option orders, for 65,616 successful executions of the actual option-processing code.
 % That count measures option-policy coverage rather than a separate rendered PDF for every set; the standard matrix provides the broader rendering checks.
 % In addition, 94 focused checks cover lifecycle services, selected compatibility contracts and reproductions of the corrected alpha defects.
@@ -1834,26 +1841,51 @@
 %    \end{macrocode}
 % \subsection{Private editorial lists}
 % \label{impl:lists}
-% Editorial lists use dedicated auxiliary-file extensions rather than
-% modifying the document's table of contents or lists of figures and
-% tables. Each list has a counter, an entry writer, a formatting command,
-% and a reader. The factory constructs these from the counter name,
-% extension, and displayed title.
-% Counters reset at sections in classes without chapters and at chapters
-% otherwise. Reading a list locally changes number-line formatting,
-% so the change does not persist into class-owned lists.
-% The auxiliary files carry information between compilation passes;
-% a subsequent pass is needed to display newly written entries.
-% The existing counter names and extensions remain part of the
-% compatibility surface. They are not yet a fully private namespace.
+% Editorial lists retain their public counters, entry formatting and commands,
+% while their previous-run snapshots are stored in the document's normal auxiliary
+% files. No separate aaa, ccc or ccr stream is opened. The old extension strings
+% are only internal list selectors, not filenames.
+% The class or hyperref still constructs each contentsline, including its page
+% and destination. Only addtocontents is replaced locally during that call, so
+% unrelated tables of contents and lists retain their own writers.
+% A delayed protected write uses the active auxiliary stream, preserving shipout
+% page numbers and per-include records. Initial auxiliary replay fills immutable
+% per-list snapshots; later auxiliary replays cannot append duplicate entries.
+% Lists at either end of the manuscript and repeated list commands read the same
+% snapshot. The normal auxiliary fallback makes old records harmless when the
+% package is removed. Existing dedicated files are neither read nor overwritten.
 %    \begin{macrocode}
-%% Private editorial lists: never redefine class-owned TOC or lists (issue #71).
-\newcommand{\cw@addlistentry}[3]{%
-  \if@cwmemoirdefense
-    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}#3}%
-  \else
-    \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}{#3}}%
+\let\cw@list@aaa\@empty
+\let\cw@list@ccc\@empty
+\let\cw@list@ccr\@empty
+\newif\ifcw@collectlists
+\cw@collectliststrue
+\newcommand{\cwauxlistentry}[2]{%
+  \ifcw@collectlists
+    \@ifundefined{cw@list@#1}{}{%
+      \expandafter\g@addto@macro\csname cw@list@#1\endcsname{#2}}%
   \fi
+}
+\AtBeginDocument{%
+  \global\cw@collectlistsfalse
+  \if@filesw
+    \immediate\write\@mainaux{\string\providecommand\string\cwauxlistentry[2]{}}%
+  \fi
+}
+\long\def\cw@listwrite#1#2{%
+  \protected@write\@auxout
+    {\let\label\@gobble\let\index\@gobble\let\glossary\@gobble}%
+    {\string\cwauxlistentry{#1}{#2}}%
+}
+\newcommand{\cw@addlistentry}[3]{%
+  \begingroup
+    \let\addtocontents\cw@listwrite
+    \if@cwmemoirdefense
+      \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}#3}%
+    \else
+      \addcontentsline{#1}{#2}{\protect\numberline{\csname the#2\endcsname}{#3}}%
+    \fi
+  \endgroup
 }
 \newcommand{\cw@listnumberline}[1]{\hb@xt@\cw@cftnumwidth{#1\hfil}}%
 \newcommand{\cw@newlist}[3]{%
@@ -1866,8 +1898,9 @@
   \expandafter\newcommand\csname listof#1\endcsname{%
     \@ifundefined{chapter}{\section*{#3}}{\chapter*{#3}}%
     \begingroup
-      \let\numberline\cw@listnumberline%
-      \@starttoc{#2}%
+      \let\numberline\cw@listnumberline
+      \csname cw@list@#2\endcsname
+      \@nobreakfalse
     \endgroup}%
 }
 %    \end{macrocode}
@@ -2746,9 +2779,10 @@
 %
 % \subsection{Decision persistence}\label{impl:persistence}
 % Rendering first honors a current-run decision, then a compatible previous snapshot, and finally the declared initial state.
-% The next snapshot is rebuilt from current decisions for known targets, rather than merged into an old cache.
+% The next decision snapshot is rebuilt from current decisions for known targets, rather than merged into an old cache.
 % This replacement algorithm removes deleted decisions after another pass and excludes unresolved forward references.
-% Only hashed identifiers and canonical states are written; actor names, reasons and source text remain in memory.
+% This decision protocol writes only hashed identifiers and canonical states; actor names, reasons and source text are not serialized by that protocol.
+% The separate traditional-list protocol does write rendered editorial text into the same normal auxiliary files; see Section~\ref{impl:lists}.
 % With auxiliary writes disabled, backward propagation is unavailable and the rerun diagnostic can persist.
 % Section~\ref{guide:states} explains the distinction between current state and rendering state.
 %    \begin{macrocode}
@@ -3889,7 +3923,7 @@ message/unknown-todo={Opção~de~tarefa~desconhecida;~usando~o~estilo~padrão}}
 % \iffalse
 %<*readmeen>
 %<<CWREADMEENEND
-# coop-writing v2.0-alpha.2
+# coop-writing v2.0-alpha.3
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -3934,13 +3968,13 @@ The default build uses LuaLaTeX, `biblatex`/Biber and MakeIndex. Explicit `--bib
 
 ## Important contracts
 
-States and metadata use canonical English identifiers. `deferred` remains pending and retains the original suggestion text in all three clean modes. `owner` is the creator prefix; `assignee` identifies assignment. `\cwstrictsubmission` checks identified entities in `submit`, without inferring resolution of historical unnumbered comments. Export requires `\cwenableexport` and `\cwexport`, is suppressed in clean modes and does not delete files from previous compilations.
+States and metadata use canonical English identifiers. `deferred` remains pending and retains the original suggestion text in all three clean modes. `owner` is the creator prefix; `assignee` identifies assignment. `\cwstrictsubmission` checks identified entities in `submit`, without inferring resolution of historical unnumbered comments. Traditional numbered lists persist in normal main/chapter `.aux` files; no `.aaa`, `.ccc` or `.ccr` files are created or read. Old dedicated files remain untouched. Rebuild all chapters once after upgrading before using `\includeonly`. Export requires `\cwenableexport` and `\cwexport`, is suppressed in clean modes and does not delete files from previous compilations.
 
 Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` selects an explicit presentation language, `\cwautolanguage` restores automatic selection and `\cwloadaliases{portuguese}` enables extra aliases without translating user data.
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This alpha is intended for testing, with no stability claim. Alpha.3 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -3955,7 +3989,7 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmeen>
 %<*readmept>
 %<<CWREADMEPTEND
-# coop-writing v2.0-alpha.2
+# coop-writing v2.0-alpha.3
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -4000,13 +4034,13 @@ O build padrão usa LuaLaTeX, `biblatex`/Biber e MakeIndex. O modo explícito `-
 
 ## Contratos importantes
 
-Os estados e metadados usam identificadores canônicos em inglês. `deferred` permanece pendente e conserva o texto original de sugestões nos três modos limpos. `owner` identifica o criador pelo prefixo; `assignee` identifica a atribuição. `\cwstrictsubmission` verifica entidades identificadas no modo `submit`, sem inferir resolução de comentários históricos sem ID. A exportação requer `\cwenableexport` e `\cwexport`, é suprimida nos modos limpos e não apaga arquivos de compilações anteriores.
+Os estados e metadados usam identificadores canônicos em inglês. `deferred` permanece pendente e conserva o texto original de sugestões nos três modos limpos. `owner` identifica o criador pelo prefixo; `assignee` identifica a atribuição. `\cwstrictsubmission` verifica entidades identificadas no modo `submit`, sem inferir resolução de comentários históricos sem ID. As listas numeradas usam os arquivos `.aux` normais do documento e dos capítulos; não criam nem leem `.aaa`, `.ccc` ou `.ccr`. Arquivos antigos permanecem intactos. Após atualizar, recompile todos os capítulos antes de usar `\includeonly`. A exportação requer `\cwenableexport` e `\cwexport`, é suprimida nos modos limpos e não apaga arquivos de compilações anteriores.
 
 A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage` força um idioma de apresentação, `\cwautolanguage` restaura a seleção automática e `\cwloadaliases{portuguese}` ativa aliases adicionais sem traduzir os dados dos usuários.
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A alpha.2 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Versão alpha para testes, sem declaração de estabilidade. A alpha.3 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -4021,25 +4055,15 @@ MIT License. Copyright (c) 2024-2026 Geraldo Xexéo.
 %</readmept>
 %<*release>
 %<<CWRELEASEEND
-# v2.0-alpha.2
+# v2.0-alpha.3
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
-Regression update to alpha.1. The frozen feature scope is unchanged.
+Editorial lists now persist in the document's normal `.aux` files. No `.aaa`, `.ccc` or `.ccr` files are created or read. Existing list commands, counters, numbering, page references and hyperlinks are retained, with per-include auxiliary records supporting `\includeonly`. Repeated list commands consistently read the previous-run snapshot.
 
-- Preserve the surrounding paragraph when inserting inline editorial footnotes.
-- Strip common strike-through/highlight wrappers from editorial PDF bookmarks without changing visible annotation bodies or document-owned hyperref settings.
-- Install a complete `rascunho` draft environment, including its closing command and clean-mode suppression.
-- Keep alias activation scoped with its generated commands, preventing dangling aliases after local operation declarations end.
-- Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
-- Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
-- Add targeted reproductions and a broader candidate compilation/output-contract runner.
-- Expand the manual into a guided narrative with paired verbatim/result lessons, four workflow/state diagrams and executable tutorial/state-contract checks.
-- Preserve document-owned soul configuration while supporting ordinary references inside highlighted selections; explicitly select the presentation language in the French alias lesson.
-- Add processed bibliography, publisher-class, minimum-format rollback and PDF/auxiliary privacy checks, plus compilation of every LaTeX teaching example.
-- Validate native LuaLaTeX/Biber documentation, all 1,212 standard configurations and 65,616 option-policy cases; distinguish upstream CoppeTeX control failure from candidate regression.
+Old dedicated list files are left untouched and may be removed manually. Run one full build after upgrading before using `\includeonly`, so every included chapter receives the new auxiliary records. Texts of rendered editorial notes now live in `.aux`, which remains an internal build artifact and is not an anonymous deliverable. Clean modes suppress new editorial list records. CSV export remains optional and unchanged.
 
-The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.
+This alpha retains the frozen feature scope. Validation and current limitations are recorded under `tests/v2/validation/`.
 %CWRELEASEEND
 %</release>
 %<*history>
@@ -4047,6 +4071,10 @@ The DTX remains the unique source for runtime implementation and current documen
 # coop-writing: version history
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
+
+## v2.0-alpha.3 - 2026-11-29
+
+Consolidate traditional editorial-list persistence in normal main/chapter auxiliary files. Preserve all public list commands and formatting, delayed page resolution and hyperlink destinations. Cache initial auxiliary replay once, support lists before/after content and repeated rendering, and retain omitted-chapter entries through includeonly. No dedicated aaa/ccc/ccr files are created or read; old files remain untouched. Add regressions for list persistence, package removal, migrations, partial compilation and ordinary document lists.
 
 ## v2.0-alpha.2 - 2026-11-28
 
@@ -4242,17 +4270,19 @@ The canonical implementation history remains in `coop-writing.dtx`. This file is
 
 ## Frozen scope delivered
 
-The identified lifecycle, operation registry, localized presentation and aliases, dynamic Babel/Polyglossia integration, deferred state, replies/tasks/metadata, filtered reports, submission verification, explicit CSV export and contributor lists are implemented. The complete current documentation and examples are maintained in the canonical DTX and extracted locally.
+The identified lifecycle, operation registry, localized presentation and aliases, dynamic Babel/Polyglossia integration, deferred state, replies/tasks/metadata, filtered reports, submission verification, explicit CSV export and contributor lists are implemented. The complete current documentation and examples are maintained in the canonical DTX and extracted locally. Traditional numbered lists persist in normal main/chapter auxiliary files, without dedicated aaa/ccc/ccr streams.
 
 ## Current release gates
 
-- Implementation: delivered on `development/2.0`.
-- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.2; documentation has separate Biber build records.
+- Implementation: delivered on `development/2.0`; alpha.3 consolidates traditional lists in normal auxiliary files with no dedicated list streams.
+- Validation: 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions passed on alpha.3; documentation has separate Biber build records.
 - Documentation: full user and implementation manual, bilingual references/examples and supporting documents generated from the DTX.
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
 ## Completed release validation
+
+Alpha.3 adds 84 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
 
 The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
 
@@ -4304,6 +4334,7 @@ python tests/v2/options.py --output cw-test-runs/options
 python tests/v2/manual.py --output cw-test-runs/manual-examples
 python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
+python tests/v2/lists.py --output cw-test-runs/lists
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -4328,6 +4359,12 @@ The pinned baseline is v1.9.1 at `f492a99dd7e8e0f651e45ec58cfabf444f1611b5`; the
 Use `--list`, `--limit`, `--offset`, `--jobs`, `--timeout`, `--time-budget` and `--log-dir` to inspect, batch and bound runs. Nonexhaustive profiles default to a 120-second scheduling budget checked between batches; active work can exceed it. Exit 2 denotes incomplete work without detected findings; exit 1 denotes findings, even in an incomplete run. Missing packages/classes/engines are not passes. Differences in extracted text, auxiliary files, warnings or page count require interpretation and are not pixel-level validation.
 
 Each run writes metadata, snapshots, results and compressed logs below a unique `cw-test-runs/` directory. Preserve these records locally and do not commit sensitive editorial outputs. The separate [CoppeTeX suite](coppetex/README.md) reads an external checkout without changing its sources.
+
+## Auxiliary-list regression
+
+`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+
+The package no longer creates or reads `.aaa`, `.ccc` or `.ccr`. Main/chapter `.aux` files carry the previous-run list snapshot, including editorial text. Old dedicated files are left untouched; their ignore patterns and cleanup rules remain useful for existing workspaces. After upgrading, do a full build before using includeonly. No MakeIndex/Biber rule changes or new latexmk dependencies are needed.
 
 ## Extended release checks and explicit boundaries
 
@@ -4618,7 +4655,7 @@ Structured lists and reports are suppressed in clean modes.
 \end{verbatim}
 Queries print values even in clean modes.
 Rendering state may use a previous-run decision; current state does not use that cache.
-Historical \sig{\listofcomments}, \sig{\listofcitationneeds} and \sig{\listofsubjects} read auxiliary lists rather than lifecycle filters.
+Traditional \sig{\listofcomments}, \sig{\listofcitationneeds} and \sig{\listofsubjects} read the previous-run snapshot in normal .aux files, without separate aaa/ccc/ccr files or lifecycle filters.
 \section*{Checking and export}
 \begin{verbatim}
 \cwchecksubmission   % check the current registry
@@ -4839,7 +4876,7 @@ Listas estruturadas e relatórios são suprimidos nos modos limpos.
 \end{verbatim}
 Consultas imprimem seus valores mesmo em modos limpos.
 O estado de renderização pode usar a decisão da compilação anterior; o estado corrente não usa essa cache.
-Listas históricas \sig{\listofcomments}, \sig{\listofcitationneeds} e \sig{\listofsubjects} leem arquivos auxiliares e não aplicam filtros de ciclo editorial.
+Listas tradicionais \sig{\listofcomments}, \sig{\listofcitationneeds} e \sig{\listofsubjects} leem os registros da compilação anterior nos arquivos .aux normais, sem arquivos aaa/ccc/ccr separados nem filtros de ciclo editorial.
 \section*{Verificação e exportação}
 \begin{verbatim}
 \cwchecksubmission   % check the current registry

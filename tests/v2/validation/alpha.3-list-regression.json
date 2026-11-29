@@ -1,0 +1,352 @@
+{
+  "package_sha256": "df7f09e507ebdaf23b85f068fc4e4c05010568929b5ee14bd3de47db3d7bb585",
+  "baseline_ref": "0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9",
+  "baseline_sha256": "1796bfa42d9f811d1e5d7eaf7b699d8d3857ebc5239d91d2a50ddef022b5571e",
+  "counts": {
+    "pass": 84,
+    "fail": 0
+  },
+  "results": [
+    {
+      "name": "pdflatex-article-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-article-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-article-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-article-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-article-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-article-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-scrbook-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-lifecycle",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-latexmk",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-book-includeonly",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-memoir-includeonly",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-article-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-scrbook-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-lifecycle",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-latexmk",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-book-includeonly",
+      "status": "pass"
+    },
+    {
+      "name": "lualatex-memoir-includeonly",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-article-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-none-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-none-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-before-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-before-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-after-front",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-scrbook-after-back",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-lifecycle",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-latexmk",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-book-includeonly",
+      "status": "pass"
+    },
+    {
+      "name": "xelatex-memoir-includeonly",
+      "status": "pass"
+    }
+  ],
+  "date": "2026-11-29",
+  "source_sha256": "981a180e9c6ad7334faeceaf123ac865761a11721b605a2e7109f3397740ce9b",
+  "test_source_sha256": "fe142f5dfa9bf5736ba452a14284f83ca1705c345804b7f73c7299a9279cea12",
+  "version": "v2.0-alpha.3",
+  "scope": "Dedicated list streams removed; 84 bounded list regressions passed. Broader alpha.3 validation is recorded separately when completed."
+}

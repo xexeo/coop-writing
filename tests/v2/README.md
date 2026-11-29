@@ -32,6 +32,7 @@ python tests/v2/options.py --output cw-test-runs/options
 python tests/v2/manual.py --output cw-test-runs/manual-examples
 python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
+python tests/v2/lists.py --output cw-test-runs/lists
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -56,6 +57,12 @@ The pinned baseline is v1.9.1 at `f492a99dd7e8e0f651e45ec58cfabf444f1611b5`; the
 Use `--list`, `--limit`, `--offset`, `--jobs`, `--timeout`, `--time-budget` and `--log-dir` to inspect, batch and bound runs. Nonexhaustive profiles default to a 120-second scheduling budget checked between batches; active work can exceed it. Exit 2 denotes incomplete work without detected findings; exit 1 denotes findings, even in an incomplete run. Missing packages/classes/engines are not passes. Differences in extracted text, auxiliary files, warnings or page count require interpretation and are not pixel-level validation.
 
 Each run writes metadata, snapshots, results and compressed logs below a unique `cw-test-runs/` directory. Preserve these records locally and do not commit sensitive editorial outputs. The separate [CoppeTeX suite](coppetex/README.md) reads an external checkout without changing its sources.
+
+## Auxiliary-list regression
+
+`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+
+The package no longer creates or reads `.aaa`, `.ccc` or `.ccr`. Main/chapter `.aux` files carry the previous-run list snapshot, including editorial text. Old dedicated files are left untouched; their ignore patterns and cleanup rules remain useful for existing workspaces. After upgrading, do a full build before using includeonly. No MakeIndex/Biber rule changes or new latexmk dependencies are needed.
 
 ## Extended release checks and explicit boundaries
 
