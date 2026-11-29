@@ -296,7 +296,9 @@
 \newcommand{\cwsetanoncolor}[1]{\def\cw@editAnonColor{#1}}
 \cwsetanoncolor{blue}
 \newcommand{\cw@hll}[2]{%
-  {\sethlcolor{\corleve{#1}}\hl{#2}}%
+  {\SOUL@cmds\expandafter{\the\SOUL@cmds\\7\ref\\7\pageref}%
+   \@ifundefined{autoref}{}{\SOUL@cmds\expandafter{\the\SOUL@cmds\\7\autoref}}%
+   \sethlcolor{\corleve{#1}}\hl{#2}}%
 }%
 %% rótulo texto cor indicador
 \newcommand{\cw@cwnote}[4][]{%

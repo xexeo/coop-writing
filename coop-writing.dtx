@@ -48,11 +48,12 @@
   \samepage
   \renewcommand\MacroFont{\ttfamily\small}}
 \makeatletter
+\newcommand{\CWExampleResult}{\par\nopagebreak[4]\noindent\textit{Result.}\enspace\ignorespaces}
 \def\verbatim@font{\normalfont\ttfamily\footnotesize}
 \makeatother
 \title{\textsf{coop-writing} \coopwritingversion\\User Manual and Documented Implementation}
 \author{Geraldo Xexéo}
-\date{28 November 2026}
+\date{29 November 2026}
 \GetFileInfo{coop-writing.sty}
 \makeindex
 \MakeShortVerb{\|}
@@ -68,7 +69,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{2611}
+% \CheckSum{2629}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -88,6 +89,7 @@
 %
 % \changes{v2.0-alpha.1}{2026/11/28}{Complete identified editorial workflow and single-source user/implementation documentation.}
 % \changes{v2.0-alpha.2}{2026/11/28}{Regression fixes for formatted bookmarks, draft aliases, scoped aliases, duplicate entities and invalid dates.}
+% \changes{v2.0-alpha.2}{2026/11/29}{Complete paired command lessons, validate publisher classes and real bibliography pipelines, and support ordinary references in highlighted selections.}
 % \changes{v1.0}{2021/05/29}{First version}
 % \changes{v1.1}{2021/05/30}{You can put an additional symbol before the comment superscript number}
 % \changes{v1.1.1}{2021/05/30}{Fix some bugs, anonymization back on manual}
@@ -197,16 +199,17 @@
 %
 % The main examples use equal coauthors Alice and Bob, with Alice proposing a change and Bob reviewing it in that particular exchange.
 % The introduction and Section~\ref{guide:arrangements} also use Clara and Diego for supervision, Elena and Farid for author--reviewer interaction, and Grace, Hugo and Ines for an interdisciplinary team.
-% These roles describe the collaboration rather than fixed capabilities of their command families.
-% Their names and colors describe the example project; the prefixes \texttt{alice} and \texttt{bob} are the actual identifiers stored by the package.
-% A complete example includes its document class and document environment, whereas a body fragment explicitly assumes the contributor declarations introduced in the first example.
-% This distinction matters because contributor declarations create commands and should normally be placed in the preamble before those commands are used.
+% The prefixes \texttt{alice} and \texttt{bob} identify the contributors in the registry, while the full names appear beside their notes.
+% Each command lesson pairs a literal source example with a paragraph headed \emph{Result}.
+% Unless the example specifies another configuration, try a body fragment in a fresh English \texttt{editing} document with the Alice and Bob declarations from Section~\ref{guide:start}.
+% The result describes the settled output and identifies its location when the observable effect is a report entry, a log message or a generated file.
 %
 % \section{Installation and first use}\label{guide:start}
 % The package runs from the single generated file \texttt{coop-writing.sty}.
 % Place it beside the main document or in a directory searched by TeX, and keep the selected version with the project for reproducibility.
-% Sources use UTF-8; pdfLaTeX, LuaLaTeX, and XeLaTeX have focused validation, whereas exhaustive class and engine coverage remains pending.
-% The package declares a LaTeX kernel minimum of 2020/10/01; that exact minimum has not been validated, and a current distribution is recommended.
+% Sources use UTF-8; pdfLaTeX, LuaLaTeX, and XeLaTeX are exercised by the standard and extended validation matrices described in Section~\ref{guide:compatibility}.
+% The package declares a LaTeX kernel minimum of 2020/10/01.
+% The release tests exercise that date through \texttt{latexrelease} with contemporary dependencies; they do not claim compatibility with an unchanged 2020 distribution.
 %
 % \begin{verbatim}
 % \documentclass{article}
@@ -222,15 +225,9 @@
 % \cwreport[kind=task]
 % \end{document}
 % \end{verbatim}
-%
-% Compile again when the package requests another pass.
-% A decision written after an entity can affect its earlier rendering through the auxiliary decision snapshot, so a clean build can need three passes to settle decisions and ordinary references.
-% The source remains an editorial record even when the resulting PDF hides annotations.
-%
-% The example starts by creating a comment on a selected sentence, then proposes a replacement and records Bob's acceptance.
-% As a result, the accepted replacement uses the new wording even if the global mode would ordinarily preserve undecided text.
-% The task is a separate record: its assignee and deadline organize the work, but neither metadata field marks it as completed.
-% Since that task remains open, a strict submission compilation would still report pending work until a collaborator resolves it.
+% \CWExampleResult The manuscript displays \enquote{The selected sentence} with Alice's request in a footnote, followed by the accepted wording \enquote{new text}.
+% The report counts one task and lists \texttt{task01} as open, high priority, assigned to \texttt{bob} and due on \texttt{2026-12-15}.
+% Bob accepted the wording, while the separate analysis task still needs a decision before strict submission can succeed.
 %
 % A minimal compile command is shown below for LuaLaTeX; the same document can instead be compiled with pdfLaTeX or XeLaTeX.
 % Repeat the selected command until rerun diagnostics disappear, especially after adding, changing or removing a decision below its target.
@@ -240,6 +237,8 @@
 % lualatex -interaction=nonstopmode -halt-on-error manuscript.tex
 % lualatex -interaction=nonstopmode -halt-on-error manuscript.tex
 % \end{verbatim}
+% \CWExampleResult The first successful invocation creates \texttt{manuscript.pdf} and its auxiliary file.
+% After the later passes, the accepted wording already appears at the earlier proposal and the decision-rerun warning clears.
 %
 % \subsection{The documented source and generated files}\label{guide:generation}
 % \texttt{coop-writing.dtx} is the unique editable source for the package and its current documentation.
@@ -252,11 +251,16 @@
 % python tools/build-docs.py
 % python tools/build-docs.py --check-generated
 % \end{verbatim}
+% \CWExampleResult DocStrip extracts the package and its companion files.
+% The build produces the main manual, both quick references and both maximal-example PDFs, and the final command checks the generated text files byte for byte against a fresh extraction.
+% The normal build uses LuaLaTeX, Biber and MakeIndex in an isolated directory and copies the completed PDFs to the project root.
 %
-% The build script requires LuaLaTeX, Biber, MakeIndex, and the documentation packages declared by the driver.
-% It builds in an isolated directory, runs bibliography and both indices, resolves references, and copies only completed PDFs to the root.
-% When Biber is unavailable, the explicit \texttt{--bibtex} option selects the alternate \texttt{biblatex} backend and records that choice; the default remains Biber.
-% Its check mode extracts all generated text files into a temporary directory and compares their bytes with the working copies.
+% If the available bibliography processor is BibTeX, select that backend explicitly for the documentation build.
+% \begin{verbatim}
+% python tools/build-docs.py --bibtex
+% \end{verbatim}
+% \CWExampleResult The build still produces five PDFs.
+% Its build record identifies BibTeX as the bibliography backend, so the reader can distinguish this run from a default Biber build.
 % Section~\ref{impl:generation} describes the extraction boundaries.
 %
 % \section{Editorial policy and package options}\label{guide:modes}
@@ -313,6 +317,9 @@
 % % \usepackage[publish]{coop-writing}
 % % \usepackage[acceptingpublish]{coop-writing}
 % \end{verbatim}
+% \CWExampleResult With the active line, collaborators see their notes in the working PDF.
+% Choosing \texttt{submit} instead hides the notes and replaces protected identities, while both publication options produce an identified copy under their default settings.
+% The next example shows why the two publication options can produce different wording.
 %
 % A short replacement makes the distinction observable.
 % Assuming Alice has already been declared, the following body fragment shows both passages in editing mode, the original in ordinary publication, and the proposal in accepting publication.
@@ -328,6 +335,10 @@
 % % \bobreject[The original wording is supported.]{estimate01}
 % % \bobdefer{estimate01}
 % \end{verbatim}
+% \CWExampleResult With the decision lines commented out, the editing copy strikes through \enquote{The method always improves accuracy.} and displays the narrower claim beside it.
+% The default submission and publication copies retain the first sentence.
+% Accepting publication prints \enquote{The method improved accuracy in this experiment.} even though the record is still open.
+% Uncommenting Bob's acceptance selects that wording in all four modes after recompilation, whereas his rejection or deferral retains the original in a clean copy.
 %
 % \subsection{Complete option reference}
 % \begin{longtable}{@{}p{.30\linewidth}p{.62\linewidth}@{}}
@@ -367,29 +378,37 @@
 % % \usepackage[editing,nopdfbookmarks]{coop-writing}
 % % \usepackage[publish,comments]{coop-writing} % comments hidden
 % \end{verbatim}
+% \CWExampleResult The first configuration displays contributor comments.
+% The second displays the full editing markup and omits editorial PDF bookmarks.
+% With the third configuration the selected manuscript passage is visible on its own, even when its source carries a comment.
 %
 % \section{Contributors and comments}\label{sec:edcom}\label{sec:create}
 % \DescribeMacro{\cwnamedef}
-% Declare a contributor with \verb|\cwnamedef{prefix}{color}{display name}|.
-% The prefix identifies the contributor in filters, decisions and CSV data; a display name such as ``Alice Smith'' is presentation content rather than an identifier.
-% Use ASCII letters for public contributor prefixes, and declare families at the top level of the preamble.
-% The predefined families are \verb|\cwauthor| and \verb|\cweditor|.
+% Declare a contributor once in the preamble, using an ASCII-letter prefix for command names, a color for editorial markup and a display name for readers.
+% A project that needs only two generic roles can start with the built-in author and editor families.
+% \begin{verbatim}
+% \cwauthor[The data are public.]{Add the repository address.}
+% \cweditor{Check that the address is permanent.}
+% \end{verbatim}
+% \CWExampleResult The working copy retains \enquote{The data are public.} and attaches two numbered notes labeled \enquote{Author} and \enquote{Editor}.
+% The submission copy retains the sentence by itself.
 %
-% The declaration creates a family of related commands rather than a single comment macro.
-% For instance, Alice's ordinary comment command is \texttt{\string\alice}, and her identified comment command is \texttt{\string\alicer}; the final \texttt{r} introduces the identifier argument without changing the optional selected passage.
-% Use the ordinary form for a temporary margin observation, and use the identified form when the team needs replies, decisions, reports or submission verification.
-% Because the selected passage belongs to the manuscript, it remains visible when a comment is hidden; the editorial explanation itself disappears in clean output.
+% For named collaborators, the ordinary comment form suffices for a passing observation.
+% Give a comment an identifier when another contributor needs to reply to it or record a decision.
 % \begin{verbatim}
 % % Preamble:
 % \cwnamedef{alice}{red}{Alice Smith}
 % \cwnamedef{bob}{blue}{Bob Jones}
-% % Document body:
+% % Body:
 % \alice[The model uses a fixed threshold.]{Check this assumption.}
-% \alicer[The model uses a fixed threshold.]
+% \alicer[The threshold was calibrated.]
 %   {Provide the calibration procedure.}{threshold01}
 % \bobreply{threshold01}{The procedure is now in Section 3.}
 % \bobresolve{threshold01}
 % \end{verbatim}
+% \CWExampleResult The working copy prints both selected sentences and labels their footnotes \enquote{Alice Smith}.
+% Bob's reply is attributed to Bob Jones, and after recompilation the identified request is struck through.
+% The submission copy reads \enquote{The model uses a fixed threshold. The threshold was calibrated.}
 %
 % The following table uses \texttt{alice} as the declared prefix.
 % Bracketed arguments are optional and default to empty; argument order is preserved from the historical API.
@@ -415,32 +434,80 @@
 % \verb|\aliceassigned[filters]| & Entities assigned to Alice.\\\bottomrule
 % \end{longtable}
 %
+% Two crossed-out comments can look alike on the page while supporting different editorial work.
+% The final query and list in this example make that difference visible.
+% \begin{verbatim}
+% \alicex[The appendix is available.]{Check the link.}
+% \alicerx[The data are archived.]{Verify the deposit.}{deposit}
+% \cwlist[state=resolved]
+% \end{verbatim}
+% \CWExampleResult Both notes appear struck through in the editing copy.
+% The list contains one resolved comment, \texttt{deposit}, and a clean copy preserves both selected sentences.
+%
+% When a phrase is still being negotiated, an insertion, a removal and a replacement each describe a different change to the text.
+% For a quick comparison, try the three ordinary forms on separate sentences.
+% \begin{verbatim}
+% The sample was \alicesug[Specify the source]{locally }recruited.
+% The result was \alicerem[Remove the intensifier]{very }clear.
+% The interval was \aliceswap{wide}{narrow}.
+% \end{verbatim}
+% \CWExampleResult In ordinary publication the sentences read \enquote{The sample was recruited.}, \enquote{The result was very clear.} and \enquote{The interval was wide.}
+% Accepting publication instead reads \enquote{The sample was locally recruited.}, \enquote{The result was clear.} and \enquote{The interval was narrow.}
+%
+% An identifier lets the team decide each change separately, including changes that add or remove a whole phrase.
+% The historical replacement spellings \texttt{troca} and \texttt{trocar} follow the ordinary and identified replacement forms, respectively.
+% \begin{verbatim}
+% \bobaccept{scope}\bobreject[Keep the qualifier.]{qualifier}
+% \bobaccept{units}
+% The estimate covers \alicesugr{rural }{scope}schools.
+% It is \aliceremr{approximately }{qualifier}ten
+% \alicetrocar{miles}{kilometres}{units}.
+% The route is \alicetroca{short}{brief}.
+% \end{verbatim}
+% \CWExampleResult Ordinary publication reads \enquote{The estimate covers rural schools. It is approximately ten kilometres. The route is short.}
+% The first three choices record Bob's decisions.
+% The final replacement has no identifier and therefore follows the selected publication mode.
+%
+% Give a reminder an identifier when its completion should count toward submission.
+% \begin{verbatim}
+% \alicetask{Check the spelling.}
+% \alicetaskr{Deposit the data.}{archive}
+% \cwreport[kind=task]
+% \end{verbatim}
+% \CWExampleResult The working copy shows two task notes.
+% Its report counts one open task, \texttt{archive}, which is the reminder the team can assign and resolve.
+%
 % \DescribeMacro{\cwsetcommwarn}
-% \verb|\cwsetcommwarn{symbol}| changes the symbol before comment superscripts; an empty value restores the ordinary mark.
-% Comments use separate counters and optional margin marks; editorial list entries and bookmarks can contain their text while editing.
-% Keep markup selections short and simple because \texttt{soul}, footnotes and margin paragraphs impose their own restrictions on nested macros, mathematics and moving arguments.
+% Use a short warning symbol to draw attention to the next comment marks.
+% An empty setting restores the ordinary mark, so a team can flag a passage and then resume normal numbering.
+% \begin{verbatim}
+% \cwsetcommwarn{!}
+% \alice[First estimate]{Check the denominator.}
+% \cwsetcommwarn{}
+% \alice[Second estimate]{Confirm the interval.}
+% \end{verbatim}
+% \CWExampleResult If these are the first editorial notes, the editing copy reads \enquote{First estimate!\textsuperscript{1} Second estimate\textsuperscript{2}}.
+% The exclamation mark sits on the baseline and the number remains superscript.
+% The footnotes contain \enquote{Check the denominator.} and \enquote{Confirm the interval.}
+% The submission copy retains the two selected phrases.
 %
 % \subsection{Categories}\label{guide:commenttypes}
 % \DescribeMacro{\cwdefinecommenttype}
-% \verb|\cwdefinecommenttype{suffix}{display prefix}| adds ordinary and identified comment operations to all existing and subsequent contributors.
-% For example, \verb|\cwdefinecommenttype{evidence}{Evidence needed}| creates \verb|\aliceevidence[selection]{text}| and \verb|\aliceevidencer[selection]{text}{id}|.
-% The identified form sets the entity category to \texttt{evidence} when no category has already been supplied.
-% Translate its prefix with \texttt{category/evidence} and its two command suffixes with \texttt{suffix/evidence} and \texttt{suffix/evidencer}.
-% The category declaration is the final display fallback after the selected and English translations.
-% Section~\ref{impl:commenttypes} explains category installation through the operation registry.
-%
-% A category is especially useful when similar review requests recur throughout a long manuscript.
-% Defining an evidence category once gives the team a recognizable command and makes identified evidence requests available to a category-filtered report.
-% The following example separates that reusable preamble declaration from the actual body request; the final report then lists evidence work without collecting unrelated comments.
-% The category names remain canonical values even when their displayed prefixes are translated.
+% Define a category once in the preamble when the same kind of request recurs.
+% The suffix supplies new commands to existing and future contributors, and its display prefix tells readers why the note was raised.
+% Use the identified form for requests that belong in a filtered report.
 % \begin{verbatim}
 % % Preamble, before the document body:
 % \cwdefinecommenttype{evidence}{Evidence needed}
 % % Body, after declaring the contributor families:
+% \aliceevidence[The sample is representative.]{Which population?}
 % \aliceevidencer[The effect generalizes to other tasks.]
 %   {Add an independent replication.}{replication01}
 % \cwreport[category=evidence,state=open]
 % \end{verbatim}
+% \CWExampleResult The working copy shows two notes prefixed \enquote{Evidence needed}.
+% Only the second has an identifier, so the report counts one open comment and lists \texttt{replication01}.
+% The stored category is \texttt{evidence} even if the display prefix is translated later using the settings in Section~\ref{guide:localization}.
 %
 % \clearpage
 % \section{Use scenarios}\label{guide:arrangements}
@@ -473,11 +540,9 @@
 % \cwreport[kind=suggestion]
 % \end{document}
 % \end{verbatim}
-%
-% After the required compilation passes, the accepted wording appears in every principal mode, while the editorial discussion remains available in the editing source.
-% A reply alone would leave the proposal open, so a team that has not reached agreement can defer it rather than entering acceptance prematurely.
-% If another dataset later changes the evidence, reopening the same identified proposal communicates renewed work without inventing a second identifier for the same question.
-% The scenario therefore supports agreement among peers while retaining a clear distinction between discussing a revision and deciding its disposition.
+% \CWExampleResult The settled manuscript reads \enquote{The method improved performance in the evaluated cases.}
+% The editing report counts one accepted suggestion, \texttt{peer08}, and the two replies preserve the question about unseen datasets and Alice's answer.
+% The reply exchange gives readers the reason for the qualification, while Bob's acceptance selects the wording.
 %
 % \subsection{Supervision: revising a thesis or dissertation}\label{scenario:supervision}
 %
@@ -493,21 +558,19 @@
 % \cwnamedef{clara}{blue}{Clara (supervisee)}
 % \cwnamedef{diego}{red}{Diego (supervisor)}
 % \begin{document}
-% \diegor[The results apply to all organizations.]
-%   {Explain the scope supported by this study.}{scope05}
+% \diegor{Explain the scope supported by this study.}{scope05}
 % \clarareply{scope05}{The sample contains small organizations.}
+% The results apply to
 % \claraswapr{all organizations}{the sampled small organizations}
-%   {wording05}
+%   {wording05}.
 % \diegoaccept{wording05}
 % \diegoresolve{scope05}
 % \cwreport
 % \end{document}
 % \end{verbatim}
-%
-% The accepted replacement now narrows the claim to the sampled organizations, and the resolved comment records that the particular scope question has been addressed.
-% For a subsequent supervisory meeting, Clara can print an editing copy and review remaining open or deferred items with Diego.
-% Before anonymous submission of a paper derived from the dissertation, or preparation of the final identified thesis copy, they can change the compilation mode without erasing that source-level discussion.
-% The institution's examination and submission requirements remain separate decisions, even when all tracked editorial items are complete.
+% \CWExampleResult The report counts two records, the resolved comment \texttt{scope05} and the accepted suggestion \texttt{wording05}.
+% The manuscript now reads \enquote{The results apply to the sampled small organizations.}
+% The two records let Clara and Diego distinguish the evidence they discussed from the wording that went into the dissertation.
 %
 % \subsection{Authors and reviewers: organizing a revision}\label{scenario:reviewers}
 %
@@ -534,11 +597,10 @@
 % \cwreport[category=peerreview]
 % \end{document}
 % \end{verbatim}
+% \CWExampleResult The filtered report counts one resolved comment, \texttt{external06}, and identifies its creator as \texttt{elena}.
+% Farid's internal review is also resolved but is outside that report's category.
+% The record shows that Elena addressed Reviewer 2's request and drafted a response.
 %
-% The report isolates the external-review category, which helps Elena organize a response by concern rather than by the order in which source files happen to be read.
-% Resolving the recorded request means that Elena has completed the team's response work; it does not assert that Reviewer 2, the handling editor or the venue has accepted the paper.
-% If the response requires a manuscript replacement, Elena can add an identified suggestion beside that passage and link its discussion to the review concern through meaningful identifier names and reply text.
-% A new review round may reopen a concern or introduce a distinct request, depending on whether the underlying question is the same.
 %
 % \subsection{Interdisciplinary teams: coordinating specialist work}\label{scenario:interdisciplinary}
 %
@@ -568,31 +630,26 @@
 % \cwreport
 % \end{document}
 % \end{verbatim}
-%
-% Here the two resolved tasks report completed checks, while the accepted suggestion records the resulting wording decision.
-% A task's creator remains Ines even when Grace or Hugo performs and resolves the work, so creator and assignee reports provide complementary views of the collaboration.
-% For a larger consortium, the same pattern can use categories such as analysis, domain, ethics or presentation to prepare focused review queues.
-% Those categories organize the source record; the package does not infer professional qualifications or enforce which specialist is entitled to close a task.
+% \CWExampleResult The first two lists contain \texttt{analysis07} for Grace and \texttt{domain07} for Hugo while those tasks are open.
+% At the end of the same document the report counts three records, two resolved tasks and one accepted suggestion.
+% The manuscript uses \enquote{an observed association}, and both tasks still have Ines as their creator.
 %
 % \subsection{Writing groups and language editing}\label{scenario:language-editing}
 % A writing group may contribute useful feedback without sharing authorship or responsibility for the underlying research.
 % For example, Farid can act as a language editor for Elena in a separate project, identifying ambiguity and proposing clearer wording while Elena checks whether the revision preserves the intended scientific claim.
 % The example below is a body fragment for that arrangement, assuming their contributor families have already been declared in its preamble.
-% The selected sentence remains manuscript text when a comment is hidden, while the wording proposal has its own identifier and acceptance decision.
+% Farid's question and the proposed wording have separate identifiers so that Elena can reply to the question and decide the revision independently.
 % \begin{verbatim}
-% \faridr[The intervention causes better outcomes.]
-%   {Does the design justify a causal statement?}{language09}
+% \faridr{Does the design justify a causal statement?}{language09}
 % \elenareply{language09}{The design supports association only.}
-% \faridswapr{causes better outcomes}
-%   {is associated with better outcomes}{wording09}
+% The intervention \faridswapr{causes better outcomes}
+%   {is associated with better outcomes}{wording09}.
 % \elenaaccept{wording09}
 % \elenaresolve{language09}
 % \end{verbatim}
-%
-% The exchange combines language review with a question about meaning, so accepting the clearer sentence remains the author's substantive decision.
-% In a writing group, other participants can likewise raise identified comments and provide replies without being presented as coauthors in the manuscript.
-% Contributor display names can state those project-specific roles, while acknowledgments and authorship are handled according to the team's actual agreements.
-% This separation makes the annotation layer useful beyond teams in which every reader has the same relationship to the final publication.
+% \CWExampleResult The manuscript reads \enquote{The intervention is associated with better outcomes.}
+% The editing notes preserve Elena's explanation about the study design, and the records show a resolved question and an accepted replacement.
+% That distinction matters in a writing group because a language editor can identify an ambiguity while the author remains responsible for the claim.
 %
 % \subsection{From the working copy to anonymous review and publication}\label{scenario:publication}
 % Across these arrangements, the publication cycle changes what the output should communicate while leaving editorial responsibilities with the team.
@@ -613,6 +670,9 @@
 % % Body:
 % The data were collected at \researchsite.
 % \end{verbatim}
+% \CWExampleResult The working copy reads \enquote{The data were collected at Example University.}
+% With the submission line active, it reads \enquote{The data were collected at the study site.}
+% The named site returns in ordinary publication.
 %
 % For a manuscript using \texttt{biblatex} with \texttt{natbib=true}, an identifying citation can also be protected when the venue's instructions call for an anonymous replacement.
 % The fragment below assumes a real \texttt{team2025} entry in the project's bibliography; it deliberately keeps the canonical key in the source so that the identified version can recover the citation.
@@ -626,6 +686,8 @@
 % The earlier study~\cwanoncitep{team2025} provides the baseline.
 % \cwanoncitet{team2025} describes the original procedure.
 % \end{verbatim}
+% \CWExampleResult With the default English submission settings, the sentences read \enquote{The earlier study (Anonymous, Year) provides the baseline.} and \enquote{Anonymous (Year) describes the original procedure.}
+% In an identified copy, the bibliography style formats the real \texttt{team2025} entry in the two positions.
 %
 % Before distribution, inspect the rendered reference list as well as the text: another citation, an explicit bibliography inclusion or an auxiliary file may still expose an identifying entry.
 % After review, \texttt{publish} restores explicitly protected identities and preserves the original wording of open suggestions, while \texttt{acceptingpublish} uses their proposed wording by default.
@@ -664,6 +726,21 @@
 % A valid later decision replaces an earlier one, so a resolved comment can be reopened and an accepted suggestion can subsequently be rejected.
 % Generic decisions record an empty actor, whereas personalized decisions record the canonical contributor prefix.
 %
+% To see how a generic decision differs from a contributor's decision, inspect the actor immediately after each call.
+% A vertical bar in the following output would obscure an empty actor, so the example puts the value between parentheses.
+% \begin{verbatim}
+% \cwtask{Check the archive.}{check}
+% \cwdefer{check}\cwreopen{check}\cwresolve{check}
+% First: \cwentitystate{check} (\cwentityactor{check}).
+% \bobreopen{check}
+% Second: \cwentitystate{check} (\cwentityactor{check}).
+% \alicesugr{Include the deposit date.}{date}
+% \cwaccept{date}\cwreject[Await the archive record.]{date}
+% Last: \cwentitystate{date}.
+% \end{verbatim}
+% \CWExampleResult The three readings are \enquote{First: resolved ().}, \enquote{Second: open (bob).} and \enquote{Last: rejected.}
+% The generic resolution leaves the actor field empty, while Bob's personalized reopening records his prefix.
+% The later rejection supersedes the earlier acceptance for \texttt{date}.
 % \subsection{State diagrams and decision rules}\label{guide:state-diagrams}
 % Figures~\ref{fig:comment-states} and~\ref{fig:suggestion-states} show common paths through the two lifecycle families.
 % The word ``discussion'' is deliberately placed on a self-loop: adding a reply records information while preserving the current state.
@@ -738,6 +815,8 @@
 % \aliceswapr{old statement}{revised statement}{revision01}
 % \bobreject[The original statement is supported.]{revision01}
 % \end{verbatim}
+% \CWExampleResult The final state of \texttt{discussion01} is \texttt{resolved}, with Bob as the decision actor.
+% The replacement \texttt{revision01} is \texttt{rejected}, so the manuscript reads \enquote{old statement} and its stored reason is \enquote{The original statement is supported.}
 %
 % Decisions, replies and metadata may precede the target declaration.
 % Unknown targets are diagnosed at the end of the document, and incompatible forward decisions are rejected when their target kind becomes known.
@@ -746,35 +825,47 @@
 %
 % \subsection{Current state and auxiliary rendering}
 % \DescribeMacro{\cwentitystate}\DescribeMacro{\cwentityrenderstate}
-% \verb|\cwentitystate{id}| reports the current run's effective decision or initial state.
-% \verb|\cwentityrenderstate{id}| gives the state used at that position for rendering: a current decision takes precedence, followed by a compatible previous-run snapshot, followed by the initial state.
-% Consequently a query, an earlier annotation and a later report can temporarily differ while a changed decision settles across passes.
-% Removing a source decision removes it from the next auxiliary snapshot; compile until the rerun warning disappears.
-% With \verb|\nofiles|, forward decisions still work, but later decisions cannot persist backward to earlier rendering.
-%
-% The auxiliary cache stores only hashed identifiers and canonical states, not comment text, rejection reasons or contributor names.
-% Hashing prevents direct identifier disclosure in this cache but is not encryption.
-% The renderer never silently accepts a deferred suggestion: it selects the original passage in \texttt{submit}, \texttt{publish} and \texttt{acceptingpublish}.
-% Sections~\ref{impl:entities} and \ref{impl:persistence} describe the registries and snapshot algorithm.
-%
-% The following fragment illustrates why the two state queries serve different purposes.
-% On a fresh run, the replacement is encountered before Bob's decision, so its initial rendering may still show an open proposal even though the later query reports \texttt{accepted}.
-% On subsequent runs, the auxiliary snapshot makes that earlier rendering consistent with the saved acceptance.
-% Moving the decision before the declaration avoids this positional delay, while deleting the decision requires recompilation so that the obsolete snapshot is removed.
+% An annotation can occur several pages before the person reviewing it records a decision.
+% Compare the current state at that source position with the state used to render the passage, and then read the current state again after Bob's decision.
 % \begin{verbatim}
 % \aliceswapr{the original explanation}{the revised explanation}
 %   {explanation01}
+% Current before decision: \cwentitystate{explanation01}.
+% Rendered here: \cwentityrenderstate{explanation01}.
 % \bobaccept{explanation01}
-% Current decision: \cwentitystate{explanation01}.
-% Rendering at this position: \cwentityrenderstate{explanation01}.
+% Current after decision: \cwentitystate{explanation01}.
 % \end{verbatim}
+% \CWExampleResult With an empty auxiliary directory the three readings are \texttt{open}, \texttt{open} and \texttt{accepted}.
+% On the settled pass they are \texttt{open}, \texttt{accepted} and \texttt{accepted}.
+% The earlier passage now prints \enquote{the revised explanation} because the auxiliary file carries the decision back to the rendering position.
+% Removing the decision clears the old snapshot on recompilation.
+%
+% When an auxiliary file is unavailable, placing the decision before its target makes the chosen wording available immediately.
+% Try this in an empty directory with auxiliary writes disabled.
+% \begin{verbatim}
+% % Preamble:
+% \nofiles
+% % Body:
+% \bobaccept{early}
+% \aliceswapr{an estimate}{the calibrated estimate}{early}
+% \end{verbatim}
+% \CWExampleResult The first pass already prints \enquote{the calibrated estimate}.
+% This case uses the decision encountered earlier in the same source.
+% An ordinary build can also recover decisions from an auxiliary snapshot containing hashed identifiers and canonical states, as described in Section~\ref{impl:persistence}.
 %
 % \section{Replies, tasks and metadata}\label{guide:metadata}
 % \DescribeMacro{\cwreply}\DescribeMacro{\cwtask}\DescribeMacro{\cwset}
-% \verb|\cwreply{id}{text}| adds a generic reply to an entity, and \verb|\cwtask{text}{id}| declares a generic tracked task.
-% Use personalized forms to record a creator or show the corresponding contributor name and color.
-% A generic task has an empty canonical creator; assigning a task does not change its creator or decision actor.
-% Replies are separate records attached to the target and do not change its state.
+% A generic task records a piece of work even when its creator is unspecified.
+% A generic reply can supply context and a named contributor can claim the work without changing its state.
+% \begin{verbatim}
+% \cwtask{Check the sample total.}{sample-total}
+% \cwreply{sample-total}{The table includes three cohorts.}
+% \bobassign{sample-total}{bob}
+% \cwlist[kind=task]
+% \end{verbatim}
+% \CWExampleResult The editing copy contains a task note and the reply about the three cohorts.
+% The list shows \texttt{sample-total} as an open task of normal priority assigned to \texttt{bob}.
+% Its creator and decision actor are both empty.
 %
 % \verb|\cwset{id}{key=value,...}| merges metadata with any previous values.
 % The assignment is transactional: if a supplied key or priority/date value is invalid, none of that call's metadata changes are stored.
@@ -786,6 +877,16 @@
 % \texttt{assignee} & Empty & Canonical registered contributor prefix, checked by submission verification.\\
 % \texttt{due} & Empty & Empty or a real calendar date in \texttt{YYYY-MM-DD} form, with years 0001--9999 and leap-year validation.\\\bottomrule
 % \end{longtable}
+% For a task with several attributes, set its priority and category when it is created, then add an assignee and a deadline once someone agrees to do the work.
+% The inner braces in the category protect its comma.
+% \begin{verbatim}
+% \alicetaskr{Verify the recruitment table.}{cohorts}
+% \cwset{cohorts}{priority=high,category={sample, recruitment}}
+% \cwset{cohorts}{assignee=bob,due=2028-02-29}
+% \cwentitycategory{cohorts}. \cwlist[kind=task]
+% \end{verbatim}
+% \CWExampleResult The category reads \enquote{sample, recruitment}.
+% The list shows an open task of high priority assigned to \texttt{bob} and due on \texttt{2028-02-29}, retaining the priority from the first call.
 %
 % \subsection{A discussion that leads to a verified change}\label{guide:discussion}
 % A productive review sequence connects a proposal to its justification and to any work required before acceptance.
@@ -816,6 +917,9 @@
 % \cwchecksubmission
 % \end{document}
 % \end{verbatim}
+% \CWExampleResult The settled manuscript reads \enquote{The method improved accuracy in the evaluated sample.}
+% The report counts two items, the accepted suggestion \texttt{claim02} and the resolved task \texttt{interval02}.
+% The check writes \enquote{No tracked editorial issues.} to the log.
 %
 % Figure~\ref{fig:discussion-sequence} follows the same example as a sequence of source-level actions.
 % The registry column shows the state resulting from each action, so the diagram makes clear that a reply does not accept a suggestion and task resolution does not decide the associated wording.
@@ -844,10 +948,15 @@
 % \end{figure}
 % \clearpage
 %
-% After the example settles, the report contains one accepted suggestion and one resolved task, with no pending item from these two records.
-% The ordinary manuscript text uses the revised sentence, because its identified acceptance overrides the global undecided-suggestion policy.
-% If the evidence is not ready, replace Bob's acceptance with \texttt{\string\bobdefer\{claim02\}} and leave the analysis task open or deferred as appropriate.
-% The report and submission check will then keep those items visible as pending work rather than presenting postponement as completion.
+% A different result is appropriate when the interval is still missing.
+% At the end of the preceding example, replace the task resolution and the acceptance with the following decisions, then run the check there.
+% \begin{verbatim}
+% \alicedefer{interval02}
+% \bobdefer{claim02}
+% \cwchecksubmission
+% \end{verbatim}
+% \CWExampleResult Both records are deferred.
+% The editing log reports \enquote{Pending editorial issues: 2.} and the submission copy retains \enquote{The method is universally superior.}
 %
 % \subsection{Complete entity query reference}
 % These queries are expandable and output their values even in clean modes when explicitly inserted into document text.
@@ -865,28 +974,45 @@
 % \verb|\cwentityassignee{id}| & Stored assignee, otherwise empty.\\
 % \verb|\cwentitydue{id}| & Stored due date, otherwise empty.\\\bottomrule
 % \end{longtable}
+% A compact inspection line can show which wording decision was made, who made it and why.
+% A second line can print the scheduling fields for the task associated with it.
+% \begin{verbatim}
+% \aliceswapr{nearby}{nationwide}{reach}
+% \bobreject[Local sample]{reach}
+% \alicetaskr{Describe recruitment.}{methods}
+% \cwset{methods}{assignee=bob,priority=high,category=scope,
+%   due=2026-12-15}
+% \cwentitykind{reach}, \cwentitystate{reach},
+% \cwentityrenderstate{reach}, \cwentityowner{reach},
+% \cwentityactor{reach}, \cwentityreason{reach}.
+% \cwentitypriority{methods}, \cwentitycategory{methods},
+% \cwentityassignee{methods}, \cwentitydue{methods}.
+% Unknown ID: \cwentitykind{missing}.
+% \end{verbatim}
+% \CWExampleResult The first line of values reads \enquote{suggestion, rejected, rejected, alice, bob, Local sample.}
+% The task supplies \enquote{high, scope, bob, 2026-12-15.} and the last query prints \enquote{Unknown ID: unknown.}
+% These values also appear in a clean copy when the queries are part of its manuscript text.
 %
 % \section{Lists and editorial reports}\label{guide:reports}
 % \DescribeMacro{\cwlist}\DescribeMacro{\cwreport}
-% \verb|\cwlist[filters]| prints registered identifiers with kind, state, priority, optional assignee and due date.
-% \verb|\cwreport[filters]| first prints a matching-entity total and counts grouped independently by kind, state, creator, priority, category and assignee, then prints the same matching detail rows.
-% The filters affect both the totals and the detailed list; one shared predicate performs the comparisons.
-% Counts in different dimensions describe the same entities and must not be added together as if they were disjoint totals.
-%
-% Supported filter keys are \texttt{kind}, \texttt{state}, \texttt{owner}, \texttt{priority}, \texttt{category}, and \texttt{assignee}.
-% Their nonempty values are exact, case-sensitive comparisons against canonical values; an empty value leaves that dimension unrestricted.
-% There are no wildcard, date-range, or Boolean-expression filters.
-% Place reports after all declarations and decisions they should summarize because they describe the registry at the command position.
-%
+% A list gives the team the matching detail rows, while a report adds a total and counts by kind, state, creator, priority, category and assignee.
+% All filters are exact, case-sensitive matches on their canonical values, and an empty value leaves the corresponding field unrestricted.
+% To compare the two views, give Bob two tasks that differ in their state and priority before asking for either view.
 % \begin{verbatim}
+% \alicetaskr{Check counts.}{counts}
+% \alicetaskr{Check units.}{units}
+% \cwset{counts}{assignee=bob,priority=high}
+% \cwset{units}{assignee=bob,priority=urgent}
+% \bobdefer{units}
 % \cwlist[state=deferred]
 % \cwreport[kind=task,priority=high,assignee=bob]
-% \alicelist[kind=suggestion]
+% \alicelist[kind=task]
 % \bobassigned[state=open]
 % \end{verbatim}
-% The personalized forms append their canonical \texttt{owner} or \texttt{assignee} restriction after supplied filters, so that restriction cannot be overridden.
-% Reports and structured lists are suppressed in submission and both publication modes, even if feature options are also supplied.
-% Section~\ref{impl:filters} explains filtering and counting.
+% \CWExampleResult The deferred list contains \texttt{units}, while the high-priority report counts one item, \texttt{counts}.
+% Alice's creator list includes both tasks and Bob's open-assignment list includes only \texttt{counts}.
+% Each report dimension describes that same set of matching records, so its counts cannot be added across dimensions.
+% Submission and publication suppress the editorial lists and reports.
 %
 % A practical review meeting usually needs two views of the same registry: a queue of unresolved work and a summary of who created or owns that work.
 % Start with a report after all source decisions, then narrow the list to a contributor or state when discussing individual actions.
@@ -902,12 +1028,25 @@
 % \bobresolve{replication-task}
 % \cwlist[state=open]        % this task is no longer included
 % \end{verbatim}
+% \CWExampleResult Before resolution, Alice's list and Bob's list both contain \texttt{replication-task}, and the report counts one high-priority record.
+% After Bob resolves it the final open list has no rows.
+% The owner remains \texttt{alice} and the assignee remains \texttt{bob}.
 %
 % \subsection{Historical auxiliary lists}
 % \verb|\listofcomments|, \verb|\listofcitationneeds| and \verb|\listofsubjects| are the traditional numbered lists of rendered annotations.
 % They read \texttt{.ccc}, \texttt{.ccr} and \texttt{.aaa} files, normally need another compilation, and do not apply lifecycle filters.
 % By contrast, \verb|\cwlist| and \verb|\cwreport| operate on identified entities in memory and do not expose full comment content.
 % The package's private list definitions preserve class-owned tables of contents, lists of figures and lists of tables.
+% \begin{verbatim}
+% \alice{Verify the denominator.}
+% The estimate agrees with earlier studies.\pleasecite[Find the study.]
+% \cwsubject{Choice of sample}
+% \listofcomments
+% \listofcitationneeds
+% \listofsubjects
+% \end{verbatim}
+% \CWExampleResult On the next editing pass the three lists contain, respectively, Alice's request \enquote{Verify the denominator.}, the citation request ending in \enquote{Find the study.}, and the subject \enquote{Choice of sample}.
+% These entries include the actual wording even though none of the three has a lifecycle identifier.
 %
 % \section{Submission verification}\label{guide:submission}
 % \DescribeMacro{\cwchecksubmission}\DescribeMacro{\cwstrictsubmission}
@@ -919,8 +1058,13 @@
 % \begin{verbatim}
 % \usepackage[submit]{coop-writing}
 % \cwstrictsubmission
-% % ... identified entities and decisions in the document ...
+% % Body, after \begin{document}:
+% \cwtask{Verify the sample size.}{sample}
+% \cwchecksubmission
 % \end{verbatim}
+% \CWExampleResult With only this open task, the explicit check raises the package error \enquote{Pending editorial issues: 1.}
+% A build using \texttt{-halt-on-error} stops there.
+% In ordinary editing mode the same pending count produces a warning.
 % The check includes open comments, undecided suggestions, open tasks, all deferred entities, unknown decision/reply/metadata targets, unknown nonempty assignees, and recorded invalid structured data.
 % Invalid decisions, duplicate identifiers, empty identifiers and invalid metadata normally produce immediate package errors; recovered or redirected errors remain counted so that recovery cannot silently bypass strict checking.
 % The diagnostic count describes issues, not necessarily distinct entities, because one entity can have several invalid references or metadata problems.
@@ -952,6 +1096,8 @@
 % \cwchecksubmission
 % \end{document}
 % \end{verbatim}
+% \CWExampleResult The submission copy contains \enquote{The experiment used 40 participants.} followed by \enquote{supports the hypothesis}.
+% Both the explicit check and the automatic end-of-document check write \enquote{No tracked editorial issues.} to the log.
 %
 % \section{Explicit structured export}\label{guide:export}
 % \DescribeMacro{\cwenableexport}\DescribeMacro{\cwdisableexport}\DescribeMacro{\cwexport}
@@ -962,10 +1108,14 @@
 %
 % \begin{verbatim}
 % \cwenableexport
+% \alicetaskr{Verify the interval.}{interval}
 % \cwexport             % metadata only
 % \cwexport[text=true]  % include source text deliberately
 % \cwdisableexport
 % \end{verbatim}
+% \CWExampleResult For a job named \texttt{manuscript}, the first export creates \texttt{manuscript.cw.csv} with ten columns and a row for the open task \texttt{interval}.
+% The second call replaces that file with a fifteen-column snapshot whose \texttt{text} field contains \enquote{Verify the interval.}
+% Disabling export leaves the written file on disk.
 % \texttt{text} is the only export option; it is Boolean and resets to \texttt{false} for each call.
 % The metadata-only schema has ten columns in the following stable order.
 % \begin{longtable}{@{}p{.20\linewidth}p{.72\linewidth}@{}}
@@ -995,19 +1145,18 @@
 % Prepare anonymous submissions in a clean output directory and inspect the files actually being distributed.
 % Section~\ref{impl:export} documents serialization and the visibility gate.
 %
-% Place an export after the decisions it should capture, just as a report should follow the records it summarizes.
-% For example, an editing build can produce a metadata snapshot for a review meeting and subsequently produce another snapshot after the meeting's decisions are entered.
-% Because the second call overwrites the same file, retain a copy outside the build directory when separate historical snapshots are required.
-% Choosing \texttt{text=true} adds manuscript and discussion material deliberately; the metadata-only form is usually sufficient for tracking counts, assignments and completion.
+% A metadata snapshot is often sufficient for a review meeting.
+% In this example Bob closes the task before the export, so the resulting row records its final state and the person who made the decision.
 % \begin{verbatim}
-% % Editing-mode body, after declarations and decisions:
+% \alicetaskr{Check the tables.}{tables}
+% \bobresolve{tables}
 % \cwenableexport
 % \cwexport
-% % Output: manuscript.cw.csv when the job name is manuscript.
-% % To include passages and discussion in that same output file:
-% % \cwexport[text=true]
 % \cwdisableexport
 % \end{verbatim}
+% \CWExampleResult The CSV row starts with \texttt{"tables","task","resolved","alice","bob","normal"} and ends with zero replies.
+% The request text is absent from this ten-column file.
+% A fresh submission build writes no CSV, while an earlier editing snapshot remains in its original directory.
 %
 % \section{Languages and translated commands}\label{guide:localization}
 % Document language, editorial presentation language, and command vocabulary are separate settings.
@@ -1028,6 +1177,14 @@
 % Activation and installed names follow the caller's TeX scope, so aliases of scoped operations do not survive their target commands.
 % After activation, those alias mappings are frozen, but presentation entries can still be revised.
 % Neither selecting a presentation language nor switching the document language activates command aliases.
+% To change just one heading, register the wording before selecting the new presentation language.
+% \begin{verbatim}
+% \cwdefinelanguage{lab}{text/draft-title=Working draft}
+% {\cwsetlanguage{lab}\cwdrafttitle.}
+% \cwdrafttitle.
+% \end{verbatim}
+% \CWExampleResult In an English document the two titles read \enquote{Working draft. Draft.}
+% The group limits the explicit selection to the first title.
 %
 % \subsection{Dynamic Babel and Polyglossia integration}
 % In automatic mode, presentation lookups read the current \verb|\languagename| at use time.
@@ -1040,11 +1197,15 @@
 % \usepackage[brazilian,english]{babel} % either loading order
 % \usepackage[editing]{coop-writing}
 % \cwloadaliases{portuguese} % optional command vocabulary
-% % Presentation follows the document until explicitly overridden:
+% % Body:
 % \selectlanguage{brazilian}
-% {\cwsetlanguage{english} ... }
-% \cwautolanguage
+% \cwdrafttitle.
+% {\cwsetlanguage{english}\cwdrafttitle.
+%  \cwautolanguage\cwdrafttitle.}
 % \end{verbatim}
+% \CWExampleResult The body reads \enquote{Rascunho. Draft. Rascunho.}
+% Babel supplies Brazilian Portuguese, the explicit override selects English for the middle title, and restoring automatic selection picks up the document language again.
+% The same lookup follows Polyglossia when it supplies the current language.
 %
 % \subsection{Complete translation namespaces}
 % \begin{longtable}{@{}p{.19\linewidth}p{.73\linewidth}@{}}
@@ -1075,17 +1236,35 @@
 %   suffix/defer=differe,command/cwreport=cwrapport
 % }
 % \cwloadaliases{french}
-% \cwnamedef{alice}{red}{Alice}
 % \cwsetlanguage{french}
-% % \alicepreuver{Add a source.}{claim01}
-% % \alicediffere{claim01}
-% % \cwrapport[state=deferred]
+% \cwnamedef{alice}{red}{Alice}
+% % Body:
+% \alicepreuver{Add a source.}{claim01}
+% \alicediffere{claim01}
+% \cwrapport[state=deferred]
 % \end{verbatim}
+% \CWExampleResult The note displays the category prefix \enquote{Preuve requise} and the request \enquote{Add a source.}
+% The filtered report contains one comment, \texttt{claim01}, with the translated state \enquote{Différé}.
+% Its heading falls back to the English \enquote{Editorial report}, since the French definition supplies no report heading.
 %
 % \subsection{Portuguese compatibility}
 % Historical aliases require no activation: \verb|\cwautor|, \verb|\cwassunto|, \verb|\favorcitar|, \verb|\listofassunto|, and the \texttt{troca}/\texttt{trocar} contributor suffixes.
 % The complete \texttt{rascunho} environment is the Portuguese alias of \texttt{cwdraft}, with the same optional title and collected-body behavior.
 % The underlying list names \verb|\listofcomentario|, \verb|\listofcomentarioref| and \verb|\listofsubject| remain callable.
+% \begin{verbatim}
+% % Preamble:
+% \cwautor{lia}{blue}{Lia}
+% % Body:
+% \cwassunto{Amostra}
+% Duas coletas.\favorcitar[Fonte das datas.]
+% \begin{rascunho}[Nota de trabalho]
+% Verificar a segunda coleta.
+% \end{rascunho}
+% \listofassunto
+% \end{verbatim}
+% \CWExampleResult The editing copy displays the subject \enquote{Amostra}, a citation request with \enquote{Fonte das datas.}, and a draft headed \enquote{Nota de trabalho}.
+% On the next pass the subject list includes \enquote{Amostra}.
+% The submission copy of this fragment reads \enquote{Duas coletas.}
 %
 % After \verb|\cwloadaliases{portuguese}|, the following additional suffixes are available.
 % \begin{longtable}{@{}ll@{}}\toprule Canonical suffix & Portuguese suffix\\\midrule\endhead
@@ -1110,14 +1289,8 @@
 % \texttt{taskr} & \texttt{tarefar}\\
 % \texttt{assign} & \texttt{atribuir}\\
 % \bottomrule\end{longtable}
-% For example, \verb|\aliceadiar{id}| has the same signature as \verb|\alicedefer{id}|; metadata keys and values remain English.
-% The Brazilian Portuguese quick reference contains the complete generic-name mapping.
-% Sections~\ref{impl:localization} and \ref{impl:dynamiclanguage} explain fallback and activation.
-%
-% For a Portuguese-speaking team, the following complete example combines Portuguese document text, automatic Portuguese presentation and explicitly activated Portuguese command aliases.
-% The metadata keys remain English so that reports and exported data use the same schema across languages.
-% Switching only the presentation to English changes the package's labels and status words, while the contributor name and authored request remain exactly as written.
-% This separation lets a multilingual team standardize commands and data without translating its actual discussion automatically.
+% The Brazilian Portuguese quick reference gives the corresponding generic names, and Sections~\ref{impl:localization} and~\ref{impl:dynamiclanguage} describe how those names are installed.
+% The following author uses the Portuguese command vocabulary throughout a discussion, then prints reports in two languages for different readers.
 %
 % ^^A CWDocExample:portuguese
 % \begin{verbatim}
@@ -1135,6 +1308,9 @@
 % {\cwsetlanguage{english}\cwreport[state=deferred]}
 % \end{document}
 % \end{verbatim}
+% \CWExampleResult Both reports contain one deferred, high-priority comment named \texttt{amostra04}.
+% The first reads \enquote{Relatório editorial: 1} and uses \enquote{Adiado} and \enquote{Alta}.
+% The second reads \enquote{Editorial report: 1} and uses \enquote{Deferred} and \enquote{High}, while the author's request stays in Portuguese.
 %
 % \section{Declarative extension operations}\label{guide:operations}
 % \DescribeMacro{\cwdefineoperation}
@@ -1146,21 +1322,16 @@
 % \begin{verbatim}
 % \cwdefineoperation{review}{m}{%
 %   \textcolor{\cwcontributorcolor}{\cwcontributorname: #1}}
-% \cwnamedef{alice}{red}{Alice}
-% \alicereview{Reviewed the calculation.}
+% \cwnamedef{lee}{red}{Lee}
+% % Body:
+% \leereview{Reviewed the calculation.}
 % \end{verbatim}
+% \CWExampleResult The manuscript prints \enquote{Lee: Reviewed the calculation.} in red.
+% This particular operation emits ordinary colored text, so a publication build also prints it and the editorial report acquires no entry.
 %
-% An operation descriptor binds its suffix, argument contract and shared implementation; the implementation determines its rendering, visibility and relationship to entities by delegating to appropriate public services.
-% For example, a decision extension can delegate to \verb|\cwdefer|, whereas a custom text renderer must implement its own clean-mode policy.
-% Registration does not automatically turn arbitrary extension output into a tracked entity or suppress it in submission mode.
-% Names are checked against existing contributor commands before installation, and a collision cancels that operation or contributor family rather than replacing commands silently.
-% Declare reusable operations at the top level; declarations inside a group and the commands they install are local to that group.
-% Section~\ref{impl:operations} describes the single factory used for built-in operations and categories.
-%
-% When an extension represents an editorial action, delegation to an existing public service gives it the same lifecycle and visibility rules as the built-in interface.
-% For example, the operation below attaches a contributor-attributed reply instead of writing colored text unconditionally into the manuscript.
-% It therefore preserves the target state and follows the package's reply rendering policy, which makes it more suitable for a submission-aware review action than an arbitrary text macro.
-% Register it in the preamble after contributor declarations, then use its generated command in the body.
+% When an extension represents an editorial action, its implementation can delegate the work to a built-in service.
+% Here the contributor prefix selects the appropriate reply command and therefore gives the extension the same attribution and visibility as an ordinary reply.
+% Register the operation at preamble scope to make it available throughout the document.
 % \begin{verbatim}
 % % Preamble:
 % \cwdefineoperation{reviewreply}{m m}{%
@@ -1168,6 +1339,9 @@
 % % Body; claim02 must be declared in this document:
 % \alicereviewreply{claim02}{The reasoning has been checked.}
 % \end{verbatim}
+% \CWExampleResult With an open comment named \texttt{claim02}, the editing copy gains an Alice Smith footnote containing \enquote{The reasoning has been checked.}
+% The comment remains open and the submission copy hides the reply.
+% If another command already owns the generated name, registration reports a collision.
 %
 % \section{Writing aids and legacy interfaces}\label{guide:legacy}
 % These interfaces remain useful beside the identified workflow, but their output does not imply a tracked editorial lifecycle.
@@ -1178,23 +1352,27 @@
 % An unknown TODO option warns and uses the compact form.
 % \verb|\todo| is a conditional historical alias: when \texttt{todonotes} is loaded before or after this package, that package owns \verb|\todo|, and \verb|\cwtodo| remains the unambiguous package command.
 % \verb|\cwdefinetodocolor{color}| configures the inline background.
-%
-% \verb|\pleasecite[request]| adds an untracked citation-needed note, using the configured default message if the optional request is omitted.
-% \verb|\begin{cwdraft}[title]...\end{cwdraft}| displays a draft block when enabled and discards its body in clean modes.
-% \verb|\cwsetdraftcolor{color}| changes draft highlighting; draft bodies are collected as command arguments and are not suitable for arbitrary verbatim content.
-%
-% Choose a draft block when material should be available to collaborators but should disappear entirely from the submission copy.
-% By contrast, use \texttt{\string\cwmain} for manuscript prose that should remain after its editing emphasis is removed.
-% The fragment below makes that distinction concrete: the exploratory interpretation disappears in a clean mode, whereas the eventual claim remains ordinary manuscript text.
-% The TODO and citation request are convenient writing reminders, but a project that requires completion checks should replace them with identified tasks or comments.
 % \begin{verbatim}
+% \cwdefinetodocolor{yellow}
 % \cwtodo{Verify the sample count.}
+% \cwtodo[inline]{Add the recruitment dates.}
+% \end{verbatim}
+% \CWExampleResult The working copy places \enquote{Verify the sample count.} in a numbered note and \enquote{Add the recruitment dates.} in a yellow box in the text.
+% Both reminders enter the comment list on the next pass. Neither creates a tracked task.
+%
+% A citation request marks a claim that needs support, and a draft block holds prose that the team is still exploring.
+% Choose a draft title and color that distinguish provisional text from the sentence that will remain in the manuscript.
+% \begin{verbatim}
+% \cwsetdraftcolor{blue}
 % The result differs from earlier estimates.\pleasecite[Add the source.]
 % \begin{cwdraft}[Alternative interpretation]
 % This paragraph explores a possible explanation for the difference.
 % \end{cwdraft}
 % \cwmain{The observed difference depends on the sample.}
 % \end{verbatim}
+% \CWExampleResult The editing copy adds the note \enquote{Please cite Add the source.} and a framed paragraph headed \enquote{Alternative interpretation} with a blue-tinted title.
+% The clean copy reads \enquote{The result differs from earlier estimates. The observed difference depends on the sample.}
+% The citation request and the exploratory paragraph disappear together.
 %
 % \subsection{Subjects and main ideas}
 % \verb|\cwsubject[color]{text}| displays a subject marker and records it in the subject list when enabled; otherwise it disappears.
@@ -1202,12 +1380,36 @@
 % Defaults are configured by \verb|\cwsetsubjectcolor{color}| and \verb|\cwsetmaincolor{color}|.
 % The visible main-idea hook \verb|\cwmainemphasis{text}| can be redefined after the package is loaded with subjects enabled; it is not defined in a clean configuration that disables subjects.
 %
+% \begin{verbatim}
+% % Preamble, with editing or subjects enabled:
+% \cwsetsubjectcolor{yellow}\cwsetmaincolor{cyan}
+% \renewcommand{\cwmainemphasis}[1]{\textbf{#1}}
+% % Body:
+% \cwsubject{Sampling}
+% \cwmain{Recruitment covered three sites.}
+% \listofsubjects
+% \end{verbatim}
+% \CWExampleResult The working copy shows a yellow \enquote{Sampling} heading and the main sentence in bold.
+% The custom emphasis uses bold alone, so the configured cyan is visible only with an emphasis hook that uses highlighting.
+% The next pass lists both phrases. With a clean configuration and the editing-only hook redefinition omitted, the sentence \enquote{Recruitment covered three sites.} remains.
 % \subsection{Explicit anonymization}
 % \verb|\cwanon{text}| replaces explicitly protected text when anonymization is enabled and otherwise retains it, colored in editing mode.
 % \verb|\cwblind{\command}{identified text}{anonymous text}| defines a reusable mode-dependent command and rejects a preexisting command through LaTeX's normal new-command check.
 % The wrappers \verb|\cwanoncite[note]{key}|, \verb|\cwanoncitep[note]{key}| and \verb|\cwanoncitet[note]{key}| select a protected citation replacement or dispatch to the document's citation commands.
 % The parenthetical and textual variants resolve \verb|\citep| and \verb|\citet| at use time, so \texttt{natbib} or \texttt{biblatex} with \texttt{natbib=true} can be loaded in either order.
 % They accept one optional argument and do not mirror every optional-argument signature of external citation packages.
+% \begin{verbatim}
+% % Preamble, with submit selected:
+% \cwdefanoncitetext{[withheld]}
+% \cwdefanonciteptext{(withheld)}
+% \cwdefanoncitettext{The authors}
+% % Body, using the same database key in three contexts:
+% Earlier work~\cwanoncite{team2025}.
+% A replication~\cwanoncitep{team2025} followed.
+% \cwanoncitet{team2025} reported the estimate.
+% \end{verbatim}
+% \CWExampleResult The anonymous copy reads \enquote{Earlier work [withheld]. A replication (withheld) followed. The authors reported the estimate.}
+% An identified build passes the key to the document's citation commands, so its bibliography style controls the appearance there.
 %
 % \begin{longtable}{@{}p{.48\linewidth}p{.44\linewidth}@{}}
 % \toprule Configuration command & Setting\\\midrule\endhead
@@ -1227,33 +1429,68 @@
 % This explicit marking gives authors control over the replacement, while still requiring a separate review of unmarked affiliations, acknowledgments and PDF properties.
 % \begin{verbatim}
 % % Preamble:
+% \cwsetanoncolor{violet}
 % \cwblind{\projectlab}{Example University Laboratory}{our laboratory}
 % \cwdefanontext{[withheld for review]}
 % % Body:
 % The study was conducted at \projectlab.
 % The data extend \cwanon{our previous project at Example University}.
 % \end{verbatim}
+% \CWExampleResult The submission copy reads \enquote{The study was conducted at our laboratory. The data extend [withheld for review].}
+% In an editing copy, the laboratory name and the phrase \enquote{our previous project at Example University} appear in violet.
+% Ordinary publication prints the identified text in the manuscript's normal color.
+%
+% The suggestion annotation has its own fallback wording for an omitted reason.
+% \begin{verbatim}
+% \cwdefattentiontext{Check the direction of the effect.}
+% \aliceswapr{decreased}{increased}{direction}
+% \end{verbatim}
+% \CWExampleResult The open replacement shows \enquote{decreased} struck through beside \enquote{increased}.
+% Its editing footnote reads \enquote{Check the direction of the effect.}
 %
 % \subsection{Conditional files and colors}
-% \verb|\cwinput{editing file}{submit file}{publish file}| selects an input file by mode, and \verb|\cwinclude| has the same three arguments with LaTeX include semantics.
-% \verb|\cwinputediting{file}|, \verb|\cwinputsubmit{file}| and \verb|\cwinputpublish{file}| include only their respective branch; \verb|\cwincludeediting|, \verb|\cwincludesubmit| and \verb|\cwincludepublish| are their include equivalents.
-% \texttt{acceptingpublish} uses the publication branch.
-% With no principal mode none of these files is selected; included editing material uses the configured anonymization color.
-%
-% \verb|\cwcolor{color}| saves and changes the current color, \verb|\cwsavecolor| saves without changing it, and \verb|\cwrestorecolor| restores and removes the last saved color.
-% The stack is local to TeX groups, supports nesting, and warns without changing color when empty.
-% These helpers are no-ops when color changes are disabled.
-% The historical \verb|\corleve{color}| expands to an \texttt{xcolor} mixture using the package's lightening factor; prefer the public color setters for document configuration.
-%
-% Conditional files are appropriate when entire passages differ between editorial, review and publication copies.
-% Create the three files named below as ordinary LaTeX fragments, then let the selected principal mode choose one of them.
-% The accepting-publication mode uses the publication branch, so a team that needs separate accepting-publication material must manage that distinction in its own source organization.
-% Using one principal mode avoids the historical mixed-mode precedence differences described in Section~\ref{guide:modes}.
+% A paper can take a different paragraph from a file in each mode.
+% For the example, put the words \enquote{Working copy.}, \enquote{Review copy.} and \enquote{Published copy.} in the three corresponding files and put \enquote{Team notes.} in \texttt{notes.tex}.
 % \begin{verbatim}
-% % Body; these files must exist in the project:
-% \cwinput{notes-editing.tex}{text-review.tex}{text-publication.tex}
-% \cwinputediting{review-meeting-notes.tex}
+% \cwinput{working.tex}{review.tex}{published.tex}
+% \cwinputediting{notes.tex}
 % \end{verbatim}
+% \CWExampleResult The editing copy reads \enquote{Working copy. Team notes.}
+% The submission copy reads \enquote{Review copy.} and either publication mode reads \enquote{Published copy.}
+% With no principal mode these four fragments contribute no text.
+%
+% The single-mode forms also support chapters prepared as separate files.
+% Here \texttt{review-note.tex} and \texttt{public-note.tex} contain the corresponding notes, and the three files named \texttt{*-chapter.tex} contain the relevant appendices.
+% \begin{verbatim}
+% \cwinputsubmit{review-note.tex}
+% \cwinputpublish{public-note.tex}
+% \cwinclude{work-chapter}{review-chapter}{public-chapter}
+% \end{verbatim}
+% \CWExampleResult Submission inserts the review note followed by the review chapter, which starts on a new page under normal \texttt{article} settings.
+% Both publication modes insert the public note and the public chapter.
+% The editing copy includes only the working chapter.
+%
+% For an appendix with no counterpart in the other modes, place a single-mode include at its intended position.
+% Assume each named file contains its respective chapter title.
+% \begin{verbatim}
+% \cwincludeediting{meeting}
+% \cwincludesubmit{anonymous-appendix}
+% \cwincludepublish{acknowledgments}
+% \end{verbatim}
+% \CWExampleResult The editing copy starts a page of meeting material, the submission copy includes the anonymous appendix, and either publication copy includes the acknowledgments.
+% Each build reads only its selected file.
+%
+% Color changes nest when the editing color helpers are enabled.
+% Begin this example in ordinary black text and compare the colors on either side of each restoration.
+% \begin{verbatim}
+% \cwcolor{blue}First.
+% \cwsavecolor\color{red}Second.\cwrestorecolor
+% Third.\cwrestorecolor{} Fourth.
+% \textcolor{\corleve{blue}}{Fifth.}
+% \end{verbatim}
+% \CWExampleResult The five words appear in blue, red, blue, black and pale blue, respectively.
+% The inner restoration recovers blue and the outer restoration returns to black.
+% The last word uses the package's 40-percent blue mixture with white.
 %
 % \subsection{Low-level notes and presentation hooks}
 % \verb|\Cwnote[label]{text}| creates an untracked note with the current note label, and \verb|\cwnote[label]{text}{color}| additionally selects its color locally.
@@ -1261,12 +1498,62 @@
 % Both raw notes and their margin output are suppressed in submission and publication modes.
 % Their historical switches \verb|\showednotestrue|/\verb|\showednotesfalse|, \verb|\marginstrue|/\verb|\marginsfalse| and \verb|\ednotebookmarkstrue|/\verb|\ednotebookmarksfalse| control note bodies, margins and bookmarks in compatible editing configurations.
 % They do not override the clean-mode protection or enable missing markup dependencies after loading.
+% \begin{verbatim}
+% \cwnotelabel{Methods}\cwnotemargin{M}
+% \Cwnote{Check the units.}
+% \cwnote{Use metres throughout.}{blue}
+% \end{verbatim}
+% \CWExampleResult If these are the first two editorial notes, both footnotes carry the label \enquote{Methods}.
+% The second uses blue and adds \enquote{M:2} in the margin.
+% The submission and publication copies suppress these raw notes.
 %
-% The public string hooks are \verb|\cwdrafttitle|, \verb|\cwcommentstitle|, \verb|\cwsubjtitle|, \verb|\cwcitationstitle|, \verb|\cwpleasecitetext|, \verb|\cwpleasecitemessage| and \verb|\cwpleasecitemarginnote|.
-% Prefer language registry entries to direct redefinition when dynamic selection is required; explicit \verb|\cwsetlanguage| reinstalls the standard dynamic hook definitions.
-% When their corresponding lists are enabled, \verb|\listsubject|, \verb|\listcomentario| and \verb|\listcomentarioref| delegate to the respective title hooks.
-% \verb|\coopwritingversion| prints the package version and \verb|\printcoopwritingversion| prints the package name and version.
-% \verb|\cwauxdecision{hash}{state}| is an auxiliary-file protocol command, not a supported source-level decision interface.
+% Temporary switches can limit the editing marks around a set of notes.
+% In a document that loads \texttt{hyperref} with editorial bookmarks enabled, try three notes inside a group.
+% \begin{verbatim}
+% {\marginsfalse\ednotebookmarksfalse
+%  \cwnote{Footnote only.}{blue}
+%  \showednotesfalse\cwnote{Hidden note.}{blue}
+%  \showednotestrue\marginstrue\ednotebookmarkstrue
+%  \cwnote{Visible again.}{blue}}
+% \end{verbatim}
+% \CWExampleResult The first note has a footnote and the third has a footnote, margin mark and bookmark.
+% The hidden middle note consumes a number, so in a fresh document the visible markers read \textsuperscript{1} and \textsuperscript{3}.
+%
+% A document style can use the public strings for draft and list headings as well as the three pieces of a citation request.
+% The list-title aliases are available when the corresponding feature is enabled.
+% \begin{verbatim}
+% \cwdrafttitle. \cwcommentstitle. \cwsubjtitle. \cwcitationstitle.
+% \cwpleasecitemarginnote: \cwpleasecitetext{} \cwpleasecitemessage.
+% \listsubject. \listcomentario. \listcomentarioref.
+% \end{verbatim}
+% \CWExampleResult The first four strings read \enquote{Draft}, \enquote{List of Comments}, \enquote{List of Subjects} and \enquote{List of Citation Needs}.
+% The citation line reads \enquote{Cite: Please cite something to support this information.}
+% The final line repeats the subject, comment and citation-list titles in that order.
+%
+% A bug report can include the installed version in its text.
+% The following two forms print the short version and the package's own full version string.
+% \begin{verbatim}
+% Short: \coopwritingversion. Full: \printcoopwritingversion.
+% \end{verbatim}
+% \CWExampleResult This release prints \enquote{Short: v2.0-alpha.2. Full: coop-writing v. v2.0-alpha.2.}
+% The additional \texttt{v.} in the full form is part of the package's output.
+%
+% \subsection{Selections and document structure}
+% Keep the editorial record beside a heading or caption in ordinary document text, and keep the moving title itself free of editorial commands.
+% This avoids declaring the same identified entity again when LaTeX reads its table of contents or list of figures.
+% Ordinary unstarred references can occur inside a selected passage; a box can isolate inline mathematics or a more complex command from the highlighter's tokenizer.
+% \begin{verbatim}
+% \section[Methods]{Methods}\label{sec:methods-example}
+% \alicer[Section~\ref{sec:methods-example} starts on
+%   page~\pageref{sec:methods-example}.]
+%   {Clarify the sampling procedure.}{methods-example}
+% The result uses \alice[\mbox{$x^2+y^2=z^2$}]
+%   {State the assumptions of the model.}.
+% \bobresolve{methods-example}
+% \end{verbatim}
+% \CWExampleResult The table of contents uses the plain title \enquote{Methods}.
+% After recompilation, the working copy highlights the section and page reference and the boxed equation, while the resolved sampling request is struck through.
+% A clean copy retains the selected reference sentence and equation without their editorial notes.
 %
 % \section{Dependencies, interoperability and validation}\label{guide:compatibility}
 % \texttt{xcolor} is required; markup packages \texttt{soul} and \texttt{ulem} are loaded only when enabled features need them, and \texttt{mdframed} supports visible drafts or TODOs.
@@ -1278,7 +1565,8 @@
 % Editorial bookmarks discard common highlight and strike-through wrappers while retaining their text.
 % Arbitrary custom formatting commands may still require document-specific PDF-string definitions or the \texttt{nopdfbookmarks} option.
 % Complex highlighted passages remain subject to \texttt{soul}/\texttt{ulem} restrictions, and their successful use cannot be inferred from simple-text examples.
-% Traditional annotation files and editing bookmarks contain editorial content; clean directories are required for anonymous distribution.
+% Traditional annotation files and editing bookmarks contain editorial content.
+% A clean build suppresses new editorial output but preserves preexisting list files and CSV exports; use a fresh output directory for anonymous distribution and distribute the intended PDF separately from source and diagnostic artifacts.
 %
 % Alpha.2 validation passed all 1,212 standard configurations on the same package bytes, covering seven classes, three engines, editorial policies, package orders and no-package transparency controls.
 % A separate policy test exercised all 32,768 canonical option sets and 40 explicit dependency-loading cases in both option orders, for 65,616 successful executions of the actual option-processing code.
@@ -1291,7 +1579,11 @@
 %
 % External CoppeTeX integration is blocked by an error in its unchanged pinned maximal example: uppercasing a section title changes the requested logo to the unsupported name \texttt{LATEX}.
 % Both engine controls fail before candidate comparisons, so the suite stops and records a blocked integration rather than attributing that error to this package.
-% Exact minimum-kernel compatibility, arbitrary complex selections and moving arguments, and the full per-set PDF matrix remain outside the verified coverage.
+% The extended suite covers real Biber and BibTeX bibliography processing in both package orders and all four modes, plus IEEEtran, elsarticle, REVTeX and acmart in the three engines.
+% The elsarticle fixture explicitly selects Latin Modern fonts; the REVTeX fixture processes the bibliography because that class stores its editorial footnotes there.
+% Privacy checks inspect PDF objects, streams, metadata, bookmarks and generated auxiliary files, as well as the deliberately retained stale-file contract.
+% Minimum-format checks use \texttt{latexrelease} at 2020/10/01 with installed contemporary dependencies, rather than an original 2020 distribution.
+% Arbitrary moving arguments and every possible package combination remain outside the supported contract; the regression suite gives bounded evidence rather than a universal compatibility claim.
 %
 % The package originated in Brazilian academic supervision and collaborative writing, with related editorial interfaces described by the manuals for \texttt{ed}, \texttt{todonotes}, and \texttt{color-edits}~\citep{ed,todonotes,color-edits}.
 % These references establish historical context; their current feature sets are not used to claim comparative superiority.
@@ -1492,8 +1784,8 @@
 % string comparison, and command-existence tests. They replace direct
 % use of |etoolbox| without expanding the operands of the emptiness
 % test. The language predicate compares the expanded language name.
-% The declared minimum kernel is 2020/10/01; compatibility with that
-% exact minimum remains a release-validation requirement.
+% The declared minimum kernel is 2020/10/01; the extended suite exercises
+% that format through latexrelease with contemporary dependencies.
 % Other packages may still load dependencies transitively.
 %    \begin{macrocode}
 \RequirePackage{xcolor}
@@ -1895,10 +2187,16 @@
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{\cw@hll}
-% Light highlight makes a |\hl| that is lighter
+% Light highlighting retains the document's soul command registry and extends
+% a local copy for ordinary one-argument cross-references. Public soulregister
+% writes globally, so appending its token descriptors locally avoids changing
+% unrelated highlights in the manuscript. Starred references and arbitrary
+% citation signatures should instead be boxed explicitly by the document.
 %    \begin{macrocode}
 \newcommand{\cw@hll}[2]{%
-  {\sethlcolor{\corleve{#1}}\hl{#2}}%
+  {\SOUL@cmds\expandafter{\the\SOUL@cmds\\7\ref\\7\pageref}%
+   \@ifundefined{autoref}{}{\SOUL@cmds\expandafter{\the\SOUL@cmds\\7\autoref}}%
+   \sethlcolor{\corleve{#1}}\hl{#2}}%
 }%
 %    \end{macrocode}
 % \end{macro}
@@ -3642,7 +3940,7 @@ Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` s
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Exact minimum-kernel compatibility remains unverified; external CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -3708,7 +4006,7 @@ A seleção editorial acompanha Babel/Polyglossia dinamicamente. `\cwsetlanguage
 
 ## Estado e compatibilidade
 
-Versão alpha para testes, sem declaração de estabilidade. A alpha.2 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. O kernel mínimo exato permanece sem validação; a integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
+Versão alpha para testes, sem declaração de estabilidade. A alpha.2 passou em 1.212 configurações padrão, 94 verificações focalizadas e 65.616 execuções da política de opções (não são compilações individuais de PDFs). O manual ampliado inclui diagramas de fluxo e estados e exemplos tutoriais testados. A validação adicional cobre classes de editoras, bibliografias processadas por Biber/BibTeX, privacidade dos PDFs e arquivos auxiliares e rollback do formato mínimo com dependências atuais. A integração externa com CoppeTeX está bloqueada pelo exemplo máximo original desse projeto. As evidências e limitações estão em `tests/v2/validation/`. `hyperref`, Babel, Polyglossia e os pacotes de citação pertencem ao documento; `tocloft` não é carregado.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
@@ -3736,7 +4034,9 @@ Regression update to alpha.1. The frozen feature scope is unchanged.
 - Reject dates with year `0000`, in addition to existing month/day/leap-year checks.
 - Reject duplicate identified declarations atomically even after error recovery: preserve the original creator, kind, source text and metadata.
 - Add targeted reproductions and a broader candidate compilation/output-contract runner.
-- Expand the manual into a guided narrative with verbatim examples, four workflow/state diagrams and executable tutorial/state-contract checks.
+- Expand the manual into a guided narrative with paired verbatim/result lessons, four workflow/state diagrams and executable tutorial/state-contract checks.
+- Preserve document-owned soul configuration while supporting ordinary references inside highlighted selections; explicitly select the presentation language in the French alias lesson.
+- Add processed bibliography, publisher-class, minimum-format rollback and PDF/auxiliary privacy checks, plus compilation of every LaTeX teaching example.
 - Validate native LuaLaTeX/Biber documentation, all 1,212 standard configurations and 65,616 option-policy cases; distinguish upstream CoppeTeX control failure from candidate regression.
 
 The DTX remains the unique source for runtime implementation and current documentation. Exact run results, unavailable dependencies and remaining limits are recorded under `tests/v2/validation/`. No stable-release or exhaustive-regression claim is made.
@@ -3750,7 +4050,7 @@ The DTX remains the unique source for runtime implementation and current documen
 
 ## v2.0-alpha.2 - 2026-11-28
 
-Added a general-to-specific introduction to cooperative academic writing, publication and anonymous references, with peer, supervisory, author--reviewer and interdisciplinary arrangements. Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures.
+Added a general-to-specific introduction to cooperative academic writing, publication and anonymous references, with peer, supervisory, author--reviewer and interdisciplinary arrangements. Expanded the manual with connected explanations, complete verbatim tutorials, mode and entity-state diagrams, a discussion sequence and tested transition rules. Added native LuaLaTeX/Biber builds and exhaustive option-policy evidence. Regression fixes: paragraph-preserving editorial notes, PDF-safe note bookmarks for common markup, complete Portuguese draft environment, rejection of year zero, scoped alias activation and atomic duplicate-entity rejection. Broader candidate compilation and output-contract checks accompany the targeted regression fixtures. The 29 November follow-up completes paired source/result lessons, fixes references in highlighted selections and the French presentation example, and adds publisher, processed-bibliography, minimum-format rollback and privacy checks.
 
 ## v2.0-alpha.1 - 2026-11-28
 
@@ -3936,7 +4236,7 @@ The canonical implementation history remains in `coop-writing.dtx`. This file is
 %</history>
 %<*roadmap>
 %<<CWROADMAPEND
-# Version 2.0: implementation complete, alpha validation pending
+# Version 2.0: implementation complete, alpha regression delivered
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -3952,9 +4252,13 @@ The identified lifecycle, operation registry, localized presentation and aliases
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
-## Next regression work
+## Completed release validation
 
-Investigate the unchanged pinned CoppeTeX maximal-example failure before interpreting package integration. Validate exact minimum-kernel compatibility, additional complex markup and moving arguments, wider publisher classes, and PDF/auxiliary privacy scenarios. The standard matrix, exhaustive Boolean option policy and native LuaLaTeX/Biber documentation build have passed; a separate rendered PDF for every canonical option set remains unverified. Extend tests around defects without expanding the frozen feature scope.
+The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
+
+## External blocker and scope boundaries
+
+The unchanged pinned CoppeTeX maximal example still fails in both no-package controls with `Unknown logo LATEX`; candidate integration cannot be inferred from those failures. Upstream sources remain untouched. Format rollback is not a test of an original 2020 dependency stack. Editorial commands belong in body text beside headings/captions, rather than in repeatedly evaluated moving arguments. Arbitrary TeX input and a separate rendered PDF for every possible option/package combination are not promised. These are explicit boundaries, not undisclosed release tasks.
 
 ## Known alpha limits
 
@@ -3998,6 +4302,8 @@ python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/
 python tests/v2/defects.py --output cw-test-runs/defects
 python tests/v2/options.py --output cw-test-runs/options
 python tests/v2/manual.py --output cw-test-runs/manual-examples
+python tests/v2/extended.py --output cw-test-runs/extended
+python tests/v2/paired.py --output cw-test-runs/paired
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -4023,9 +4329,15 @@ Use `--list`, `--limit`, `--offset`, `--jobs`, `--timeout`, `--time-budget` and 
 
 Each run writes metadata, snapshots, results and compressed logs below a unique `cw-test-runs/` directory. Preserve these records locally and do not commit sensitive editorial outputs. The separate [CoppeTeX suite](coppetex/README.md) reads an external checkout without changing its sources.
 
-## Remaining validation
+## Extended release checks and explicit boundaries
 
-Extend real bibliography and publisher-class scenarios beyond the passed native LuaLaTeX/Biber manual build and standard matrix. Validate the exact minimum kernel, more complex selections/moving arguments, per-set full-PDF coverage and additional privacy cases. External CoppeTeX remains blocked by its unchanged maximal example; do not report those failed controls as a candidate defect. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.
+`extended.py` runs actual Biber/biblatex and BibTeX/natbib bibliography processing in both package orders, three engines and four modes, and exercises IEEEtran, elsarticle, REVTeX and acmart. Elsarticle selects Latin Modern explicitly. REVTeX processes its bibliography so the class can print its collected editorial footnotes. The synthetic bibliography records are deterministic test data, not scholarly references. Missing processors, fonts or class dependencies fail their cases rather than silently passing.
+
+The same runner tests supported complex selections, ordinary cross-references, and heading/caption structures with editorial commands kept in body text. It checks that the document's soul command registry is unchanged. Minimum-format tests assert the actual latexrelease date 2020/10/01, with contemporary installed expl3 and dependencies; this is not an original 2020-distribution test. Privacy cases inspect clean PDF objects/streams, metadata, bookmarks and auxiliary files in fresh directories. They also verify that clean compilation intentionally retains preexisting CSV/list files, so a fresh output directory remains necessary for anonymous handoff.
+
+`paired.py` extracts every LaTeX teaching block from the canonical manual and supplies only its stated document prerequisites. It compiles the fragments and complete examples in all three engines, verifies selected visible text and CSV contracts, and expects the documented strict-submission example to fail. Every verbatim lesson has a following Result paragraph. Shell-command blocks are audited separately and exercised by extraction/documentation builds. The test corpus must be updated deliberately when teaching blocks change.
+
+The unchanged CoppeTeX controls remain blocked by the upstream logo error. Keep that separate from candidate regression. No universal moving-argument, arbitrary-package or original historical-distribution claim is made, and no GitHub Actions workflow or frozen-scope feature expansion is needed.
 %CWTESTGUIDEEND
 %</testguide>
 %<*bibliography>

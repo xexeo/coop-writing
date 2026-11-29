@@ -1,5 +1,5 @@
 
-# Version 2.0: implementation complete, alpha validation pending
+# Version 2.0: implementation complete, alpha regression delivered
 
 <!-- Generated from coop-writing.dtx; edit the DTX source. -->
 
@@ -15,9 +15,13 @@ The identified lifecycle, operation registry, localized presentation and aliases
 - Alpha: intended for user testing; no stable-release equivalence claim.
 - Historical stable/CTAN directories: preserved.
 
-## Next regression work
+## Completed release validation
 
-Investigate the unchanged pinned CoppeTeX maximal-example failure before interpreting package integration. Validate exact minimum-kernel compatibility, additional complex markup and moving arguments, wider publisher classes, and PDF/auxiliary privacy scenarios. The standard matrix, exhaustive Boolean option policy and native LuaLaTeX/Biber documentation build have passed; a separate rendered PDF for every canonical option set remains unverified. Extend tests around defects without expanding the frozen feature scope.
+The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
+
+## External blocker and scope boundaries
+
+The unchanged pinned CoppeTeX maximal example still fails in both no-package controls with `Unknown logo LATEX`; candidate integration cannot be inferred from those failures. Upstream sources remain untouched. Format rollback is not a test of an original 2020 dependency stack. Editorial commands belong in body text beside headings/captions, rather than in repeatedly evaluated moving arguments. Arbitrary TeX input and a separate rendered PDF for every possible option/package combination are not promised. These are explicit boundaries, not undisclosed release tasks.
 
 ## Known alpha limits
 

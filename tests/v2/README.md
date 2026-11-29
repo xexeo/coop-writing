@@ -30,6 +30,8 @@ python tests/v2/regression.py --profile standard --jobs 8 --output cw-test-runs/
 python tests/v2/defects.py --output cw-test-runs/defects
 python tests/v2/options.py --output cw-test-runs/options
 python tests/v2/manual.py --output cw-test-runs/manual-examples
+python tests/v2/extended.py --output cw-test-runs/extended
+python tests/v2/paired.py --output cw-test-runs/paired
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -55,6 +57,12 @@ Use `--list`, `--limit`, `--offset`, `--jobs`, `--timeout`, `--time-budget` and 
 
 Each run writes metadata, snapshots, results and compressed logs below a unique `cw-test-runs/` directory. Preserve these records locally and do not commit sensitive editorial outputs. The separate [CoppeTeX suite](coppetex/README.md) reads an external checkout without changing its sources.
 
-## Remaining validation
+## Extended release checks and explicit boundaries
 
-Extend real bibliography and publisher-class scenarios beyond the passed native LuaLaTeX/Biber manual build and standard matrix. Validate the exact minimum kernel, more complex selections/moving arguments, per-set full-PDF coverage and additional privacy cases. External CoppeTeX remains blocked by its unchanged maximal example; do not report those failed controls as a candidate defect. Fix discovered defects locally; do not add workflows or expand the frozen feature scope.
+`extended.py` runs actual Biber/biblatex and BibTeX/natbib bibliography processing in both package orders, three engines and four modes, and exercises IEEEtran, elsarticle, REVTeX and acmart. Elsarticle selects Latin Modern explicitly. REVTeX processes its bibliography so the class can print its collected editorial footnotes. The synthetic bibliography records are deterministic test data, not scholarly references. Missing processors, fonts or class dependencies fail their cases rather than silently passing.
+
+The same runner tests supported complex selections, ordinary cross-references, and heading/caption structures with editorial commands kept in body text. It checks that the document's soul command registry is unchanged. Minimum-format tests assert the actual latexrelease date 2020/10/01, with contemporary installed expl3 and dependencies; this is not an original 2020-distribution test. Privacy cases inspect clean PDF objects/streams, metadata, bookmarks and auxiliary files in fresh directories. They also verify that clean compilation intentionally retains preexisting CSV/list files, so a fresh output directory remains necessary for anonymous handoff.
+
+`paired.py` extracts every LaTeX teaching block from the canonical manual and supplies only its stated document prerequisites. It compiles the fragments and complete examples in all three engines, verifies selected visible text and CSV contracts, and expects the documented strict-submission example to fail. Every verbatim lesson has a following Result paragraph. Shell-command blocks are audited separately and exercised by extraction/documentation builds. The test corpus must be updated deliberately when teaching blocks change.
+
+The unchanged CoppeTeX controls remain blocked by the upstream logo error. Keep that separate from candidate regression. No universal moving-argument, arbitrary-package or original historical-distribution claim is made, and no GitHub Actions workflow or frozen-scope feature expansion is needed.

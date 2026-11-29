@@ -50,7 +50,7 @@ Editorial presentation follows Babel/Polyglossia dynamically. `\cwsetlanguage` s
 
 ## Status and compatibility
 
-This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Exact minimum-kernel compatibility remains unverified; external CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
+This alpha is intended for testing, with no stability claim. Alpha.2 passed 1,212 standard configurations, 94 focused checks and 65,616 option-policy executions (not per-set PDF builds). The expanded manual includes workflow/state diagrams and tested tutorial examples. Additional checks cover publisher classes, processed Biber/BibTeX bibliographies, clean PDF/auxiliary privacy and the minimum-format rollback with contemporary dependencies. External CoppeTeX integration is blocked by its unchanged maximal example. Evidence and limitations are recorded in `tests/v2/validation/`. The document owns `hyperref`, Babel, Polyglossia and citation packages; `tocloft` is not loaded.
 
 Historical releases in `dist/`, `CTAN/` and `ctan-submission/` are preserved.
 
