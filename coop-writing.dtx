@@ -1790,6 +1790,42 @@
 % Use ordinary LaTeX markup in these collected bodies. Literal verbatim
 % environments require an independent input file or a verbatim-safe context.
 %
+% \subsection{Migrating suggestions that use \texttt{\textbackslash endgraf}}
+% In ordinary text, a blank source line starts a new paragraph, just as
+% |\par| or |\endgraf| ends the current one.
+% In older Coop-Writing documents, |\endgraf| sometimes appears inside an
+% inline suggestion such as |\iasug{...}|. The editing renderer passes the
+% proposed text through |\textcolor|, whose text argument rejects an explicit
+% |\par| token. The |\endgraf| token passes argument scanning and ends the
+% paragraph when typeset.
+% Move the passage to the corresponding block environment and replace each
+% |\endgraf| with a blank line between paragraphs.
+% In the example, the preamble has already defined the contributor
+% prefix \texttt{ia} with |\cwnamedef|.
+% \begin{verbatim}
+% \begin{iasugblock}[Clarify the limitations]
+% The initial estimates follow a heuristic.
+% Validation requires observations from an actual application.
+%
+% The descriptive indicator depends on the group observed.
+% Its precision increases with the number of independent responses.
+% \end{iasugblock}
+% \end{verbatim}
+% \CWExampleResult
+% \begingroup
+% \cwnamedef{ia}{green!45!black}{Editorial assistant}
+% \begin{iasugblock}[Clarify the limitations]
+% The initial estimates follow a heuristic.
+% Validation requires observations from an actual application.
+%
+% The descriptive indicator depends on the group observed.
+% Its precision increases with the number of independent responses.
+% \end{iasugblock}
+% \endgroup
+% The two paragraphs form one suggestion under one heading in
+% \texttt{editing}. Blank lines continue to separate paragraphs in ordinary
+% manuscript text.
+%
 % \StopEventually{}
 %
 % \clearpage
