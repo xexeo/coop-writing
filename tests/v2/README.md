@@ -33,6 +33,7 @@ python tests/v2/manual.py --output cw-test-runs/manual-examples
 python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
 python tests/v2/lists.py --output cw-test-runs/lists
+python tests/v2/operations.py --output cw-test-runs/operations
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -61,6 +62,8 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 ## Auxiliary-list regression
 
 `lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+
+`operations.py` checks the contributor/descriptor cross-product, late registration, translated aliases, nested contributor-context restoration, collision cancellation and scoped declarations in all three engines and four modes. The manual includes a complete XYZ extension example and TikZ diagrams beside the documented implementation. Proposed future simplifications are explicitly separated from implemented invariants.
 
 The package no longer creates or reads `.aaa`, `.ccc` or `.ccr`. Main/chapter `.aux` files carry the previous-run list snapshot, including editorial text. Old dedicated files are left untouched; their ignore patterns and cleanup rules remain useful for existing workspaces. After upgrading, do a full build before using includeonly. No MakeIndex/Biber rule changes or new latexmk dependencies are needed.
 

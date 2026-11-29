@@ -55,6 +55,7 @@ EXPECTED = {
     55: ['Methods', 'Use metres throughout.'], 56: ['Footnote only.', 'Visible again.'],
     57: ['List of Comments', 'List of Subjects', 'List of Citation Needs'],
     58: ['Short: '+re.search(rb'\\def\\cw@version\{([^}]+)\}', f.CANDIDATE)[1].decode()+'.'], 59: ['Section 1 starts on', 'Clarify the sampling procedure.'],
+    60: ['sample-xyz', 'units-xyz', 'Check the sample.', 'Check the units.'],
 }
 
 
@@ -94,7 +95,7 @@ def main():
     dtx = (ROOT/'coop-writing.dtx').read_text().split('% \\StopEventually', 1)[0]
     blocks = ['\n'.join(line[2:] for line in m[1].splitlines())
               for m in re.finditer(r'% \\begin\{verbatim\}\n(.*?)% \\end\{verbatim\}', dtx, re.S)]
-    assert len(blocks) == 60, 'Update lesson prerequisites when the manual changes.'
+    assert len(blocks) == 61, 'Update lesson prerequisites when the manual changes.'
     results = []
     def one(case):
         i, engine = case

@@ -49,6 +49,15 @@
   \renewcommand\MacroFont{\ttfamily\small}}
 \makeatletter
 \newcommand{\CWExampleResult}{\par\nopagebreak[4]\noindent\textit{Result.}\enspace\ignorespaces}
+
+\let\CWPrintMacroName\PrintMacroName
+\renewcommand\PrintMacroName[1]{{%
+  \renewcommand\MacroFont{\ttfamily\fontsize{6}{7}\selectfont}%
+  \CWPrintMacroName{#1}}}
+\let\CWPrintDescribeMacro\PrintDescribeMacro
+\renewcommand\PrintDescribeMacro[1]{{%
+  \renewcommand\MacroFont{\ttfamily\fontsize{6}{7}\selectfont}%
+  \CWPrintDescribeMacro{#1}}}
 \def\verbatim@font{\normalfont\ttfamily\footnotesize}
 \makeatother
 \title{\textsf{coop-writing} \coopwritingversion\\User Manual and Documented Implementation}
@@ -1561,6 +1570,28 @@
 % After recompilation, the working copy highlights the section and page reference and the boxed equation, while the resolved sampling request is struck through.
 % A clean copy retains the selected reference sentence and equation without their editorial notes.
 %
+% \subsection{Registering an operation for every contributor}
+% A command family is extended through one operation descriptor rather than a separately maintained list of contributor commands.
+% The descriptor supplies the suffix, argument signature and implementation, and the shared factory installs it for existing contributors and contributors declared afterward.
+% In this example Alice exists before registration and Bob is declared after it, while the implementation delegates to the identified-comment service so that visibility, ownership, reports and list recording follow the built-in contract.
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage[editing]{coop-writing}
+% \cwnamedef{alice}{red}{Alice}
+% \cwdefineoperation{XYZ}{m m}{%
+%   \csname\cwcontributor r\endcsname{#1}{#2}}
+% \cwnamedef{bob}{blue}{Bob}
+% \begin{document}
+% \aliceXYZ{Check the sample.}{sample-xyz}
+% \bobXYZ{Check the units.}{units-xyz}
+% \cwreport[kind=comment]
+% \end{document}
+% \end{verbatim}
+% \CWExampleResult The editing copy contains Alice's sample request and Bob's units request.
+% Its report contains two open comments, \texttt{sample-xyz} and \texttt{units-xyz}, with their respective owners.
+% Both generated commands exist without adding contributor-specific definitions, and submission hides their editorial text through the delegated service.
+% The operation registry creates the commands; the delegated service determines which editorial records they create.
+%
 % \section{Dependencies, interoperability and validation}\label{guide:compatibility}
 % \texttt{xcolor} is required; markup packages \texttt{soul} and \texttt{ulem} are loaded only when enabled features need them, and \texttt{mdframed} supports visible drafts or TODOs.
 % Those packages can load other dependencies transitively.
@@ -1621,6 +1652,92 @@
 % author declaration in Section~\ref{sec:create} provide the corresponding
 % public interfaces. Historical internal names in Portuguese remain
 % in use where changing them would introduce unnecessary migration risk.
+%
+% \subsection{Architecture and maintenance contracts}\label{impl:architecture}
+% The package separates command construction, editorial facts, presentation and persistence because these layers have different lifetimes and failure conditions.
+% Figure~\ref{fig:implementation-architecture} shows the implemented paths: contributor commands delegate to shared services, identified facts feed lifecycle reports, and traditional rendered lists use the previous-run auxiliary snapshot.
+% The optional CSV output is an explicit snapshot of editorial data and does not act as the persistence mechanism for lists or decisions.
+%
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  box/.style={draw,rounded corners,align=center,text width=2.8cm,minimum height=.85cm,fill=blue!4},
+%  lab/.style={font=\scriptsize,fill=white,inner sep=2pt,align=center}]
+% \node[box] (commands) at (0,0) {Contributor command\\families};
+% \node[box] (policy) at (-4,-1.7) {Mode and language\\policy};
+% \node[box] (facts) at (0,-1.7) {Identified facts\\and decisions};
+% \node[box] (render) at (4,-1.7) {Shared annotation\\renderers};
+% \node[box] (services) at (0,-3.5) {Reports, checks\\and optional CSV};
+% \node[box] (writer) at (4,-3.5) {Traditional-list\\writer};
+% \node[box] (printed) at (-4,-5.3) {Printed traditional\\lists};
+% \node[box] (snapshot) at (0,-5.3) {Previous-run\\list snapshot};
+% \node[box] (aux) at (4,-5.3) {Main and chapter\\auxiliary files};
+% \draw[->] (commands) -- (facts);
+% \draw[->] (commands.east) -| (render.north);
+% \draw[->] (policy.north) |- (commands.west);
+% \draw[->] (facts) -- (render);
+% \draw[->] (facts) -- (services);
+% \draw[->] (render) -- (writer);
+% \draw[->] (writer) -- (aux);
+% \draw[->,dashed] (aux.south) -- (4,-6.3) -- node[lab,below]{next compilation} (0,-6.3) -- (snapshot.south);
+% \draw[->] (snapshot) -- (printed);
+% \end{tikzpicture}
+% \caption{Implemented architecture. In-memory lifecycle facts and traditional list persistence are separate services.}
+% \label{fig:implementation-architecture}
+% \end{figure}
+%
+% \subsubsection{Invariants already enforced}
+% An invariant states what must remain true after every successful operation, which makes it more useful than a comment that merely repeats a line of code.
+% The color helpers preserve a stack of complete color specifications, metadata validation commits a complete merged transaction, and alias installation validates a complete name plan before applying it.
+% The contributor factory uses TeX groups to restore the calling contributor context after nested operations; a second manual context stack would duplicate that existing mechanism.
+%
+% \noindent\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}X@{}}
+% \toprule Implemented mechanism & Maintenance invariant\\\midrule
+% Color stack & A restoration consumes one saved specification; an empty restoration warns and preserves the current color.\\
+% Metadata transaction & An invalid field prevents the entire update from replacing the previous metadata.\\
+% Name and alias preflight & A detected name collision preserves document-owned commands and cancels the planned registration.\\
+% Contributor context & Group exit restores the previous creator, name and color, including nested generated operations.\\
+% List snapshot & Only initial auxiliary replay collects entries; later replay cannot duplicate the current snapshot.\\
+% \bottomrule
+% \end{tabularx}
+%
+% \subsubsection{Further simplifications and robustness candidates}
+% The following items are proposals for a subsequent implementation pass, rather than claims that the current alpha already implements them.
+% Each preserves the public command contract but requires a regression demonstration, because simpler source code alone does not establish equivalent behavior.
+% The operation registry already centralizes command construction; the remaining initialization vocabulary and validation tables are the main places where duplicate descriptions can drift.
+%
+% \noindent\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}X@{}}
+% \toprule Proposed change & Benefit and boundary\\\midrule
+% Derive suffix vocabulary from descriptors & Remove the literal bootstrap suffix list by ordering descriptor initialization before translation validation. Preserve early built-in translation keys and historical aliases.\\
+% Preflight extension signatures & Validate a proposed document-command signature before committing its descriptor or creating any contributor family. Current collision checks do not constitute a general signature/body validator.\\
+% Centralize state compatibility data & Derive kind/state admission checks and their maintenance tests from one table while preserving current decisions, rendering snapshots and transition semantics.\\
+% Consolidate language bootstrap & Remove temporary presentation definitions that are later replaced, after checking initialization order and package-loading behavior.\\
+% \bottomrule
+% \end{tabularx}
+%
+% These changes should be applied separately and published after their own checks.
+% The identified registry should keep its explicit data fields unless a replacement demonstrates simpler validation and equivalent expansion behavior; reducing every field to one generic container would obscure distinct contracts.
+% Arbitrary extension bodies remain user code, so successful name registration cannot certify that a body is safe in every mode or free of runtime errors.
+%
+% Figure~\ref{fig:transaction-maintenance} captures the transaction pattern already used for metadata and alias plans.
+% The same pattern is an appropriate design for the proposed extension-signature preflight, with parsing performed before persistent registry updates.
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  box/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=.8cm,fill=blue!4},
+%  lab/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+% \node[box] (prepare) at (0,0) {Prepare temporary\\values or name plan};
+% \node[draw,diamond,aspect=2.4,align=center,fill=orange!8] (validate) at (0,-1.7) {Validate the\\complete operation};
+% \node[box] (commit) at (-3.5,-3.5) {Commit all\\validated changes};
+% \node[box] (reject) at (3.5,-3.5) {Report the error;\\preserve previous values};
+% \draw[->] (prepare) -- (validate);
+% \draw[->] (validate.west) -| node[lab,near start,above]{valid} (commit.north);
+% \draw[->] (validate.east) -| node[lab,near start,above]{invalid} (reject.north);
+% \end{tikzpicture}
+% \caption{Validate before committing. Metadata and alias plans already use this pattern; general extension-signature preflight remains proposed.}
+% \label{fig:transaction-maintenance}
+% \end{figure}
+% \FloatBarrier
 %
 % \subsection{Access to the current version}
 % Two expandable presentation macros expose the installed version without selecting a mode.
@@ -1872,6 +1989,33 @@
     \immediate\write\@mainaux{\string\providecommand\string\cwauxlistentry[2]{}}%
   \fi
 }
+%    \end{macrocode}
+% Figure~\ref{fig:auxiliary-snapshot} distinguishes the two timelines that share an auxiliary file.
+% The current pass writes new entries through the active main or chapter stream, while list commands read only the snapshot collected during initial auxiliary replay.
+% The delayed write preserves the page of the annotation after float placement, and normal chapter auxiliary replay supplies records for omitted includes.
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  box/.style={draw,rounded corners,align=center,text width=3.1cm,minimum height=.85cm,fill=blue!4},
+%  lab/.style={font=\scriptsize,fill=white,inner sep=2pt,align=center}]
+% \node[box] (old) at (-3.5,0) {Previous main and\\chapter auxiliary files};
+% \node[box] (cache) at (-3.5,-1.7) {Initial replay\\collects the snapshot};
+% \node[box] (lists) at (-3.5,-3.4) {Every list invocation\\reads that snapshot};
+% \node[box] (new) at (3.5,0) {Current annotations\\and class contentsline};
+% \node[box] (write) at (3.5,-1.7) {Delayed protected write\\uses the active aux stream};
+% \node[box] (next) at (3.5,-3.4) {New main and\\chapter auxiliary files};
+% \draw[->] (old) -- (cache);
+% \draw[->] (cache) -- (lists);
+% \draw[->] (new) -- (write);
+% \draw[->] (write) -- (next);
+% \draw[->,dashed] (next.south) -- (3.5,-4.2) -- node[lab,below]{next compilation} (-5.8,-4.2) |- (old.west);
+% \end{tikzpicture}
+% \caption{List persistence without dedicated aaa, ccc or ccr streams. Collection is disabled before document-body execution, preventing duplicate replay.}
+% \label{fig:auxiliary-snapshot}
+% \end{figure}
+% \FloatBarrier
+%
+%    \begin{macrocode}
 \long\def\cw@listwrite#1#2{%
   \protected@write\@auxout
     {\let\label\@gobble\let\index\@gobble\let\glossary\@gobble}%
@@ -3372,6 +3516,34 @@
 \cs_new_protected:Npn \__cw_install_operations:nnn #1#2#3
   {\prop_map_inline:Nn \g__cw_operation_signature_prop
     {\__cw_install_operation:nnnn {##1}{#1}{#2}{#3}}}
+%    \end{macrocode}
+% The factory has two entry paths, as shown in Figure~\ref{fig:operation-factory}.
+% Registering a new operation visits existing contributors, while declaring a contributor visits all registered operations; both paths use the same installer and argument descriptor.
+% An extension therefore supplies one implementation rather than modifying contributor declarations or duplicating command definitions.
+% \begin{figure}[hbt!]
+% \centering
+% \begin{tikzpicture}[>=Latex,font=\small,
+%  box/.style={draw,rounded corners,align=center,text width=2.8cm,minimum height=.85cm,fill=blue!4},
+%  lab/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+% \node[box] (register) at (-4,0) {Register operation\\suffix, signature, body};
+% \node[box] (registry) at (0,0) {Shared operation\\descriptors};
+% \node[box] (contributor) at (4,0) {Declare a new\\contributor};
+% \node[box] (existing) at (-4,-2) {Existing registered\\contributors};
+% \node[box] (factory) at (0,-2) {Shared installer\\with grouped context};
+% \node[box] (commands) at (4,-2) {Generated command\\family and aliases};
+% \draw[->] (register) -- (registry);
+% \draw[->] (register) -- node[lab,left]{visit} (existing);
+% \draw[->] (existing) -- (factory);
+% \draw[->] (registry) -- (factory);
+% \draw[->] (contributor) -- (factory);
+% \draw[->] (factory) -- (commands);
+% \end{tikzpicture}
+% \caption{Implemented contributor-command construction. Registration order does not require contributor-specific command lists.}
+% \label{fig:operation-factory}
+% \end{figure}
+% \FloatBarrier
+%
+%    \begin{macrocode}
 \cs_new_protected:Npn \__cw_operation_store:nnn #1#2#3
   {
     \prop_put:Nnn \g__cw_operation_signature_prop {#1}{#2}
@@ -4063,6 +4235,8 @@ Editorial lists now persist in the document's normal `.aux` files. No `.aaa`, `.
 
 Old dedicated list files are left untouched and may be removed manually. Run one full build after upgrading before using `\includeonly`, so every included chapter receives the new auxiliary records. Texts of rendered editorial notes now live in `.aux`, which remains an internal build artifact and is not an anonymous deliverable. Clean modes suppress new editorial list records. CSV export remains optional and unchanged.
 
+The documented source includes TikZ architecture diagrams, an executable XYZ operation-registration example, implemented maintenance invariants and explicitly proposed future simplifications.
+
 This alpha retains the frozen feature scope. Validation and current limitations are recorded under `tests/v2/validation/`.
 %CWRELEASEEND
 %</release>
@@ -4335,6 +4509,7 @@ python tests/v2/manual.py --output cw-test-runs/manual-examples
 python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
 python tests/v2/lists.py --output cw-test-runs/lists
+python tests/v2/operations.py --output cw-test-runs/operations
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -4363,6 +4538,8 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 ## Auxiliary-list regression
 
 `lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+
+`operations.py` checks the contributor/descriptor cross-product, late registration, translated aliases, nested contributor-context restoration, collision cancellation and scoped declarations in all three engines and four modes. The manual includes a complete XYZ extension example and TikZ diagrams beside the documented implementation. Proposed future simplifications are explicitly separated from implemented invariants.
 
 The package no longer creates or reads `.aaa`, `.ccc` or `.ccr`. Main/chapter `.aux` files carry the previous-run list snapshot, including editorial text. Old dedicated files are left untouched; their ignore patterns and cleanup rules remain useful for existing workspaces. After upgrading, do a full build before using includeonly. No MakeIndex/Biber rule changes or new latexmk dependencies are needed.
 

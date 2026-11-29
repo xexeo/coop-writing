@@ -7,4 +7,6 @@ Editorial lists now persist in the document's normal `.aux` files. No `.aaa`, `.
 
 Old dedicated list files are left untouched and may be removed manually. Run one full build after upgrading before using `\includeonly`, so every included chapter receives the new auxiliary records. Texts of rendered editorial notes now live in `.aux`, which remains an internal build artifact and is not an anonymous deliverable. Clean modes suppress new editorial list records. CSV export remains optional and unchanged.
 
+The documented source includes TikZ architecture diagrams, an executable XYZ operation-registration example, implemented maintenance invariants and explicitly proposed future simplifications.
+
 This alpha retains the frozen feature scope. Validation and current limitations are recorded under `tests/v2/validation/`.

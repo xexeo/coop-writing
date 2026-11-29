@@ -1,0 +1,72 @@
+{
+  "package_sha256": "df7f09e507ebdaf23b85f068fc4e4c05010568929b5ee14bd3de47db3d7bb585",
+  "counts": {
+    "pass": 12,
+    "fail": 0
+  },
+  "results": [
+    {
+      "engine": "pdflatex",
+      "mode": "editing",
+      "status": "pass"
+    },
+    {
+      "engine": "pdflatex",
+      "mode": "submit",
+      "status": "pass"
+    },
+    {
+      "engine": "pdflatex",
+      "mode": "publish",
+      "status": "pass"
+    },
+    {
+      "engine": "pdflatex",
+      "mode": "acceptingpublish",
+      "status": "pass"
+    },
+    {
+      "engine": "lualatex",
+      "mode": "editing",
+      "status": "pass"
+    },
+    {
+      "engine": "lualatex",
+      "mode": "submit",
+      "status": "pass"
+    },
+    {
+      "engine": "lualatex",
+      "mode": "publish",
+      "status": "pass"
+    },
+    {
+      "engine": "lualatex",
+      "mode": "acceptingpublish",
+      "status": "pass"
+    },
+    {
+      "engine": "xelatex",
+      "mode": "editing",
+      "status": "pass"
+    },
+    {
+      "engine": "xelatex",
+      "mode": "submit",
+      "status": "pass"
+    },
+    {
+      "engine": "xelatex",
+      "mode": "publish",
+      "status": "pass"
+    },
+    {
+      "engine": "xelatex",
+      "mode": "acceptingpublish",
+      "status": "pass"
+    }
+  ],
+  "version": "v2.0-alpha.3",
+  "date": "2026-11-29",
+  "description": "Descriptor-driven family construction, translated aliases, scopes, collision cancellation and nested contributor-context restoration; 3 engines x 4 modes."
+}
