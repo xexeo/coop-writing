@@ -17,7 +17,7 @@ The identified lifecycle, operation registry, localized presentation and aliases
 
 ## Completed release validation
 
-Alpha.3 adds 84 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
+Alpha.3 adds 87 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
 
 The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
 

@@ -78,7 +78,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{2685}
+% \CheckSum{2680}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -1970,7 +1970,11 @@
 % per-list snapshots; later auxiliary replays cannot append duplicate entries.
 % Lists at either end of the manuscript and repeated list commands read the same
 % snapshot. The normal auxiliary fallback makes old records harmless when the
-% package is removed. Existing dedicated files are neither read nor overwritten.
+% package is removed. Each record carries its own harmless reader fallback, so
+% chapter auxiliary files can also be read independently of their original main
+% auxiliary file. This does not restore counters from removed dependencies;
+% changing the package set still requires a full rebuild before partial builds.
+% Existing dedicated files are neither read nor overwritten.
 %    \begin{macrocode}
 \let\cw@list@aaa\@empty
 \let\cw@list@ccc\@empty
@@ -1983,12 +1987,7 @@
       \expandafter\g@addto@macro\csname cw@list@#1\endcsname{#2}}%
   \fi
 }
-\AtBeginDocument{%
-  \global\cw@collectlistsfalse
-  \if@filesw
-    \immediate\write\@mainaux{\string\providecommand\string\cwauxlistentry[2]{}}%
-  \fi
-}
+\AtBeginDocument{\global\cw@collectlistsfalse}
 %    \end{macrocode}
 % Figure~\ref{fig:auxiliary-snapshot} distinguishes the two timelines that share an auxiliary file.
 % The current pass writes new entries through the active main or chapter stream, while list commands read only the snapshot collected during initial auxiliary replay.
@@ -2019,7 +2018,8 @@
 \long\def\cw@listwrite#1#2{%
   \protected@write\@auxout
     {\let\label\@gobble\let\index\@gobble\let\glossary\@gobble}%
-    {\string\cwauxlistentry{#1}{#2}}%
+    {\string\providecommand\string\cwauxlistentry[2]{}%
+    \string\cwauxlistentry{#1}{#2}}%
 }
 \newcommand{\cw@addlistentry}[3]{%
   \begingroup
@@ -4248,7 +4248,7 @@ This alpha retains the frozen feature scope. Validation and current limitations 
 
 ## v2.0-alpha.3 - 2026-11-29
 
-Consolidate traditional editorial-list persistence in normal main/chapter auxiliary files. Preserve all public list commands and formatting, delayed page resolution and hyperlink destinations. Cache initial auxiliary replay once, support lists before/after content and repeated rendering, and retain omitted-chapter entries through includeonly. No dedicated aaa/ccc/ccr files are created or read; old files remain untouched. Add regressions for list persistence, package removal, migrations, partial compilation and ordinary document lists.
+Consolidate traditional editorial-list persistence in normal main/chapter auxiliary files. Preserve all public list commands and formatting, delayed page resolution and hyperlink destinations. Cache initial auxiliary replay once, support lists before/after content and repeated rendering, and retain omitted-chapter entries through includeonly. No dedicated aaa/ccc/ccr files are created or read; old files remain untouched. Add regressions for list persistence, package removal, self-contained chapter records, migrations, partial compilation and ordinary document lists.
 
 ## v2.0-alpha.2 - 2026-11-28
 
@@ -4456,7 +4456,7 @@ The identified lifecycle, operation registry, localized presentation and aliases
 
 ## Completed release validation
 
-Alpha.3 adds 84 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
+Alpha.3 adds 87 list-persistence regression cases, including 72 direct comparisons with alpha.2 for text, pages and hyperlinks. The additional cases cover partial builds, lifecycle changes and automatic latexmk convergence without custom rules.
 
 The extended suite exercises IEEEtran, elsarticle (with explicit Latin Modern fonts), REVTeX (including its bibliography-backed footnotes) and acmart with the three engines and four modes. Real Biber/biblatex and BibTeX/natbib pipelines run in both package orders and all modes. Separate checks inspect clean PDF streams/objects, bookmarks, metadata and auxiliary files, including deliberately retained stale list/export files. The minimum-format checks apply latexrelease at 2020/10/01 with contemporary dependencies. All LaTeX command lessons are extracted from the DTX and compiled with their documented prerequisites; command-line lessons are validated by the generation/build workflow.
 
@@ -4537,7 +4537,7 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 
 ## Auxiliary-list regression
 
-`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, standalone chapter-auxiliary reads, includeonly updates/omissions and latexmk convergence without custom rules.
 
 `operations.py` checks the contributor/descriptor cross-product, late registration, translated aliases, nested contributor-context restoration, collision cancellation and scoped declarations in all three engines and four modes. The manual includes a complete XYZ extension example and TikZ diagrams beside the documented implementation. Proposed future simplifications are explicitly separated from implemented invariants.
 

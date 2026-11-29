@@ -1,9 +1,9 @@
 {
-  "package_sha256": "df7f09e507ebdaf23b85f068fc4e4c05010568929b5ee14bd3de47db3d7bb585",
+  "package_sha256": "ed1fe58227275ebc83f5d38dbcae293e465f9b0340273629bec6ff0776c93a38",
   "baseline_ref": "0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9",
   "baseline_sha256": "1796bfa42d9f811d1e5d7eaf7b699d8d3857ebc5239d91d2a50ddef022b5571e",
   "counts": {
-    "pass": 84,
+    "pass": 87,
     "fail": 0
   },
   "results": [
@@ -109,6 +109,10 @@
     },
     {
       "name": "pdflatex-latexmk",
+      "status": "pass"
+    },
+    {
+      "name": "pdflatex-standalone-aux",
       "status": "pass"
     },
     {
@@ -224,6 +228,10 @@
       "status": "pass"
     },
     {
+      "name": "lualatex-standalone-aux",
+      "status": "pass"
+    },
+    {
       "name": "lualatex-book-includeonly",
       "status": "pass"
     },
@@ -336,6 +344,10 @@
       "status": "pass"
     },
     {
+      "name": "xelatex-standalone-aux",
+      "status": "pass"
+    },
+    {
       "name": "xelatex-book-includeonly",
       "status": "pass"
     },
@@ -345,8 +357,8 @@
     }
   ],
   "date": "2026-11-29",
-  "source_sha256": "981a180e9c6ad7334faeceaf123ac865761a11721b605a2e7109f3397740ce9b",
-  "test_source_sha256": "fe142f5dfa9bf5736ba452a14284f83ca1705c345804b7f73c7299a9279cea12",
   "version": "v2.0-alpha.3",
-  "scope": "Dedicated list streams removed; 84 bounded list regressions passed. Broader alpha.3 validation is recorded separately when completed."
+  "source_sha256": "32b261a8660151101310a86ad4a0b5d67359ce0ca4d7f2be022bddfc464880be",
+  "test_source_sha256": "f7936221a494973c5ecd8cd31b00cd1aad85bcc1578198cbce30b8c9fbfa7b90",
+  "scope": "87 list regressions, including self-contained chapter records independently replayed without the original main auxiliary file."
 }

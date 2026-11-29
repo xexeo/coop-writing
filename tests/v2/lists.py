@@ -174,6 +174,21 @@ def partial(path, engine, cls):
     assert not list(path.glob('*.aaa')) and not list(path.glob('*.ccc')) and not list(path.glob('*.ccr'))
 
 
+def standalone_aux(path, engine):
+    ENGINE[path] = engine
+    path.mkdir(parents=True)
+    (path/'one.tex').write_text(r'\section{One}\cwauthor{CHAPTERPRIVATE}')
+    source = r'\documentclass{article}\usepackage[comments]{coop-writing}\begin{document}\listofcomments\include{one}\end{document}'
+    compile(source, path)
+    child = (path/'one.aux').read_text()
+    assert child.index(r'\providecommand\cwauxlistentry') < child.index(r'\cwauxlistentry{ccc}')
+    # Read this file independently: no old main-aux fallback may mask the test.
+    (path/'case.aux').unlink()
+    removed = r'\documentclass{article}\begin{document}\makeatletter\input{one.aux}\makeatother Independent reader.\end{document}'
+    result = compile(removed, path, style=None)
+    assert 'Independent reader.' in result['text'] and 'CHAPTERPRIVATE' not in result['text']
+
+
 def latexmk(path, engine):
     path.mkdir(parents=True)
     (path/'coop-writing.sty').write_bytes(CANDIDATE)
@@ -205,6 +220,7 @@ def main():
                     cases.append((engine+'-'+cls+'-'+order+'-'+pos, compare, (engine, cls, order, pos, baseline)))
         cases.append((engine+'-lifecycle', lifecycle, (engine,)))
         cases.append((engine+'-latexmk', latexmk, (engine,)))
+        cases.append((engine+'-standalone-aux', standalone_aux, (engine,)))
         for cls in ['book', 'memoir']:
             cases.append((engine+'-'+cls+'-includeonly', partial, (engine, cls)))
     def one(case):

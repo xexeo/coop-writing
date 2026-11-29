@@ -61,7 +61,7 @@ Each run writes metadata, snapshots, results and compressed logs below a unique 
 
 ## Auxiliary-list regression
 
-`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, includeonly updates/omissions and latexmk convergence without custom rules.
+`lists.py` compares the candidate with alpha.2 at commit `0acb7d70a43d1c8f8ac7b9cb162d6664e61ca5c9`, using three engines, article/book/memoir/KOMA-Script, both hyperref orders, no hyperref, and lists before or after the body. It compares PDF text, page count, hyperlink rectangles/targets, entry page/destination traces and ordinary TOC/figure/table files. Delayed floats check shipout page resolution. Separate cases cover repeated lists, removed entries, nofiles, stale dedicated files, clean modes, removing the package, standalone chapter-auxiliary reads, includeonly updates/omissions and latexmk convergence without custom rules.
 
 `operations.py` checks the contributor/descriptor cross-product, late registration, translated aliases, nested contributor-context restoration, collision cancellation and scoped declarations in all three engines and four modes. The manual includes a complete XYZ extension example and TikZ diagrams beside the documented implementation. Proposed future simplifications are explicitly separated from implemented invariants.
 
