@@ -34,6 +34,7 @@ python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
 python tests/v2/lists.py --output cw-test-runs/lists
 python tests/v2/operations.py --output cw-test-runs/operations
+python tests/v2/nested_blocks.py --output cw-test-runs/nested-blocks
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -45,6 +46,8 @@ The candidate-only standard profile checks the 1,212 existing characterization c
 `manual.py` reads the marked complete verbatim examples directly from the DTX, then compiles them with all three engines and checks their resulting entity states. It also compiles the extension example and checks all 34 source/destination state pairs per engine, including replies that preserve state. The transition-contract fixture uses clean rendering to avoid creating dozens of irrelevant margin floats; the tutorial examples retain their documented modes.
 
 The PDF-text analyzer removes only synthetic contributor margin labels and line-end hyphenation when recognizing API sentinel words. This prevents genuine manuscript text from being misclassified when PDF extraction interleaves margin marks with a broken word; transparency comparisons retain the original extraction.
+
+`nested_blocks.py` checks comments inside blocks, the block-family cross-product, same-name nesting and three-level replacements in the three engines and four modes. It verifies selected PDF text, contributor ownership, operation states, list records and export suppression. Inner operations are processed only when the enclosing passage is selected.
 
 ## Baseline characterization
 

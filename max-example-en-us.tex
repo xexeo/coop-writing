@@ -94,6 +94,41 @@ Identifiers share one namespace across comments, tasks and suggestions. Decision
 \bobtaskr{A completed task.}{task02}\cwresolve{task02}
 \bobevidencer[Additional claim]{Provide a reference.}{category01}
 \bobdefer{category01}
+\section{Nested comments and multi-paragraph edits}
+The accepted passage below contains an inline comment, a comment block and a nested replacement.
+Each identified operation is closed explicitly before the submission check.
+\bobaccept{block-evidence}
+\begin{alicesugrblock}[Add the evidence]{block-evidence}
+The wolf used a disguise to conceal his identity.
+
+The disguise supported his deception.\bobr{Check the evidence in the story.}{block-inline}
+\bobresolve{block-inline}
+\begin{bobrblock}{block-discussion}
+Distinguish the wolf's actions from his intentions.
+\alice{The wording should identify an observable action.}
+\begin{aliceblock}
+The nested discussion concerns the same passage.
+\end{aliceblock}
+\end{bobrblock}
+\bobresolve{block-discussion}
+\begin{bobswaprblock}[Describe the action]{block-wording}
+\begin{cwold}
+The wolf was responsible.
+\end{cwold}
+\begin{cwnew}
+The wolf deceived Little Red Riding Hood.
+\begin{aliceswapblock}[Specify the disguise]
+\begin{cwold}
+He changed his appearance.
+\end{cwold}
+\begin{cwnew}
+He wore the grandmother's clothes.
+\end{cwnew}
+\end{aliceswapblock}
+\end{cwnew}
+\end{bobswaprblock}
+\aliceaccept{block-wording}
+\end{alicesugrblock}
 \section{Queries, lists and reports}
 The following values are explicit inspection output; such queries are not hidden by publication modes.
 \begin{longtable}{@{}ll@{}}\toprule Query & Value\\\midrule\endhead

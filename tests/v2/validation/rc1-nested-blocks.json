@@ -1,0 +1,1615 @@
+{
+  "scope": "Documentation, maximal examples and nested-block validation; citation handling unchanged.",
+  "encoding": "UTF-8",
+  "package_unchanged": true,
+  "package_sha256": "4d09056c24dc7bd7012deeb3273c328a217053ad04fa2f46198eccb19458cd06",
+  "source_sha256": "537456fb7351c4c891eaa616125f69c4daeeb23f95168b1d89ae146262629907",
+  "nested_blocks": {
+    "package_sha256": "4d09056c24dc7bd7012deeb3273c328a217053ad04fa2f46198eccb19458cd06",
+    "scenarios_per_document": 57,
+    "nodes_per_document": 142,
+    "counts": {
+      "pass": 12,
+      "fail": 0
+    },
+    "results": [
+      {
+        "mode": "editing",
+        "engine": "pdflatex",
+        "status": "pass",
+        "expected_entities": 102,
+        "expected_passages": 152
+      },
+      {
+        "mode": "editing",
+        "engine": "lualatex",
+        "status": "pass",
+        "expected_entities": 102,
+        "expected_passages": 152
+      },
+      {
+        "mode": "editing",
+        "engine": "xelatex",
+        "status": "pass",
+        "expected_entities": 102,
+        "expected_passages": 152
+      },
+      {
+        "mode": "submit",
+        "engine": "pdflatex",
+        "status": "pass",
+        "expected_entities": 69,
+        "expected_passages": 43
+      },
+      {
+        "mode": "submit",
+        "engine": "lualatex",
+        "status": "pass",
+        "expected_entities": 69,
+        "expected_passages": 43
+      },
+      {
+        "mode": "submit",
+        "engine": "xelatex",
+        "status": "pass",
+        "expected_entities": 69,
+        "expected_passages": 43
+      },
+      {
+        "mode": "publish",
+        "engine": "pdflatex",
+        "status": "pass",
+        "expected_entities": 75,
+        "expected_passages": 60
+      },
+      {
+        "mode": "publish",
+        "engine": "lualatex",
+        "status": "pass",
+        "expected_entities": 75,
+        "expected_passages": 60
+      },
+      {
+        "mode": "publish",
+        "engine": "xelatex",
+        "status": "pass",
+        "expected_entities": 75,
+        "expected_passages": 60
+      },
+      {
+        "mode": "acceptingpublish",
+        "engine": "pdflatex",
+        "status": "pass",
+        "expected_entities": 78,
+        "expected_passages": 62
+      },
+      {
+        "mode": "acceptingpublish",
+        "engine": "lualatex",
+        "status": "pass",
+        "expected_entities": 78,
+        "expected_passages": 62
+      },
+      {
+        "mode": "acceptingpublish",
+        "engine": "xelatex",
+        "status": "pass",
+        "expected_entities": 78,
+        "expected_passages": 62
+      }
+    ]
+  },
+  "maximal_examples": {
+    "package_sha256": "4d09056c24dc7bd7012deeb3273c328a217053ad04fa2f46198eccb19458cd06",
+    "results": [
+      {
+        "language": "en",
+        "mode": "editing",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "editing",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "editing",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "submit",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "submit",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "submit",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "publish",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "publish",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "publish",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "acceptingpublish",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "acceptingpublish",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "en",
+        "mode": "acceptingpublish",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "editing",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "editing",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "editing",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "submit",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "submit",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "submit",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "publish",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "publish",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "publish",
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "acceptingpublish",
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "acceptingpublish",
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "language": "pt",
+        "mode": "acceptingpublish",
+        "engine": "xelatex",
+        "status": "pass"
+      }
+    ],
+    "counts": {
+      "pass": 24,
+      "fail": 0
+    }
+  },
+  "paired_manual": {
+    "source_sha256": "9174cc9f693115b1eaa483897652d6ca409475e50a49cdeb23631378a5b40fe1",
+    "package_sha256": "4d09056c24dc7bd7012deeb3273c328a217053ad04fa2f46198eccb19458cd06",
+    "counts": {
+      "pass": 198,
+      "fail": 0
+    },
+    "paired_blocks": 69,
+    "shell_blocks": [
+      1,
+      2,
+      3
+    ],
+    "results": [
+      {
+        "example": 0,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 0,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 0,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 4,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 4,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 4,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 5,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 5,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 5,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 6,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 6,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 6,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 7,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 7,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 7,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 8,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 8,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 8,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 9,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 9,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 9,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 10,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 10,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 10,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 11,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 11,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 11,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 12,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 12,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 12,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 13,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 13,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 13,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 14,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 14,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 14,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 15,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 15,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 15,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 16,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 16,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 16,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 17,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 17,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 17,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 18,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 18,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 18,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 19,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 19,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 19,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 20,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 20,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 20,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 21,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 21,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 21,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 22,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 22,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 22,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 23,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 23,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 23,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 24,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 24,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 24,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 25,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 25,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 25,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 26,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 26,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 26,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 27,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 27,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 27,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 28,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 28,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 28,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 29,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 29,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 29,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 30,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 30,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 30,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 31,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 31,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 31,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 32,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 32,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 32,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 33,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 33,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 33,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 34,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 34,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 34,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 35,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 35,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 35,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 36,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 36,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 36,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 37,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 37,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 37,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 38,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 38,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 38,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 39,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 39,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 39,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 40,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 40,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 40,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 41,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 41,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 41,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 42,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 42,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 42,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 43,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 43,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 43,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 44,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 44,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 44,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 45,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 45,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 45,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 46,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 46,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 46,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 47,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 47,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 47,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 48,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 48,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 48,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 49,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 49,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 49,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 50,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 50,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 50,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 51,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 51,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 51,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 52,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 52,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 52,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 53,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 53,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 53,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 54,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 54,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 54,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 55,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 55,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 55,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 56,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 56,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 56,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 57,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 57,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 57,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 58,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 58,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 58,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 59,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 59,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 59,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 60,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 60,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 60,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 61,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 61,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 61,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 62,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 62,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 62,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 63,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 63,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 63,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 64,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 64,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 64,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 65,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 65,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 65,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 66,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 66,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 66,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 67,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 67,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 67,
+        "engine": "xelatex",
+        "status": "pass"
+      },
+      {
+        "example": 68,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 68,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 68,
+        "engine": "xelatex",
+        "status": "pass"
+      }
+    ]
+  },
+  "final_nested_lesson": {
+    "results": [
+      {
+        "example": 68,
+        "engine": "pdflatex",
+        "status": "pass"
+      },
+      {
+        "example": 68,
+        "engine": "lualatex",
+        "status": "pass"
+      },
+      {
+        "example": 68,
+        "engine": "xelatex",
+        "status": "pass"
+      }
+    ],
+    "counts": {
+      "pass": 3,
+      "fail": 0
+    },
+    "source_sha256": "537456fb7351c4c891eaa616125f69c4daeeb23f95168b1d89ae146262629907"
+  },
+  "documentation": {
+    "source_sha256": "537456fb7351c4c891eaa616125f69c4daeeb23f95168b1d89ae146262629907",
+    "package_sha256": "4d09056c24dc7bd7012deeb3273c328a217053ad04fa2f46198eccb19458cd06",
+    "bibliography_backend": "biber",
+    "commands": [
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "coop-writing.ins"
+        ],
+        "returncode": 0,
+        "log": "00-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "01-lualatex.log"
+      },
+      {
+        "argv": [
+          "biber",
+          "coop-writing"
+        ],
+        "returncode": 0,
+        "log": "02-biber.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gind.ist",
+          "-o",
+          "coop-writing.ind",
+          "coop-writing.idx"
+        ],
+        "returncode": 0,
+        "log": "03-makeindex.log"
+      },
+      {
+        "argv": [
+          "makeindex",
+          "-s",
+          "gglo.ist",
+          "-o",
+          "coop-writing.gls",
+          "coop-writing.glo"
+        ],
+        "returncode": 0,
+        "log": "04-makeindex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "05-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "06-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "coop-writing.dtx"
+        ],
+        "returncode": 0,
+        "log": "07-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "08-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "09-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "10-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "11-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "12-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "13-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "14-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "quickref-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "15-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "16-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "17-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "18-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-example-en-us.tex"
+        ],
+        "returncode": 0,
+        "log": "19-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "20-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "21-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "22-lualatex.log"
+      },
+      {
+        "argv": [
+          "lualatex",
+          "-interaction=nonstopmode",
+          "-halt-on-error",
+          "-file-line-error",
+          "max-exemplo-pt-br.tex"
+        ],
+        "returncode": 0,
+        "log": "23-lualatex.log"
+      }
+    ],
+    "generated_files": [
+      "coop-writing.sty",
+      "tests/coop-writing.sty",
+      "README.md",
+      "README-pt-br.md",
+      "new.md",
+      "changes.md",
+      "docs/v2-roadmap.md",
+      "tests/v2/README.md",
+      "tests/v2/coppetex/README.md",
+      "coop-writing.bib",
+      "quickref-en-us.tex",
+      "quickref-pt-br.tex",
+      "max-example-en-us.tex",
+      "max-exemplo-pt-br.tex",
+      "example-fragments/editing-input.tex",
+      "example-fragments/editing-include.tex",
+      "example-fragments/submit-input.tex",
+      "example-fragments/submit-include.tex",
+      "example-fragments/publish-input.tex",
+      "example-fragments/publish-include.tex",
+      "tools/build-docs.py",
+      "coop-writing.ins"
+    ],
+    "pdfs": [
+      {
+        "file": "coop-writing.pdf",
+        "sha256": "7896a6672f5fca5eea6368ffae85090ea22dc40b03df93efec5240cae112edbc"
+      },
+      {
+        "file": "quickref-en-us.pdf",
+        "sha256": "2cd3268bfb1592738e9d2677e643da4359285d56e655bcd4d7229a3bf7fd1487"
+      },
+      {
+        "file": "quickref-pt-br.pdf",
+        "sha256": "9fd48199552b9b963c2b1a19ca9b6d93b8db7921518c3b293a7a112b877be1da"
+      },
+      {
+        "file": "max-example-en-us.pdf",
+        "sha256": "97b95976d0fc3cc4137ebd50da35e019401f969d326bb1117be409376e397430"
+      },
+      {
+        "file": "max-exemplo-pt-br.pdf",
+        "sha256": "482cc3ed8f55b1ae56ef543996bde84ef39e74fea64c16e6b7cf94b4774a040b"
+      }
+    ],
+    "status": "passed",
+    "generation": "byte-identical"
+  },
+  "visual_review": {
+    "manual_pages": [
+      37,
+      39
+    ],
+    "maximal_example_page": 2,
+    "findings": "No clipping or overlap on reviewed pages."
+  },
+  "limits": [
+    "Nested operations are executed and registered only in selected parent passages.",
+    "The 198-case corpus preceded the local margin-only adjustment to lesson 68; all three engines passed that final lesson separately.",
+    "Citation investigation and its proposed alternatives are separate scratch experiments, not implemented package changes."
+  ]
+}

@@ -62,7 +62,7 @@
 \makeatother
 \title{\textsf{coop-writing} \coopwritingversion\\User Manual and Documented Implementation}
 \author{Geraldo Xexéo}
-\date{29 November 2026}
+\date{30 November 2026}
 \GetFileInfo{coop-writing.sty}
 \makeindex
 \MakeShortVerb{\|}
@@ -1688,6 +1688,45 @@
 % Report problems with the package version, engine/distribution, class, options, smallest failing source, and relevant logs.
 %
 % \section{Editing several paragraphs}\label{guide:blocks}
+% Use a block environment when one editorial operation spans several
+% paragraphs.
+% Separate the paragraphs with ordinary blank source lines inside the block;
+% the complete passage remains one suggestion with one editorial heading.
+% Short inline commands remain convenient for edits within a paragraph.
+%
+% The following example declares the editorial assistant with the prefix
+% \texttt{ia} in the preamble and uses the corresponding insertion block
+% in the document body.
+% \begin{verbatim}
+% % Preamble (with coop-writing loaded in editing mode):
+% \cwnamedef{ia}{green!45!black}{Editorial assistant}
+% % Body:
+% \begin{iasugblock}[Clarify the limitations]
+% The initial estimates follow a heuristic.
+% Validation requires observations from an actual application.
+%
+% The descriptive indicator depends on the group observed.
+% Its precision increases with the number of independent responses.
+% \end{iasugblock}
+% \end{verbatim}
+% \CWExampleResult
+% \begingroup
+% \cwnamedef{ia}{green!45!black}{Editorial assistant}
+% \begin{iasugblock}[Clarify the limitations]
+% The initial estimates follow a heuristic.
+% Validation requires observations from an actual application.
+%
+% The descriptive indicator depends on the group observed.
+% Its precision increases with the number of independent responses.
+% \end{iasugblock}
+% \endgroup
+% The two paragraphs form one suggestion under one heading in
+% \texttt{editing}. Blank lines continue to separate paragraphs in ordinary
+% manuscript text.
+% This example uses the manual's global \texttt{editing} mode; no mode
+% switch is needed to display its result.
+%
+% \subsection{Comments, replacements and identified blocks}
 % Each contributor receives block environments for the comment, insertion,
 % removal and replacement operations.
 % Add the suffix \texttt{block} to the corresponding command name.
@@ -1791,6 +1830,49 @@
 % Use ordinary LaTeX markup in these collected bodies. Literal verbatim
 % environments require an independent input file or a verbatim-safe context.
 %
+% \subsection{Comments and blocks inside other blocks}
+% A block body can contain an inline comment or another block.
+% In the following example Alice proposes a passage, Bob comments on it,
+% and Alice adds a block within Bob's comment block.
+% Each nested operation keeps its own contributor; the outer passage
+% continues after the inner environments end.
+% \begin{verbatim}
+% \begingroup\marginsfalse
+% \begin{alicesugblock}[State the evidence]
+% The wolf concealed his identity.\bob{Identify the disguise.}
+%
+% \begin{bobblock}
+% Separate actions from intentions.
+% \begin{aliceblock}
+% The disguise provides evidence of deception.
+% \end{aliceblock}
+% \end{bobblock}
+% The proposed passage continues after the nested discussion.
+% \end{alicesugblock}
+% \endgroup
+% \end{verbatim}
+% \CWExampleResult
+% \begingroup\marginsfalse
+% \cwnamedef{cwnestalice}{red}{Alice Smith}
+% \cwnamedef{cwnestbob}{blue}{Bob Jones}
+% \begin{cwnestalicesugblock}[State the evidence]
+% The wolf concealed his identity.\cwnestbob{Identify the disguise.}
+%
+% \begin{cwnestbobblock}
+% Separate actions from intentions.
+% \begin{cwnestaliceblock}
+% The disguise provides evidence of deception.
+% \end{cwnestaliceblock}
+% \end{cwnestbobblock}
+% The proposed passage continues after the nested discussion.
+% \end{cwnestalicesugblock}
+% \endgroup
+% In clean modes, only the selected outer passage is processed.
+% A nested comment disappears with its parent comment, and a nested operation
+% in an unselected side of a replacement is not executed or registered there.
+% Keep an operation outside the enclosing block when it must remain
+% independently available after that passage is suppressed.
+%
 % \subsection{Migrating suggestions that use \texttt{\textbackslash endgraf}}
 % In ordinary text, a blank source line starts a new paragraph, just as
 % |\par| or |\endgraf| ends the current one.
@@ -1799,33 +1881,16 @@
 % proposed text through |\textcolor|, whose text argument rejects an explicit
 % |\par| token. The |\endgraf| token passes argument scanning and ends the
 % paragraph when typeset.
-% Move the passage to the corresponding block environment and replace each
-% |\endgraf| with a blank line between paragraphs.
-% In the example, the preamble has already defined the contributor
-% prefix \texttt{ia} with |\cwnamedef|.
-% \begin{verbatim}
-% \begin{iasugblock}[Clarify the limitations]
-% The initial estimates follow a heuristic.
-% Validation requires observations from an actual application.
-%
-% The descriptive indicator depends on the group observed.
-% Its precision increases with the number of independent responses.
-% \end{iasugblock}
-% \end{verbatim}
-% \CWExampleResult
-% \begingroup
-% \cwnamedef{ia}{green!45!black}{Editorial assistant}
-% \begin{iasugblock}[Clarify the limitations]
-% The initial estimates follow a heuristic.
-% Validation requires observations from an actual application.
-%
-% The descriptive indicator depends on the group observed.
-% Its precision increases with the number of independent responses.
-% \end{iasugblock}
-% \endgroup
-% The two paragraphs form one suggestion under one heading in
-% \texttt{editing}. Blank lines continue to separate paragraphs in ordinary
-% manuscript text.
+% For a multi-paragraph insertion, move the passage from |\iasug{...}|
+% to the |iasugblock| environment shown at the start of this section.
+% Remove the inline command's outer argument braces and replace each
+% |\endgraf| with a blank source line between paragraphs.
+% Keep the paragraph text, citations and ordinary LaTeX markup inside the block.
+% The block renderer handles the paragraph boundaries directly, so this
+% workaround is unnecessary in the new form.
+% The same migration applies to the corresponding comment, removal and
+% replacement blocks described above.
+% This changes the editorial container; it does not itself accept the suggestion.
 %
 % \StopEventually{}
 %
@@ -4912,6 +4977,7 @@ python tests/v2/extended.py --output cw-test-runs/extended
 python tests/v2/paired.py --output cw-test-runs/paired
 python tests/v2/lists.py --output cw-test-runs/lists
 python tests/v2/operations.py --output cw-test-runs/operations
+python tests/v2/nested_blocks.py --output cw-test-runs/nested-blocks
 ```
 
 The candidate-only standard profile checks the 1,212 existing characterization configurations, with output contracts and no-package transparency controls. Missing classes/packages are reported as skips or compilation failures, not passes. Baseline characterization remains separate because intentional v2 changes make exact v1.9.1 equivalence inappropriate. The defect suite reproduces formatted bookmarks, draft aliases, scoped aliases, duplicate recovery and calendar boundaries. It requires PyMuPDF (`fitz`) to inspect actual bookmark titles. Use `--integration hyperref` or `--class-name abntex2` with the candidate runner to repeat an affected subset or retry a class after installing its dependency.
@@ -4923,6 +4989,8 @@ The candidate-only standard profile checks the 1,212 existing characterization c
 `manual.py` reads the marked complete verbatim examples directly from the DTX, then compiles them with all three engines and checks their resulting entity states. It also compiles the extension example and checks all 34 source/destination state pairs per engine, including replies that preserve state. The transition-contract fixture uses clean rendering to avoid creating dozens of irrelevant margin floats; the tutorial examples retain their documented modes.
 
 The PDF-text analyzer removes only synthetic contributor margin labels and line-end hyphenation when recognizing API sentinel words. This prevents genuine manuscript text from being misclassified when PDF extraction interleaves margin marks with a broken word; transparency comparisons retain the original extraction.
+
+`nested_blocks.py` checks comments inside blocks, the block-family cross-product, same-name nesting and three-level replacements in the three engines and four modes. It verifies selected PDF text, contributor ownership, operation states, list records and export suppression. Inner operations are processed only when the enclosing passage is selected.
 
 ## Baseline characterization
 
@@ -5699,6 +5767,41 @@ Identifiers share one namespace across comments, tasks and suggestions. Decision
 \bobtaskr{A completed task.}{task02}\cwresolve{task02}
 \bobevidencer[Additional claim]{Provide a reference.}{category01}
 \bobdefer{category01}
+\section{Nested comments and multi-paragraph edits}
+The accepted passage below contains an inline comment, a comment block and a nested replacement.
+Each identified operation is closed explicitly before the submission check.
+\bobaccept{block-evidence}
+\begin{alicesugrblock}[Add the evidence]{block-evidence}
+The wolf used a disguise to conceal his identity.
+
+The disguise supported his deception.\bobr{Check the evidence in the story.}{block-inline}
+\bobresolve{block-inline}
+\begin{bobrblock}{block-discussion}
+Distinguish the wolf's actions from his intentions.
+\alice{The wording should identify an observable action.}
+\begin{aliceblock}
+The nested discussion concerns the same passage.
+\end{aliceblock}
+\end{bobrblock}
+\bobresolve{block-discussion}
+\begin{bobswaprblock}[Describe the action]{block-wording}
+\begin{cwold}
+The wolf was responsible.
+\end{cwold}
+\begin{cwnew}
+The wolf deceived Little Red Riding Hood.
+\begin{aliceswapblock}[Specify the disguise]
+\begin{cwold}
+He changed his appearance.
+\end{cwold}
+\begin{cwnew}
+He wore the grandmother's clothes.
+\end{cwnew}
+\end{aliceswapblock}
+\end{cwnew}
+\end{bobswaprblock}
+\aliceaccept{block-wording}
+\end{alicesugrblock}
 \section{Queries, lists and reports}
 The following values are explicit inspection output; such queries are not hidden by publication modes.
 \begin{longtable}{@{}ll@{}}\toprule Query & Value\\\midrule\endhead
@@ -5902,6 +6005,41 @@ Os identificadores compartilham um espaço único entre comentários, tarefas e 
 \bobtaskr{A completed task.}{task02}\cwresolve{task02}
 \bobevidencer[Additional claim]{Provide a reference.}{category01}
 \bobdefer{category01}
+\section{Comentários aninhados e edições de vários parágrafos}
+O trecho aceito abaixo contém um comentário inline, um bloco de comentário e uma substituição aninhada.
+Cada operação identificada é encerrada explicitamente antes da verificação de submissão.
+\bobaccept{block-evidence}
+\begin{alicesugrblock}[Add the evidence]{block-evidence}
+The wolf used a disguise to conceal his identity.
+
+The disguise supported his deception.\bobr{Check the evidence in the story.}{block-inline}
+\bobresolve{block-inline}
+\begin{bobrblock}{block-discussion}
+Distinguish the wolf's actions from his intentions.
+\alice{The wording should identify an observable action.}
+\begin{aliceblock}
+The nested discussion concerns the same passage.
+\end{aliceblock}
+\end{bobrblock}
+\bobresolve{block-discussion}
+\begin{bobswaprblock}[Describe the action]{block-wording}
+\begin{cwold}
+The wolf was responsible.
+\end{cwold}
+\begin{cwnew}
+The wolf deceived Little Red Riding Hood.
+\begin{aliceswapblock}[Specify the disguise]
+\begin{cwold}
+He changed his appearance.
+\end{cwold}
+\begin{cwnew}
+He wore the grandmother's clothes.
+\end{cwnew}
+\end{aliceswapblock}
+\end{cwnew}
+\end{bobswaprblock}
+\aliceaccept{block-wording}
+\end{alicesugrblock}
 \section{Consultas, listas e relatórios}
 Os valores abaixo são saída explícita de inspeção; essas consultas não são ocultadas pelos modos de publicação.
 \begin{longtable}{@{}ll@{}}\toprule Query & Value\\\midrule\endhead

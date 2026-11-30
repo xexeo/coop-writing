@@ -94,6 +94,41 @@ Os identificadores compartilham um espaço único entre comentários, tarefas e 
 \bobtaskr{A completed task.}{task02}\cwresolve{task02}
 \bobevidencer[Additional claim]{Provide a reference.}{category01}
 \bobdefer{category01}
+\section{Comentários aninhados e edições de vários parágrafos}
+O trecho aceito abaixo contém um comentário inline, um bloco de comentário e uma substituição aninhada.
+Cada operação identificada é encerrada explicitamente antes da verificação de submissão.
+\bobaccept{block-evidence}
+\begin{alicesugrblock}[Add the evidence]{block-evidence}
+The wolf used a disguise to conceal his identity.
+
+The disguise supported his deception.\bobr{Check the evidence in the story.}{block-inline}
+\bobresolve{block-inline}
+\begin{bobrblock}{block-discussion}
+Distinguish the wolf's actions from his intentions.
+\alice{The wording should identify an observable action.}
+\begin{aliceblock}
+The nested discussion concerns the same passage.
+\end{aliceblock}
+\end{bobrblock}
+\bobresolve{block-discussion}
+\begin{bobswaprblock}[Describe the action]{block-wording}
+\begin{cwold}
+The wolf was responsible.
+\end{cwold}
+\begin{cwnew}
+The wolf deceived Little Red Riding Hood.
+\begin{aliceswapblock}[Specify the disguise]
+\begin{cwold}
+He changed his appearance.
+\end{cwold}
+\begin{cwnew}
+He wore the grandmother's clothes.
+\end{cwnew}
+\end{aliceswapblock}
+\end{cwnew}
+\end{bobswaprblock}
+\aliceaccept{block-wording}
+\end{alicesugrblock}
 \section{Consultas, listas e relatórios}
 Os valores abaixo são saída explícita de inspeção; essas consultas não são ocultadas pelos modos de publicação.
 \begin{longtable}{@{}ll@{}}\toprule Query & Value\\\midrule\endhead

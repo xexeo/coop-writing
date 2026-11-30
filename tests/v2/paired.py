@@ -58,11 +58,14 @@ EXPECTED = {
     61: ['Did everyone complete the survey?'], 62: ['Only respondents expressed a preference.'],
     63: ['Accepted:', 'All survey respondents'],
     60: ['sample-xyz', 'units-xyz', 'Check the sample.', 'Check the units.'],
-    64: ['The wolf was responsible.', 'Identify the action', 'the disguise contributed'],
-    65: ['Original', 'Proposed', 'The wolf deceived Little Red Riding Hood'],
-    66: ['Main idea', 'Example University'],
-    67: ['Clarify the limitations', 'The initial estimates follow a heuristic.',
+    64: ['Clarify the limitations', 'The initial estimates follow a heuristic.',
          'Its precision increases with the number of independent responses.'],
+    65: ['The wolf was responsible.', 'Identify the action', 'the disguise contributed'],
+    66: ['Original', 'Proposed', 'The wolf deceived Little Red Riding Hood'],
+    67: ['Main idea', 'Example University'],
+    68: ['Identify the disguise.', 'Separate actions from intentions.',
+         'The disguise provides evidence of deception.',
+         'The proposed passage continues after the nested discussion.'],
 }
 
 
@@ -88,8 +91,6 @@ def prepare(block, index):
             setup += '\n'+r'\cwnamedef{'+prefix+'}{'+color+'}{'+name+'}'
     if index == 29:
         body = r'\alicetaskr{Interval}{interval02}\aliceswapr{old}{new}{claim02}'+body+r'\cwreport'
-    if index == 67:
-        setup += '\n'+r'\cwnamedef{ia}{green!45!black}{Editorial assistant}'
     if index == 44:
         body = r'\alicer{Review target}{claim02}'+body
     return setup+'\n'+r'\begin{document}'+'\n'+body+'\n'+r'\end{document}'
@@ -105,7 +106,7 @@ def main():
     dtx = (ROOT/'coop-writing.dtx').read_text().split('% \\StopEventually', 1)[0]
     blocks = ['\n'.join(line[2:] for line in m[1].splitlines())
               for m in re.finditer(r'% \\begin\{verbatim\}\n(.*?)% \\end\{verbatim\}', dtx, re.S)]
-    assert len(blocks) == 68, 'Update lesson prerequisites when the manual changes.'
+    assert len(blocks) == 69, 'Update lesson prerequisites when the manual changes.'
     results = []
     def one(case):
         i, engine = case
