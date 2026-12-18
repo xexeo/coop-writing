@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>coop-writing — LaTeX Support for Cooperative Writing</title>
+  <meta name="description" content="LaTeX package for collaborative editorial notes, inline comments, revision tracking, to-dos, and clean submission builds.">
+  <meta name="author" content="Geraldo Xexéo">
+  <meta name="theme-color" content="#2B3A67">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="./"><img src="assets/logo.svg" alt="coop-writing"></a>
+      <nav class="nav-links">
+        <a href="#features">Features</a><a href="#quickstart">Quick Start</a><a href="#docs">Docs</a>
+        <a class="nav-gh" href="https://github.com/xexeo/coop-writing">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <img class="hero-logo" src="assets/logo.svg" alt="coop-writing">
+        <h1>Editorial review and comments, <em>built into LaTeX</em>.</h1>
+        <p class="lead">Write papers, theses, and books collaboratively with color-coded author notes, inline suggestions, to-do lists, and a one-switch clean mode for camera-ready submission.</p>
+        <div class="badges"><span class="badge">LaTeX Package</span><span class="badge">v2.0</span><span class="badge">CTAN-ready DTX</span><span class="badge">EN & PT-BR</span><span class="badge">MIT License</span></div>
+        <div class="cta-row"><a class="btn btn-primary" href="#quickstart">Quick Start</a><a class="btn btn-secondary" href="https://github.com/xexeo/coop-writing">Source on GitHub ↗</a></div>
+      </div>
+    </section>
+    
+<section id="features">
+  <div class="wrap">
+    <h2>Designed for advisors, coauthors, and reviewers.</h2>
+    <div class="grid-3">
+      <article class="card"><h3>Inline &amp; Margin Comments</h3><p>Mark questions, suggestions, and revisions directly in the LaTeX source with clear visual markers per author.</p></article>
+      <article class="card"><h3>Clean Submission Mode</h3><p>Flip a single package option to strip all editorial markup and produce a clean camera-ready PDF.</p></article>
+      <article class="card"><h3>DTX Single Source</h3><p>Distributed as <code>coop-writing.dtx</code> with documented implementation, English &amp; Portuguese READMEs, and CTAN packaging.</p></article>
+    </div>
+  </div>
+</section>
+<section class="alt" id="quickstart">
+  <div class="wrap">
+    <h2>Quick Start</h2>
+<pre>\documentclass{article}
+\usepackage{coop-writing}
+\begin{document}
+Draft paragraph. \ednote{Check citation year before submission.}
+\end{document}</pre>
+  </div>
+</section>
+<section id="docs">
+  <div class="wrap">
+    <h2>Documentation &amp; Files</h2>
+    <div class="downloads">
+      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/README.md"><div><strong>README (English)</strong><small>Usage guide and options</small></div><span class="dl-tag">MD ↗</span></a>
+      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/README-pt-br.md"><div><strong>README (Português)</strong><small>Guia de uso em português</small></div><span class="dl-tag">MD ↗</span></a>
+      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/docs/v2-roadmap.md"><div><strong>v2 Roadmap</strong><small>Architecture and upcoming features</small></div><span class="dl-tag">MD ↗</span></a>
+    </div>
+  </div>
+</section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" alt="coop-writing">
+        <p>© 2026 <a href="https://xexeo.net">Geraldo Xexéo</a> · Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/xexeo/coop-writing">GitHub ↗</a>
+        <a href="https://xexeo.github.io/">Hub Geraldo Xexéo ↗</a>
+        <a href="https://xexeo.net">xexeo.net ↗</a>
+      </div>
+    </div>
+  </footer>
+  
+</body>
+</html>
