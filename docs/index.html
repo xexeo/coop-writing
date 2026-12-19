@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>coop-writing — LaTeX Support for Cooperative Writing</title>
-  <meta name="description" content="LaTeX package for collaborative editorial notes, inline comments, revision tracking, to-dos, and clean submission builds.">
+  <title>coop-writing — Collaborative Editorial Tools for LaTeX</title>
+  <meta name="description" content="LaTeX package for multi-author comments, inline suggestions, tracked revisions, tasks, anonymization, and clean camera-ready builds.">
   <meta name="author" content="Geraldo Xexéo">
   <meta name="theme-color" content="#2B3A67">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -14,54 +14,323 @@
   <header class="site-header">
     <div class="wrap nav">
       <a class="nav-brand" href="./"><img src="assets/logo.svg" alt="coop-writing"></a>
-      <nav class="nav-links">
-        <a href="#features">Features</a><a href="#quickstart">Quick Start</a><a href="#docs">Docs</a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#examples">Examples</a>
+          <a href="#modes">Modes</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="#docs">Docs</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language switcher">
+          <a class="lang-btn active" href="./" hreflang="en" lang="en">
+            <svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#B22234"/><path d="M0 2h18M0 4.5h18M0 7h18M0 9.5h18M0 11.5h18" stroke="#fff" stroke-width="1"/><rect width="8" height="6.5" fill="#3C3B6E"/></svg>
+            EN
+          </a>
+          <a class="lang-btn" href="pt/" hreflang="pt-BR" lang="pt-BR">
+            <svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#009B3A"/><polygon points="9,1.5 16.2,6 9,10.5 1.8,6" fill="#FFDF00"/><circle cx="9" cy="6" r="2.3" fill="#002776"/></svg>
+            PT-BR
+          </a>
+        </div>
         <a class="nav-gh" href="https://github.com/xexeo/coop-writing">GitHub ↗</a>
-      </nav>
+      </div>
     </div>
   </header>
+
   <main>
     <section class="hero">
       <div class="wrap">
         <img class="hero-logo" src="assets/logo.svg" alt="coop-writing">
-        <h1>Editorial review and comments, <em>built into LaTeX</em>.</h1>
-        <p class="lead">Write papers, theses, and books collaboratively with color-coded author notes, inline suggestions, to-do lists, and a one-switch clean mode for camera-ready submission.</p>
-        <div class="badges"><span class="badge">LaTeX Package</span><span class="badge">v2.0</span><span class="badge">CTAN-ready DTX</span><span class="badge">EN & PT-BR</span><span class="badge">MIT License</span></div>
-        <div class="cta-row"><a class="btn btn-primary" href="#quickstart">Quick Start</a><a class="btn btn-secondary" href="https://github.com/xexeo/coop-writing">Source on GitHub ↗</a></div>
+        <h1>Collaborative review and revision tracking, <em>built into LaTeX</em>.</h1>
+        <p class="lead">Keep color-coded co-author comments, questions, tracked edits, tasks, and anonymization inside your LaTeX source—then switch a single package option to build a spotless submission or camera-ready PDF.</p>
+        <div class="badges">
+          <span class="badge">LaTeX Package</span>
+          <span class="badge badge-accent">v2.0.0-rc.1</span>
+          <span class="badge">CTAN</span>
+          <span class="badge">MIT License</span>
+          <span class="badge">EN &amp; PT-BR</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#examples">See Live Examples</a>
+          <a class="btn btn-secondary" href="#quickstart">Quick Start</a>
+          <a class="btn btn-secondary" href="https://ctan.org/pkg/coop-writing">CTAN ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/coop-writing/blob/main/coop-writing.pdf">Manual PDF ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/coop-writing">GitHub ↗</a>
+        </div>
       </div>
     </section>
-    
-<section id="features">
-  <div class="wrap">
-    <h2>Designed for advisors, coauthors, and reviewers.</h2>
-    <div class="grid-3">
-      <article class="card"><h3>Inline &amp; Margin Comments</h3><p>Mark questions, suggestions, and revisions directly in the LaTeX source with clear visual markers per author.</p></article>
-      <article class="card"><h3>Clean Submission Mode</h3><p>Flip a single package option to strip all editorial markup and produce a clean camera-ready PDF.</p></article>
-      <article class="card"><h3>DTX Single Source</h3><p>Distributed as <code>coop-writing.dtx</code> with documented implementation, English &amp; Portuguese READMEs, and CTAN packaging.</p></article>
-    </div>
-  </div>
-</section>
-<section class="alt" id="quickstart">
-  <div class="wrap">
-    <h2>Quick Start</h2>
-<pre>\documentclass{article}
-\usepackage{coop-writing}
+
+    <section id="features">
+      <div class="wrap">
+        <span class="section-kicker">Capabilities</span>
+        <h2>Designed for advisors, co-authors, and reviewers.</h2>
+        <p class="section-sub">Editorial state stays version-controlled alongside your prose, so feedback never drifts out of sync across external PDF files.</p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-icon">A</div>
+            <h3>Per-Author Command Families</h3>
+            <p>Declare contributors with <code>\cwnamedef{alice}{blue}{Alice}</code> to generate <code>\alice</code>, <code>\alicer</code>, <code>\aliceswapr</code>, <code>\alicereply</code>, and <code>\alicetaskr</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">¶</div>
+            <h3>Inline, Margin &amp; Block Notes</h3>
+            <p>Highlight passages with colored margin tags and footnotes, or wrap multi-paragraph proposals in <code>alicesugrblock</code> and <code>swaprblock</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">⇄</div>
+            <h3>Tracked Decisions &amp; Replies</h3>
+            <p>Resolve comments, accept or reject edits, and defer open items with <code>\cwaccept</code>, <code>\cwreject</code>, <code>\cwresolve</code>, and <code>\cwdefer</code>—even before declaration.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">✓</div>
+            <h3>Tasks, Filters &amp; CSV Export</h3>
+            <p>Assign priorities and due dates with <code>\cwset</code>, filter summaries with <code>\cwlist</code> or <code>\cwreport</code>, check readiness via <code>\cwstrictsubmission</code>, and export CSV.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">⚡</div>
+            <h3>One-Switch Clean Builds</h3>
+            <p>Compile with <code>[editing]</code> during review, <code>[submit]</code> for double-blind anonymization (<code>\cwanon</code>, <code>\cwblind</code>), or <code>[publish]</code> for final output.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🌐</div>
+            <h3>Dynamic EN &amp; PT-BR</h3>
+            <p>Presentation follows <code>babel</code> or <code>polyglossia</code> automatically, with optional Portuguese command aliases via <code>\cwloadaliases{portuguese}</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="examples">
+      <div class="wrap">
+        <span class="section-kicker">Real LaTeX Output</span>
+        <h2>Visual Examples Gallery</h2>
+        <p class="section-sub">Every preview below was compiled directly with <code>coop-writing</code> v2.0.0-rc.1 and LuaLaTeX. Click any page to inspect it full-size, or copy the LaTeX snippet to try it yourself.</p>
+
+        <div class="examples-stack">
+          <article class="example-card">
+            <div class="example-header">
+              <h3>1. Multi-Author Comments, Custom Questions &amp; Replies</h3>
+              <span class="example-tag">ex-review-en.png</span>
+            </div>
+            <div class="example-body">
+              <div class="paper-frame">
+                <img src="assets/ex-review-en.png" alt="Rendered LaTeX page showing color-coded comments, a custom question type, an inline replacement, a reply, and an assigned task from Alice, Bob, and Carol." loading="lazy" data-zoom>
+                <p class="paper-caption">Highlighted passages, right-margin contributor markers, colored footnotes with IDs, custom <code>\bobquestion</code> type, threaded <code>\bobreply</code>, and tracked <code>\caroltaskr</code>.</p>
+              </div>
+              <div class="code-panel">
+                <div class="code-toolbar">
+                  <span>LaTeX Source (EN)</span>
+                  <button class="copy-btn" type="button" data-copy="code-review-en">Copy</button>
+                </div>
+                <pre id="code-review-en">\usepackage[editing]{coop-writing}
+
+\cwnamedef{alice}{blue!75!black}{Alice}
+\cwnamedef{bob}{red!75!black}{Bob}
+\cwnamedef{carol}{teal!75!black}{Carol}
+\cwdefinecommenttype{question}{Question}
+
+\section*{1. Introduction and Motivation}
+
+Collaborative manuscript preparation often separates editorial feedback from the \alicer[LaTeX source]{Should we mention Overleaf and Git workflows here?}{intro01}, forcing co-authors to track comments across external PDFs. With \texttt{coop-writing}, annotations live directly alongside the text.\bobreply{intro01}{Yes, let us add a short sentence about Git diffs.}
+
+Our empirical evaluation shows that \bobquestion[latency dropped by 38\%]{Did we measure median or p95 latency across all twelve trials?} under realistic network load. Furthermore, \aliceswap[Tighter phrasing]{the proposed pipeline can process}{the pipeline processes} concurrent updates without locking the main branch.\caroltaskr{Verify Table 2 confidence intervals before submission.}{stat01}
+\cwset{stat01}{priority=high,assignee=bob,due=2026-12-15}</pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="example-card">
+            <div class="example-header">
+              <h3>2. Track Changes, TODOs, Citations &amp; Entity List</h3>
+              <span class="example-tag">ex-editing-en.png</span>
+            </div>
+            <div class="example-body">
+              <div class="paper-frame">
+                <img src="assets/ex-editing-en.png" alt="Rendered LaTeX page showing tracked insertions, removals, deferred replacements, citation requests, inline TODO box, and the generated tracked entity list." loading="lazy" data-zoom>
+                <p class="paper-caption">Accepted insertion (<code>ins01</code>), open removal (<code>rem01</code>), deferred replacement (<code>swap01</code>), <code>\pleasecite</code> prompt, framed inline TODO, and filtered/live <code>\cwlist</code> summary.</p>
+              </div>
+              <div class="code-panel">
+                <div class="code-toolbar">
+                  <span>LaTeX Source (EN)</span>
+                  <button class="copy-btn" type="button" data-copy="code-editing-en">Copy</button>
+                </div>
+                <pre id="code-editing-en">\section*{2. Revision Tracking \&amp; Editorial List}
+
+In distributed editing, \alicesugr[Clarify scope]{reproducible}{ins01} editorial decisions eliminate guesswork. While \bobremr[Redundant qualifier]{legacy manual}{rem01} synchronization delays convergence, \aliceswapr[Prefer active voice]{the draft was validated by three reviewers}{three reviewers validated the draft}{swap01}. Recent benchmarks confirm this trend\pleasecite[2026 workflow benchmark.].\bobtaskr{Check anonymization of institution names.}{anon01}
+
+\bobaccept{ins01}
+\cwdefer{swap01}
+\cwset{ins01}{category=clarity,assignee=bob}
+\cwset{rem01}{category=conciseness,assignee=bob}
+\cwset{swap01}{priority=high,category=style,assignee=alice}
+
+\cwtodo[inline]{Expand Section 3 with camera-ready checklist before Friday.}
+\cwset{anon01}{priority=urgent,category=blind,assignee=alice,due=2026-12-20}
+
+\subsection*{Tracked Entities (\texttt{\string\cwlist})}
+{\small\cwlist}</pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="example-card example-wide">
+            <div class="example-header">
+              <h3>3. One-Switch Compilation: <code>[editing]</code> Draft vs. <code>[publish]</code> Clean Mode</h3>
+              <span class="example-tag">ex-final-vs-draft.png</span>
+            </div>
+            <div class="example-body">
+              <div class="paper-frame">
+                <img src="assets/ex-final-vs-draft.png" alt="Side-by-side comparison of the exact same LaTeX source compiled in editing mode on the left and publish mode on the right." loading="lazy" data-zoom>
+                <p class="paper-caption">Left: <code>[editing]</code> reveals comments, draft blocks, TODOs, and protected identity markers. Right: <code>[publish]</code> strips all editorial notes, applies accepted edits (<code>reproducible</code>), and preserves the original text for undecided items.</p>
+              </div>
+              <div class="code-panel">
+                <div class="code-toolbar">
+                  <span>Same LaTeX Source — Two Package Modes</span>
+                  <button class="copy-btn" type="button" data-copy="code-compare">Copy</button>
+                </div>
+                <pre id="code-compare">% Toggle only the package option:
+% \usepackage[editing]{coop-writing}  -> left page
+% \usepackage[publish]{coop-writing}  -> right page
+
+\section*{3. Evaluation Results}
+
+Across twelve trials at \cwanon{COPPE/UFRJ}, \alicesugr[Add scope]{reproducible}{eval01} execution \alicer[reduces variance]{Clarify metric in caption.}{fig01} across every workload. Moreover, \bobswapr[Tighter prose]{the proposed engine handles}{our engine handles}{eval02} concurrent edits seamlessly.\cwtodo{Confirm camera-ready page limit.}
+
+\begin{cwdraft}[Working Note]
+Check whether Appendix A should include raw timings.
+\end{cwdraft}
+
+\bobaccept{eval01}
+\cwresolve{fig01}</pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="example-card">
+            <div class="example-header">
+              <h3>4. Bilingual Collaboration in Portuguese (PT-BR)</h3>
+              <span class="example-tag">ex-review-pt.png</span>
+            </div>
+            <div class="example-body">
+              <div class="paper-frame">
+                <img src="assets/ex-review-pt.png" alt="Rendered Portuguese LaTeX page with Orientador and Aluno comments, question, replacement suggestion, citation prompt, and task." loading="lazy" data-zoom>
+                <p class="paper-caption">Automatic Portuguese localization via <code>babel</code> plus optional Portuguese command aliases (<code>\cwautor</code>, <code>\cwdefinirtipocomentario</code>, <code>\favorcitar</code>, <code>\alunosubstitui</code>).</p>
+              </div>
+              <div class="code-panel">
+                <div class="code-toolbar">
+                  <span>LaTeX Source (PT-BR)</span>
+                  <button class="copy-btn" type="button" data-copy="code-review-pt">Copy</button>
+                </div>
+                <pre id="code-review-pt">\usepackage[brazilian]{babel}
+\usepackage[editing]{coop-writing}
+
+\cwloadaliases{portuguese}
+\cwautor{orientador}{blue!75!black}{Orientador}
+\cwautor{aluno}{teal!75!black}{Aluno}
+\cwdefinirtipocomentario{questao}{Questão}
+
+\section*{1. Metodologia Experimental}
+
+A revisão colaborativa de dissertações exige \orientadorrotulo[rastreabilidade contínua]{Detalhar como as decisões ficam no código-fonte.}{met01} entre orientador e estudante. Nos testes iniciais, \orientadorquestao[a latência média caiu 34\%]{Qual foi o tamanho da amostra e o intervalo de confiança?} após a refatoração do módulo de cache.\alunoresponder{met01}{Adicionada nota sobre histórico no Git.}
+
+Além disso, \alunosubstitui[Mais conciso]{foi possível observar menor}{observou-se menor} consumo de memória durante a compilação final\favorcitar[referência da ferramenta.].\orientadortarefar{Revisar tabela comparativa do Capítulo 3.}{rev01}
+\cwconfigurar{rev01}{priority=high,assignee=aluno,due=2026-12-18}</pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes">
+      <div class="wrap">
+        <span class="section-kicker">Workflow Modes</span>
+        <h2>Four Principal Package Options</h2>
+        <p class="section-sub">Keep all editorial history in your <code>.tex</code> source and select one principal mode per compilation.</p>
+        <div class="modes-grid">
+          <div class="mode-card mode-edit">
+            <code class="mode-opt">editing</code>
+            <p>Shows highlights, margin labels, footnotes, tracked suggestions, tasks, drafts, subjects, and <code>\cwlist</code> / <code>\cwreport</code>.</p>
+          </div>
+          <div class="mode-card">
+            <code class="mode-opt">submit</code>
+            <p>Hides all editorial markup and anonymizes protected passages/citations (<code>\cwanon</code>, <code>\cwblind</code>, <code>\cwanoncite</code>). Enforces <code>\cwstrictsubmission</code>.</p>
+          </div>
+          <div class="mode-card">
+            <code class="mode-opt">publish</code>
+            <p>Hides annotations, applies <code>accepted</code> edits, and retains the original wording for <code>open</code>, <code>rejected</code>, and <code>deferred</code> items.</p>
+          </div>
+          <div class="mode-card">
+            <code class="mode-opt">acceptingpublish</code>
+            <p>Hides annotations and adopts proposed text for undecided <code>open</code> suggestions, while <code>deferred</code> items still keep the original passage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="quickstart">
+      <div class="wrap">
+        <span class="section-kicker">Get Started</span>
+        <h2>Quick Start &amp; Installation</h2>
+        <p class="section-sub">Install <code>coop-writing</code> from CTAN via TeX Live or MiKTeX, or place the latest <code>coop-writing.sty</code> (extracted from <code>coop-writing.dtx</code> with <code>lualatex coop-writing.ins</code>) alongside your manuscript.</p>
+        <div class="code-panel">
+          <div class="code-toolbar">
+            <span>Minimal Working Example</span>
+            <button class="copy-btn" type="button" data-copy="code-quickstart">Copy</button>
+          </div>
+          <pre id="code-quickstart">\documentclass{article}
+\usepackage[editing]{coop-writing}
+
+\cwnamedef{alice}{blue!75!black}{Alice Smith}
+\cwnamedef{bob}{red!75!black}{Bob Jones}
+
 \begin{document}
-Draft paragraph. \ednote{Check citation year before submission.}
+\alicer[Draft paragraph]{Check the citation year before submission.}{claim01}
+We tested \aliceswapr[Tighter phrasing]{the earlier prototype}{the v2 pipeline}{swap01}.
+\bobaccept{swap01}
+\alicetaskr{Update Table 1 metrics.}{task01}
+\cwset{task01}{priority=high,assignee=bob,due=2026-12-15}
+\cwreport[kind=task]
 \end{document}</pre>
-  </div>
-</section>
-<section id="docs">
-  <div class="wrap">
-    <h2>Documentation &amp; Files</h2>
-    <div class="downloads">
-      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/README.md"><div><strong>README (English)</strong><small>Usage guide and options</small></div><span class="dl-tag">MD ↗</span></a>
-      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/README-pt-br.md"><div><strong>README (Português)</strong><small>Guia de uso em português</small></div><span class="dl-tag">MD ↗</span></a>
-      <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/docs/v2-roadmap.md"><div><strong>v2 Roadmap</strong><small>Architecture and upcoming features</small></div><span class="dl-tag">MD ↗</span></a>
-    </div>
-  </div>
-</section>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="wrap">
+        <span class="section-kicker">Reference &amp; Source</span>
+        <h2>Documentation &amp; Artifacts</h2>
+        <p class="section-sub"><code>coop-writing.dtx</code> is the single editable source for both the package implementation and its manuals.</p>
+        <div class="downloads">
+          <a class="dl-item" href="https://ctan.org/pkg/coop-writing">
+            <div><strong>CTAN Package Page</strong><small>Official TeX distribution archive</small></div>
+            <span class="dl-tag">CTAN ↗</span>
+          </a>
+          <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/coop-writing.pdf">
+            <div><strong>Complete User Manual</strong><small>Full command reference &amp; DTX documentation</small></div>
+            <span class="dl-tag">PDF ↗</span>
+          </a>
+          <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/quickref-en-us.pdf">
+            <div><strong>Quick Reference (EN-US)</strong><small>Compact command cheat sheet</small></div>
+            <span class="dl-tag">PDF ↗</span>
+          </a>
+          <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/quickref-pt-br.pdf">
+            <div><strong>Referência Rápida (PT-BR)</strong><small>Guia compacto em português</small></div>
+            <span class="dl-tag">PDF ↗</span>
+          </a>
+          <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/max-example-en-us.pdf">
+            <div><strong>Maximal Example (EN-US)</strong><small>Executable tour of every v2 feature</small></div>
+            <span class="dl-tag">PDF ↗</span>
+          </a>
+          <a class="dl-item" href="https://github.com/xexeo/coop-writing/blob/main/README.md">
+            <div><strong>README &amp; Repository</strong><small>Build instructions, tests, and v2.0.0-rc.1 notes</small></div>
+            <span class="dl-tag">GitHub ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
@@ -70,12 +339,48 @@ Draft paragraph. \ednote{Check citation year before submission.}
       </div>
       <div class="footer-links">
         <a href="https://github.com/xexeo/coop-writing">GitHub ↗</a>
+        <a href="https://ctan.org/pkg/coop-writing">CTAN ↗</a>
         <a href="https://xexeo.github.io/">Hub Geraldo Xexéo ↗</a>
         <a href="https://xexeo.net">xexeo.net ↗</a>
       </div>
     </div>
   </footer>
-  
-<script src="https://xexeo.github.io/assets/footer.js" defer></script>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed LaTeX preview">
+    <button class="lightbox-close" type="button" aria-label="Close">×</button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.getAttribute('data-copy'));
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent).then(function () {
+          var orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function () { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+        });
+      });
+    });
+
+    var lb = document.getElementById('lightbox');
+    var lbImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('[data-zoom]').forEach(function (img) {
+      img.addEventListener('click', function () {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.classList.contains('lightbox-close')) lb.classList.remove('open');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+  </script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
 </body>
 </html>
